@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="돌격돼지 5·7급" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>🐗 돌격돼지 5·7급 — 통합 학습 &amp; 노트북LM 콜페이지 v1.9</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    :root {
+      --q-font-size: 16px;
+      --q-line-height: 1.78;
+    }
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.font-md { --q-font-size: 18px; --q-line-height: 1.85; }
+    body.font-lg { --q-font-size: 20px; --q-line-height: 1.92; }
+    .q-text {
+      font-size: var(--q-font-size);
+      line-height: var(--q-line-height);
+    }
+    .passage-box {
+      font-size: calc(var(--q-font-size) - 1px);
+      line-height: var(--q-line-height);
+    }
+    .tab-scroll::-webkit-scrollbar { height: 4px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  
+    /* === v1.9 실전 시험지 전용 인쇄 CSS (Zero-Spoiler + 손풀이 여백) === */
+    .dol-print-scratchpad { display: none; }
+    .dol-print-header { display: none; }
+    @media print {
+      @page { size: A4; margin: 12mm 11mm; }
+      body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header, nav, #dolPrintModal, #pinModal, #toast, .hint-btn, .theme-reset-btn, .grade-btn, button.no-print, .no-print { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      /* Hide top control/filter bars inside main during print, keep question cards */
+      main > div > section:not(.dol-q-section), main section.bg-slate-900, main section.bg-gradient-to-r { display: none !important; }
+      .dol-print-header { display: flex !important; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 12px; }
+      .dol-q-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; padding: 10px 12px !important; margin-bottom: 10px !important; background: #ffffff !important; }
+      .dol-q-card h3 { font-size: 10.8pt !important; line-height: 1.5 !important; }
+      .dol-q-card button { padding: 4px 8px !important; font-size: 10pt !important; border: none !important; background: transparent !important; box-shadow: none !important; }
+      .dol-q-card table { font-size: 9pt !important; border-collapse: collapse !important; width: 100% !important; }
+      .dol-q-card img { max-height: 230px !important; width: auto !important; margin: 4px auto !important; }
+      /* 문제지만 인쇄 (Zero-Spoiler): 해설·힌트·정답색상 숨김 */
+      body.print-exam .dol-explanation-box,
+      body.print-exam .dol-hint-box { display: none !important; }
+      body.print-exam .dol-choice-btn { color: #0f172a !important; font-weight: 400 !important; text-decoration: none !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+      /* 1단 넓은 손풀이 여백 모드 */
+      body.print-exam-1col .dol-print-scratchpad {
+        display: block !important;
+        min-height: 88px;
+        margin-top: 8px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 8.5pt;
+        color: #94a3b8;
+      }
+      /* 2단 실전 시험지 모드 */
+      body.print-exam-2col .dol-q-grid {
+        display: block !important;
+        column-count: 2 !important;
+        column-gap: 16px !important;
+        column-rule: 1px solid #cbd5e1;
+      }
+      body.print-exam-2col .dol-q-card { margin-bottom: 12px !important; padding: 8px 10px !important; }
+      body.print-exam-2col .dol-q-card h3 { font-size: 9.8pt !important; }
+      body.print-exam-2col .dol-q-card button { font-size: 9.2pt !important; padding: 2px 4px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 transition-opacity"></div>
+
+  <!-- PIN Lock Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-200">
+      <div class="text-4xl mb-2">🐗🔒</div>
+      <h2 class="text-lg font-extrabold text-slate-900">돌격돼지 5·7급 보안 잠금</h2>
+      <p class="text-xs text-slate-500 mt-1">최초 1회 4자리 PIN 입력 (인증된 기기 자동 기억)</p>
+      <div id="pinDots" class="flex justify-center gap-3 my-5">
+        <span class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white"></span>
+      </div>
+      <p id="pinError" class="text-xs text-rose-600 font-semibold h-4 mb-2"></p>
+      <div class="grid grid-cols-3 gap-2.5 max-w-[230px] mx-auto">
+        <button type="button" data-pin="1" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">1</button>
+        <button type="button" data-pin="2" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">2</button>
+        <button type="button" data-pin="3" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">3</button>
+        <button type="button" data-pin="4" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">4</button>
+        <button type="button" data-pin="5" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">5</button>
+        <button type="button" data-pin="6" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">6</button>
+        <button type="button" data-pin="7" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">7</button>
+        <button type="button" data-pin="8" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">8</button>
+        <button type="button" data-pin="9" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">9</button>
+        <button type="button" id="pinClearBtn" class="py-3 rounded-xl bg-slate-200 hover:bg-slate-300 font-semibold text-xs text-slate-700">초기화</button>
+        <button type="button" data-pin="0" class="pin-key py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-lg text-slate-800">0</button>
+        <button type="button" id="pinBackBtn" class="py-3 rounded-xl bg-slate-200 hover:bg-slate-300 font-semibold text-xs text-slate-700">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🐗</span>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v1.9 통합</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Answer Mode Toggle -->
+        <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700" role="group" aria-label="해답 보기 방식">
+          <button type="button" id="modeInstantBtn" class="px-2.5 py-1 rounded-md text-xs font-bold transition bg-emerald-500 text-slate-950">⚡ 즉시 해답</button>
+          <button type="button" id="modeBatchBtn" class="px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white">📝 다 풀고 채점</button>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700" role="group" aria-label="글자 크기">
+          <button type="button" data-font="sm" class="font-btn px-2 py-1 rounded-md text-xs font-bold bg-slate-600 text-white">가</button>
+          <button type="button" data-font="md" class="font-btn px-2 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white">가+</button>
+          <button type="button" data-font="lg" class="font-btn px-2 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white">가++</button>
+        </div>
+
+        <!-- PIN Lock Preview -->
+        <button type="button" id="pwaInstallBtn" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold transition">📲 앱 설치</button>
+        <button type="button" id="openDolPrintModalBtn" title="현재 화면을 A4 실전 시험지·필기 여백으로 인쇄" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs font-bold text-emerald-200 flex items-center gap-1 transition">🖨️ <span>인쇄</span></button>
+        <button type="button" id="dolNewRoundBtn" title="오답레이더는 영구 보존하고 현재 탭 마킹만 비웁니다" class="px-2.5 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-xs font-bold text-blue-200 flex items-center gap-1 transition">🔄 <span>새 회독</span></button>
+        <button type="button" id="openPinBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1">
+          <span>🔒</span><span class="hidden sm:inline">PIN 잠금</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 6 Navigation Tabs -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-6xl mx-auto px-2 sm:px-5 flex gap-1 overflow-x-auto tab-scroll py-1.5" id="mainNav">
+        <button type="button" data-tab="psat" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">🎯 PSAT 통합</button>
+        <button type="button" data-tab="const" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">⚖️ 헌법 (2단계)</button>
+        <button type="button" data-tab="major" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">🏛️ 전공 5전선</button>
+        <button type="button" data-tab="theory" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📚 단원별 이론서</button>
+        <button type="button" data-tab="oracle" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">🔮 오라클 (예상테마)</button>
+        <button type="button" data-tab="callpage" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📞 노트북LM 콜페이지</button>
+        <button type="button" data-tab="radar" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>📡 오답레이더</span>
+          <span id="radarBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-extrabold">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="appMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 fade-in"></main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    🐗 돌격돼지 5·7급 통합 v1.0 · 2-App 완전 분리 (꼬꼬돼지 9급 독립) · 최신 법령·판례 치환 원칙 적용
+  </footer>
+
+
+  <!-- 인쇄 전용 상단 헤더 (화면에서는 숨김, A4 인쇄 시 자동 표시) -->
+  <div id="dolPrintHeader" class="dol-print-header max-w-6xl mx-auto px-4">
+    <div>
+      <div class="text-base font-extrabold text-slate-900">🐗 돌격돼지 5·7급 실전 시험지</div>
+      <div id="dolPrintMeta" class="text-xs text-slate-600 mt-0.5">2027 공직 통합 대비</div>
+    </div>
+    <div class="text-right text-xs text-slate-600">
+      <div>이름: _______________ &nbsp;|&nbsp; 점수: _____ / _____</div>
+    </div>
+  </div>
+
+  <!-- 🖨️ 실전 시험지 인쇄 모달 (v1.9) -->
+  <div id="dolPrintModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-emerald-950">🖨️ 5·7급 실전 시험지 인쇄</h3>
+          <p class="text-xs text-emerald-700 mt-0.5">현재 화면에 열린 문제들을 A4 용지·PDF로 바로 출력합니다.</p>
+        </div>
+        <button type="button" id="closeDolPrintModalBtn" class="w-8 h-8 rounded-lg text-emerald-700 hover:bg-emerald-100 font-bold text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <button type="button" id="printExam1ColBtn" class="w-full text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/60 hover:bg-emerald-50 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-emerald-950">✍️ 1단 문제지 인쇄 (넓은 계산·손풀이 여백)</div>
+            <div class="text-[11px] text-emerald-800 mt-0.5">정답·해설 자동 숨김 + 문항마다 하단 손풀이 메모칸 자동 생성 (PSAT·경제학 계산 추천)</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">추천</span>
+        </button>
+
+        <button type="button" id="printExam2ColBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">📰 2단 실전 시험지 인쇄 (종이 절약)</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">정답·해설 자동 숨김 + 실제 5·7급 시험지 2단 편집으로 출력</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">2단</span>
+        </button>
+
+        <button type="button" id="printReviewBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-indigo-950">📑 해설 포함 복습지 인쇄</div>
+            <div class="text-[11px] text-indigo-700 mt-0.5">현재 화면에 펼쳐진 정답·해설까지 그대로 출력 (오답레이더 복습용)</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">해설포함</span>
+        </button>
+
+        <p class="text-[11px] text-slate-500 pt-1">💡 프린터가 없을 때는 인쇄 창에서 <b>‘PDF로 저장’</b>을 선택하면 아이패드 굿노트용 시험지 PDF로 바로 저장됩니다.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===================== DATA LAYER (100% VERIFIED ASSETS) =====================
+
+const PSAT_PATTERNS = {
+  data: [
+    { id: 'd1', lv: 1, name: '① 분수 크기 비교 (증감률/교차곱)' },
+    { id: 'd2', lv: 1, name: '② 증감률(%) vs %p 구분' },
+    { id: 'd3', lv: 1, name: '③ 유효숫자 어림산' },
+    { id: 'd4', lv: 1, name: '④ 단위·각주 함정 확인' },
+    { id: 'd5', lv: 1, name: '⑤ 비중→실수 역산 함정' },
+    { id: 'd6', lv: 1, name: '⑥ 가중평균(시소 원리)·중앙값' },
+    { id: 'd7', lv: 1, name: '⑦ 표↔차트 변환 매칭' },
+    { id: 'd8', lv: 1, name: '⑧ 보고서·추가자료 찾기' },
+    { id: 'd9', lv: 3, name: '[심화] ⑨ 지수(Index=100) 함정' },
+    { id: 'd10', lv: 3, name: '[심화] ⑩ 최소교집합(A+B-100%)' },
+    { id: 'd11', lv: 3, name: '[심화] ⑪ A·B·C·D 매칭 추론' },
+    { id: 'd12', lv: 3, name: '[심화] ⑫ 곱셈·연쇄비율 근사' },
+    { id: 'd13', lv: 3, name: '[심화] ⑬ 특수 차트(산점도·삼각도표)' },
+    { id: 'd14', lv: 3, name: '[심화] ⑭ 조건·대안 선택 최적화' }
+  ],
+  sit: [
+    { id: 's1', lv: 1, name: '① 법조문 원칙·단서(다만)·의무/재량' },
+    { id: 's2', lv: 1, name: '② 이상·초과·미만 경계값 & 기간 계산' },
+    { id: 's3', lv: 2, name: '③ 조항·별표 다단계 적용' },
+    { id: 's4', lv: 2, name: '④ 요금·할인·점수 최적화 계산' },
+    { id: 's5', lv: 2, name: '⑤ 일정·근무·공정 배치' },
+    { id: 's6', lv: 3, name: '⑥ 대응표·참거짓 논리 퀴즈' },
+    { id: 's7', lv: 3, name: '⑦ 30초 컷 스킵(킬러 회피) 선별' }
+  ],
+  lang: [
+    { id: 'l1', lv: 1, name: '① 명제·대우·드모르간 부정' },
+    { id: 'l2', lv: 1, name: '② 정언논리·복합명제 진리표' },
+    { id: 'l3', lv: 2, name: '③ 논증 구조·숨은 가정·강화/약화' },
+    { id: 'l4', lv: 2, name: '④ 일치·부합 키워드 역스캔' },
+    { id: 'l5', lv: 3, name: '⑤ 견해 비교·구체적 사례 적용' },
+    { id: 'l6', lv: 3, name: '⑥ 단골 함정(인과 역전·극단어·주체 치환)' }
+  ]
+};
+
+let QUESTIONS = [
+  // PSAT 자료해석
+  {
+    id: 'PSAT-D-01', area: 'psat', sub: 'data', lv: 1, lvLabel: 'Lv.1 초기초', pattern: '② 증감률 vs %p · ⑤ 비중→실수 함정',
+    stem: '다음 <표>는 A국의 2009년과 2011년 금융서비스 제공방식별 업무처리 건수 비중(%) 현황이다. <보기>의 설명 중 옳은 것은?',
+    passage: '구분         | 대면거래 | CD/ATM | 텔레뱅킹 | 인터넷뱅킹 | 합계\n2009년 (%)   |  13.7%   |  39.3% |  12.6%   |   34.4%    | 100.0%\n2011년 (%)   |  12.2%   |  39.1% |  12.4%   |   36.3%    | 100.0%\n※ 비대면거래 = CD/ATM + 텔레뱅킹 + 인터넷뱅킹',
+    hint: '비중(%)만 주어졌고 전체 건수(실수)가 없다면, 절대 건수의 증감은 판단할 수 없습니다! 비대면거래 비중은 (100% - 대면거래 비중)으로 2초 만에 구하세요.',
+    choices: [
+      '2011년 비대면거래 건수 비중은 2009년 대비 1.5%p 증가하였다.',
+      '2011년 대면거래 건수는 2009년보다 감소하였다.',
+      '2011년 대면거래 금액은 2009년보다 적다.',
+      '2011년 텔레뱅킹 건수는 인터넷뱅킹 건수보다 많다.'
+    ],
+    answer: 0,
+    explanation: '① (정답) 2009년 비대면 비중 = 100 - 13.7 = 86.3%, 2011년 비대면 비중 = 100 - 12.2 = 87.8% → 차이 +1.5%p 증가.\n②·③ 전체 업무처리 건수(모수)와 금액 자료가 없으므로 절대 건수·금액은 알 수 없음(비중→실수 함정).\n④ 같은 연도 내에서는 비중 비교 = 건수 비교가 가능하므로 텔레뱅킹(12.4%) < 인터넷뱅킹(36.3%)이다.'
+  },
+  {
+    id: 'PSAT-D-02', area: 'psat', sub: 'data', lv: 2, lvLabel: 'Lv.2 7급 표준', pattern: '⑨ 지수(Index=100) 함정',
+    stem: '다음은 2013년 A시 가·다 지역의 아파트 실거래가격지수(1월=100.0 기준)이다. 이에 대한 설명으로 옳은 것은?',
+    passage: '월별   |  1월  |  3월  |  7월  | 12월\n가 지역 | 100.0 | 101.9 | 104.0 | 114.8\n다 지역 | 100.0 | 100.0 | 100.4 | 102.6\n※ N월 지수 = (해당 지역 N월 실거래가 / 해당 지역 1월 실거래가) × 100',
+    hint: '지수표에서는 서로 다른 지역(가 vs 다)의 실제 가격 크기를 비교할 수 없습니다. 같은 지역 내 1월 대비 변화율만 정확히 알 수 있습니다!',
+    choices: [
+      '가 지역의 12월 실거래가는 다 지역의 12월 실거래가보다 높다.',
+      '다 지역의 1월 실거래가와 3월 실거래가는 같다.',
+      '가 지역의 1월 실거래가가 1억 원이면 7월 실거래가는 1억 4천만 원이다.',
+      '7월~12월 동안 두 지역 모두 매월 실거래가가 상승하였다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 다 지역의 1월 지수(100.0)와 3월 지수(100.0)가 같으므로 동일 지역 내 실거래 가격은 같다.\n① 기준 시점(1월)의 실제 가격을 모르므로 지역 간 절대 가격 비교 불가.\n③ 1억 × 1.04 = 1억 400만 원(1억 4천만 원은 140.0일 때의 함정).'
+  },
+  {
+    id: 'PSAT-D-03', area: 'psat', sub: 'data', lv: 3, lvLabel: 'Lv.3 5급 심화', pattern: '⑩ 최소교집합 · ⑥ 가중평균',
+    stem: '어느 기관 직원 중 A자격증 보유자는 72%, B자격증 보유자는 65%이다. 두 자격증을 모두 보유한 직원의 최소 비율은?',
+    passage: '전체 직원 = 100%\nA 보유 = 72%, B 보유 = 65%\n(여집합 관점: A 미보유 28%, B 미보유 35%)',
+    hint: '최소교집합 공식: A + B - 100%! 또는 미보유자(28% + 35%)가 겹치지 않는 최악의 경우를 100%에서 빼세요.',
+    choices: ['28%', '35%', '37%', '65%'],
+    answer: 2,
+    explanation: '최소교집합 = 72% + 65% - 100% = 37%. 5급 자료해석에서 3개 항목 최소교집합(A+B+C-200%)으로 확장 출제되는 필수 공식입니다.'
+  },
+  // PSAT 상황판단
+  {
+    id: 'PSAT-S-01', area: 'psat', sub: 'sit', lv: 1, lvLabel: 'Lv.1 초기초', pattern: '① 법조문 원칙·단서(다만)·의무/재량',
+    stem: '다음 규정에 비추어 볼 때 옳은 설명은?',
+    passage: '제5조 ① 위원장은 회의 개최 7일 전까지 각 위원에게 통지하여야 한다. 다만, 긴급한 사유가 있는 경우에는 회의 개최 전날까지 통지할 수 있다.\n② 위원장은 재적위원 3분의 1 이상의 요구가 있을 때에는 회의를 소집하여야 한다.',
+    hint: '원칙(~하여야 한다: 기속/의무)과 단서(다만, ~할 수 있다: 재량/예외)를 정확히 구분하세요!',
+    choices: [
+      '긴급한 사유가 있는 경우에도 반드시 7일 전까지 통지하여야 한다.',
+      '재적위원 12명 중 4명이 요구하면 위원장은 회의를 소집할 의무가 있다.',
+      '재적위원 12명 중 4명이 요구하더라도 위원장은 재량으로 소집을 거부할 수 있다.',
+      '긴급한 사유가 있으면 회의 당일 오전에 통지하여도 적법하다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 12명의 1/3은 4명이며, "소집하여야 한다"는 의무(기속) 규정이므로 반드시 소집해야 함.\n④ 단서는 "전날까지"이므로 당일 통지는 위법.'
+  },
+  {
+    id: 'PSAT-S-02', area: 'psat', sub: 'sit', lv: 2, lvLabel: 'Lv.2 7급 표준', pattern: '② 경계값(이상·초과) & ④ 요금 최적화',
+    stem: '다음 주차요금 규정에 따라 2시간 15분 주차하고 친환경차 50% 할인을 적용받았을 때 최종 요금은?',
+    passage: '• 기본 30분: 1,000원\n• 30분 초과 시 매 10분마다 500원 (10분 미만은 10분으로 올림 계산)\n• 2시간 초과 주차 시 총액 산정 후 친환경차 50% 할인 적용',
+    hint: '총 135분 = 기본 30분 + 추가 105분! 105분은 10분 단위 올림으로 몇 구간(11구간)인지 먼저 체크하세요.',
+    choices: ['3,000원', '3,250원', '3,500원', '6,500원'],
+    answer: 1,
+    explanation: '총 135분 = 기본 30분(1,000원) + 추가 105분(10분 미만 올림 → 11구간 × 500원 = 5,500원). 합계 6,500원 × 50% 할인 = 3,250원.'
+  },
+  // PSAT 언어논리
+  {
+    id: 'PSAT-L-01', area: 'psat', sub: 'lang', lv: 1, lvLabel: 'Lv.1 초기초', pattern: '① 명제·대우·드모르간 부정',
+    stem: '다음 명제 "공무원이면서 동시에 환경운동가인 사람은 모두 자전거로 출근한다"의 논리적 대우로 옳은 것은?',
+    passage: '원명제: (공무원 ∧ 환경운동가) → 자전거 출근\n드모르간 법칙: ~(P ∧ Q) ≡ (~P ∨ ~Q)',
+    hint: 'P ∧ Q의 부정은 (~P ∧ ~Q)가 아니라 (~P ∨ ~Q: ~이거나 ~이다)로 바뀝니다!',
+    choices: [
+      '자전거로 출근하지 않는 사람은 공무원이 아니면서 환경운동가도 아니다.',
+      '자전거로 출근하지 않는 사람은 공무원이 아니거나 환경운동가가 아니다.',
+      '자전거로 출근하는 사람은 공무원이면서 환경운동가이다.',
+      '공무원이 아닌 사람은 자전거로 출근하지 않는다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 대우 명제는 ~자전거 → ~(공무원 ∧ 환경운동가)이며, 드모르간 법칙에 의해 "~공무원 ∨ ~환경운동가"(공무원이 아니거나 환경운동가가 아니다)와 동치입니다.'
+  },
+  {
+    id: 'PSAT-L-02', area: 'psat', sub: 'lang', lv: 3, lvLabel: 'Lv.3 5급 심화', pattern: '③ 논증 구조 · 숨은 가정 / 약화',
+    stem: '다음 주장을 가장 효과적으로 약화(반박)하는 진술은?',
+    passage: '주장: "A시의 CCTV 설치 대수가 지난 3년간 2배 증가한 뒤 야간 절도 신고 건수가 30% 감소하였다. 따라서 CCTV 증설이 야간 절도 범죄를 억제하는 결정적 원인이다."',
+    hint: '상관관계를 인과관계로 단정한 오류! 제3의 원인(순찰 인력 증원 등)이나 신고율 자체의 하락을 제시하는 선지를 고르세요.',
+    choices: [
+      'A시 시민들은 CCTV 설치에 대해 긍정적으로 평가하고 있다.',
+      '같은 기간 A시 경찰은 야간 도보 순찰 인력을 3배 증원하고 가로등을 전면 교체하였다.',
+      '인근 B시에서도 CCTV 설치를 검토하고 있다.',
+      'CCTV 유지보수 비용이 매년 소폭 상승하고 있다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 동일 기간에 작용한 강력한 제3의 변수(순찰 인력 3배 증원 + 가로등 교체)를 제시하여 CCTV가 결정적 원인이라는 인과 추론을 직접 약화합니다.'
+  },
+
+  // 헌법 — 비헌기 메인 트랙 (Stage 1: 5급 패스 핵심 기출)
+  {
+    id: 'CONST-BH-S1-01', area: 'const', stage: 1, track: 'biheon', lvLabel: '비헌기 · Stage 1 (5급 패스)', pattern: '비헌기 1권 · 헌법총론/신뢰보호',
+    stem: '[비헌기 핵심 기출] 소급입법금지원칙 및 신뢰보호원칙에 관한 헌법재판소 판례의 태도로 옳지 않은 것은?',
+    passage: '※ 비헌기 메인 트랙 — 5급 1차 통과를 위한 최빈출 핵심 판례 비교 문항',
+    hint: '진정소급입법(원칙 금지)과 부진정소급입법(원칙 허용, 신뢰이익 vs 공익 형량)의 구분을 확인하세요.',
+    choices: [
+      '이미 과거에 완성된 사실·법률관계에 새 법령을 적용하는 진정소급입법은 원칙적으로 허용되지 않는다.',
+      '현재 진행 중인 사실·법률관계에 적용되는 부진정소급입법은 원칙적으로 허용된다.',
+      '진정소급입법이라 하더라도 국민이 소급입법을 예상할 수 있었거나 신뢰보호의 가치가 적은 등 특단의 사정이 있으면 예외적으로 허용될 수 있다.',
+      '부진정소급입법은 어떠한 경우에도 신뢰보호원칙 위반 여부를 심사할 필요가 없다.'
+    ],
+    answer: 3,
+    explanation: '④ (오답 → 정답 선택) 부진정소급입법은 원칙적으로 허용되지만, 소급효를 요구하는 공익상 사유와 신뢰보호 요청 사이의 이익형량(신뢰보호원칙)의 제한을 받습니다.'
+  },
+  {
+    id: 'CONST-BH-S1-02', area: 'const', stage: 1, track: 'biheon', lvLabel: '비헌기 · Stage 1 (5급 패스)', pattern: '비헌기 2권 · 통치구조/헌법재판소',
+    stem: '[비헌기 핵심 기출] 헌법재판소의 심판절차 및 결정 정족수에 관한 설명으로 옳은 것은?',
+    passage: '※ 헌법 제113조 및 헌법재판소법 핵심 비교 기출',
+    hint: '위헌·탄핵·정당해산·헌법소원 인용(6인 이상) vs 권한쟁의심판(관여 재판관 과반수)을 구별하세요.',
+    choices: [
+      '권한쟁의심판의 인용결정은 재판관 6인 이상의 찬성이 있어야 한다.',
+      '법률의 위헌결정·탄핵결정·정당해산결정·헌법소원 인용결정은 재판관 6인 이상의 찬성이 있어야 한다.',
+      '헌법재판소는 재판관 5인 이상의 출석으로 사건을 심리한다.',
+      '헌법재판소의 위헌결정은 형벌에 관한 법률조항이라도 소급효가 인정되지 않는다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 헌법 제113조 제1항 명시 규정. ① 권한쟁의심판은 종국심리에 관여한 재판관 과반수 찬성. ③ 재판관 7인 이상 출석 심리. ④ 형벌 조항 위헌결정은 원칙적 소급효(합헌 결정이 있었던 경우 그 다음 날로 소급).'
+  },
+  // 헌법 — 비헌기 메인 트랙 (Stage 2: 7급 심화 판례)
+  {
+    id: 'CONST-BH-S2-01', area: 'const', stage: 2, track: 'biheon', lvLabel: '비헌기 · Stage 2 (7급 심화)', pattern: '비헌기 1권 · 기본권 주체/법인 판례',
+    stem: '[비헌기 심화 기출] 기본권의 주체 및 제한에 관한 헌법재판소 판례의 태도로 옳지 않은 것은?',
+    passage: '※ 7급 심화 단계에서는 법인·공법인 예외 판례와 기본권 경합 심사가 집중 출제됩니다.',
+    hint: '공법인(국가·지자체)은 원칙적 수범자이나, 사법인은 성질상 허용되는 범위에서 인격권·명예권도 주체가 됩니다.',
+    choices: [
+      '사법인은 성질상 허용되는 범위 내에서 재산권·영업의 자유·재판청구권 등의 기본권 주체가 될 수 있다.',
+      '지방자치단체는 공법인으로서 원칙적으로 기본권의 주체가 될 수 없다.',
+      '외국인도 인간의 존엄과 가치, 신체의 자유 등 인간의 권리에 해당하는 기본권의 주체가 된다.',
+      '법인은 성질상 인격권이나 명예권의 주체가 될 수 없다.'
+    ],
+    answer: 3,
+    explanation: '④ (오답 → 정답 선택) 헌법재판소는 법인도 사회적 신용이나 명예 등 성질상 법인에게 적용될 수 있는 범위 내에서 인격권·명예권의 주체가 될 수 있다고 봅니다.'
+  },
+  {
+    id: 'CONST-BH-S2-02', area: 'const', stage: 2, track: 'biheon', lvLabel: '비헌기 · Stage 2 (7급 심화)', pattern: '비헌기 2권 · 국회/조약/사면권',
+    stem: '[비헌기 심화 기출] 대통령의 법률안거부권 및 국회의 재의결에 관한 설명으로 옳지 않은 것은?',
+    passage: '※ 헌법 제53조 및 국회법 조문·판례 비교',
+    hint: '수정거부·일부거부는 불가하며, 재의결 정족수는 재적 과반수 출석 + 출석 3분의 2 이상 찬성입니다.',
+    choices: [
+      '대통령은 법률안에 이의가 있을 때에는 정부에 이송된 후 15일 이내에 이의서를 붙여 국회로 환부하고 재의를 요구할 수 있다.',
+      '대통령은 법률안의 일부에 대하여 또는 법률안을 수정하여 재의를 요구할 수 없다.',
+      '재의의 요구가 있을 때에는 국회는 재의에 붙이고, 재적의원 과반수의 출석과 출석의원 3분의 2 이상의 찬성으로 전과 같은 의결을 하면 법률로서 확정된다.',
+      '국회의 폐회 중에는 대통령은 법률안에 대하여 재의를 요구할 수 없다.'
+    ],
+    answer: 3,
+    explanation: '④ (오답 → 정답 선택) 헌법 제53조 제2항 후단에 따라 국회의 폐회 중에도 대통령은 15일 이내에 재의를 요구할 수 있습니다.'
+  },
+  // 헌법 — 김건호 찐합격노트 트랙 (독립 분리: 압축 암기·정족수·숫자)
+  {
+    id: 'CONST-JJ-S1-01', area: 'const', stage: 1, track: 'jjin', lvLabel: '찐합격노트 · Stage 1 (압축)', pattern: '김건호 찐합격노트 · 정족수 비교표',
+    stem: '[찐합격노트 압축 암기] 현행 대한민국 헌법상 의결정족수 연결이 옳지 않은 것은?',
+    passage: '※ 찐합격노트 독립 트랙 — 숫자·정족수·부속법령 초고속 암기 전용',
+    hint: '국회의원 제명 정족수는 헌법개정·대통령 탄핵소추와 동일한 재적 2/3입니다.',
+    choices: [
+      '헌법개정안 국회 의결: 국회 재적의원 3분의 2 이상의 찬성',
+      '대통령에 대한 탄핵소추 의결: 국회 재적의원 과반수의 발의와 재적의원 3분의 2 이상의 찬성',
+      '국무총리 해임건의 의결: 국회 재적의원 3분의 1 이상의 발의와 재적의원 과반수의 찬성',
+      '국회의원 제명 의결: 국회 재적의원 과반수의 찬성'
+    ],
+    answer: 3,
+    explanation: '④ (오답 → 정답 선택) 국회의원 제명에는 국회 재적의원 "3분의 2 이상"의 찬성이 필요합니다(헌법 제64조 제3항).'
+  },
+  {
+    id: 'CONST-JJ-S2-01', area: 'const', stage: 2, track: 'jjin', lvLabel: '찐합격노트 · Stage 2 (부속법령)', pattern: '김건호 찐합격노트 · 부속법령 수치',
+    stem: '[찐합격노트 압축 암기] 현행 헌법재판소법상 권리구제형 헌법소원(제68조 제1항)의 청구기간으로 옳은 것은?',
+    passage: '※ 헌법재판소법 제69조 제1항 필수 암기 수치',
+    hint: '안 날부터 90일, 있은 날부터 1년 (다른 법률에 따른 구제절차를 거친 경우 최종결정 통지받은 날부터 30일)!',
+    choices: [
+      '사유가 있음을 안 날부터 60일 이내, 사유가 있은 날부터 180일 이내',
+      '사유가 있음을 안 날부터 90일 이내, 사유가 있은 날부터 1년 이내',
+      '사유가 있음을 안 날부터 90일 이내, 사유가 있은 날부터 2년 이내',
+      '사유가 있음을 안 날부터 30일 이내, 사유가 있은 날부터 1년 이내'
+    ],
+    answer: 1,
+    explanation: '② (정답) 헌법재판소법 제69조 제1항: 사유가 있음을 안 날부터 90일 이내, 사유가 있은 날부터 1년 이내 청구(구제절차 경유 시 최종결정 통지받은 날부터 30일 이내).'
+  },
+
+  // 전공 5대 전선 (이식 2 + 신규 3)
+  {
+    id: 'MAJ-AL1-01', area: 'major', sub: 'admin_law_gen', tag: '꼬꼬돼지 이식', lvLabel: '행정법 총론 · 개정★',
+    stem: '[행정기본법 · 현행 최신 법령] 행정기본법상 제척기간 및 처분의 효력에 관한 설명으로 옳은 것은?',
+    passage: '※ 행정기본법(2021 제정·현행 시행) 제18조·제19조·제23조·제36조 필수 출제 포인트',
+    hint: '위법·부당한 처분의 취소(제18조), 적법한 처분의 철회(제19조), 이의신청 기간(30일, 제36조)을 정확히 확인하세요.',
+    choices: [
+      '당사자는 행정청의 처분에 이의가 있는 경우 처분을 받은 날부터 60일 이내에 행정기본법상 이의신청을 할 수 있다.',
+      '행정청은 법령등에 위반되는 처분은 직권으로 취소할 수 없으며 반드시 법원의 판결을 받아야 한다.',
+      '행정기본법상 이의신청은 처분을 받은 날부터 30일 이내에 해당 행정청에 할 수 있다.',
+      '처분에 대한 이의신청을 한 경우 행정심판이나 행정소송을 제기할 수 없다.'
+    ],
+    answer: 2,
+    explanation: '③ (정답) 행정기본법 제36조 제1항에 따라 이의신청 기간은 처분을 받은 날부터 "30일 이내"이며, 이의신청 여부와 관계없이 행정심판·행정소송을 제기할 수 있습니다.'
+  },
+  {
+    id: 'MAJ-PA-01', area: 'major', sub: 'pub_admin', tag: '꼬꼬돼지 이식', lvLabel: '행정학 · 숫자 특강',
+    stem: '[국가재정법 · 재무행정] 현행 국가재정법상 예산안 국회 제출 기한과 결산서 국회 제출 기한이 바르게 짝지어진 것은?',
+    passage: '※ 행정학 재무행정 약점 방어 + 숫자 특강 1권 핵심 출제 항목',
+    hint: '예산안은 회계연도 개시 120일 전까지(헌법 90일 전과 구별!), 결산서는 다음 연도 5월 31일까지입니다.',
+    choices: [
+      '회계연도 개시 90일 전까지 — 다음 연도 4월 10일까지',
+      '회계연도 개시 120일 전까지 — 다음 연도 5월 31일까지',
+      '회계연도 개시 120일 전까지 — 다음 연도 5월 20일까지',
+      '회계연도 개시 90일 전까지 — 다음 연도 5월 31일까지'
+    ],
+    answer: 1,
+    explanation: '② (정답) 헌법은 90일 전이지만, 국가재정법 제33조는 회계연도 개시 120일 전까지 예산안 제출을 규정하며, 국가결산보고서는 다음 연도 5월 31일까지 국회에 제출합니다(제61조).'
+  },
+  {
+    id: 'MAJ-ECON-01', area: 'major', sub: 'econ', tag: '돌격돼지 신규', lvLabel: '경제학 · 미시핵심',
+    stem: '[미시경제학 · 탄력성] 어떤 재화의 가격탄력성(절댓값)이 1.5일 때, 기업이 가격을 4% 인상하면 총수입(TR)은 어떻게 변하는가?',
+    passage: '총수입 변화율 근사 공식: ΔTR/TR ≈ ΔP/P + ΔQ/Q = ΔP/P × (1 - ε)',
+    hint: '가격탄력성이 1보다 큰 탄력적 구간에서는 가격을 올리면 수요량이 더 크게 줄어들어 총수입이 감소합니다!',
+    choices: [
+      '약 2% 증가한다.',
+      '약 2% 감소한다.',
+      '약 6% 감소한다.',
+      '변화 없다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 가격이 4% 상승하면 수요량은 1.5 × 4% = 6% 감소합니다. 따라서 총수입 변화율 ≈ +4% - 6% = -2%(약 2% 감소).'
+  },
+  {
+    id: 'MAJ-AL2-01', area: 'major', sub: 'admin_law_spec', tag: '돌격돼지 신규', lvLabel: '행정법 각론 · 공무원법',
+    stem: '[행정법 각론 · 공무원법] 현행 국가공무원법상 징계의 종류 중 중징계에 해당하지 않는 것은?',
+    passage: '국가공무원법 제79조(징계의 종류): 파면·해임·강등·정직·감봉·견책',
+    hint: '중징계(파면·해임·강등·정직)와 경징계(감봉·견책)를 정확히 구분하세요.',
+    choices: ['파면', '강등', '정직', '감봉'],
+    answer: 3,
+    explanation: '④ (정답) 감봉과 견책은 경징계이며, 파면·해임·강등·정직이 중징계에 해당합니다.'
+  },
+  {
+    id: 'MAJ-LG-01', area: 'major', sub: 'local_gov', tag: '돌격돼지 신규', lvLabel: '지방자치론 · 개정★',
+    stem: '[지방자치론 · 현행 지방자치법] 현행 지방자치법(전부개정 반영)상 주민조례발안에 관한 설명으로 옳은 것은?',
+    passage: '※ 2022년 시행 전부개정 지방자치법 및 주민조례발안에 관한 법률 핵심 출제 포인트',
+    hint: '전부개정 이후 주민조례발안은 지방자치단체장이 아닌 "지방의회"에 직접 청구할 수 있습니다!',
+    choices: [
+      '주민조례발안은 반드시 지방자치단체장을 경유하여서만 청구할 수 있다.',
+      '18세 이상의 주민은 조례의 제정·개정·폐지를 지방의회에 직접 청구할 수 있다.',
+      '지방세·사용료·수수료 부과에 관한 사항도 주민조례발안의 대상이 된다.',
+      '외국인은 영주권 취득 후 기간과 무관하게 주민조례발안 청구권자가 될 수 없다.'
+    ],
+    answer: 1,
+    explanation: '② (정답) 전부개정 지방자치법 및 주민조례발안법에 따라 18세 이상 주민은 지방의회에 직접 조례 제정·개정·폐지를 청구할 수 있습니다(지방세 등 제외, 영주권 취득 후 3년 경과 외국인 포함).'
+  }
+];
+
+const THEORY_BOOKS = [
+  // 1. 헌법 이론서 (전효진 5권 + 정영화 2권 + 기초이론 + 법령집 = 9권 100% 완료)
+  {
+    id: 'th-c1', subject: '헌법 이론', unit: '제1편 헌법총론 (전효진 기본서)', book: '전효진 헌법총론.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1QJGxzZnSPhM3vIyEJIsDj4GhZP5-9xz1/view?usp=drivesdk',
+    summary: '헌법의 의의·특성, 대한민국 헌정사, 헌법 전문, 국민주권·법치국가·사회국가 원리, 정당·선거·공무원·지방자치제도.',
+    keyPoints: ['진정소급입법(원칙 금지) vs 부진정소급입법(원칙 허용, 신뢰보호 이익형량).', '정당해산심판: 정부 제소 → 헌재 재판관 6인 이상 찬성.']
+  },
+  {
+    id: 'th-c2', subject: '헌법 이론', unit: '제2편 기본권 총론 (전효진 기본서)', book: '전효진 헌법 기본권총론.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1Q3sXWJ5GAb7TysH39swNCCGTKtsDw_Zt/view?usp=drivesdk',
+    summary: '기본권의 주체(자연인·외국인·법인·공법인), 대사인적 효력, 기본권 경합·충돌, 법률유보 및 과잉금지원칙 4단계.',
+    keyPoints: ['과잉금지원칙: 목적 정당성 → 수단 적합성 → 침해 최소성 → 법익 균형성.']
+  },
+  {
+    id: 'th-c3', subject: '헌법 이론', unit: '제3편 기본권 각론 — 자유·평등권', book: '전효진 헌법 기본권각론 1.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1pfxZD0i-2R1rpfJ9VRBFgsZDh-VNFVE0/view?usp=drivesdk',
+    summary: '인간의 존엄·행복추구권, 평등권, 신체의 자유(영장·죄형법정주의), 사생활·양심·종교·언론출판·집회결사의 자유.',
+    keyPoints: ['사전검열 금지(언론·출판) 및 허가제 금지(집회·결사)는 절대적 금지.']
+  },
+  {
+    id: 'th-c4', subject: '헌법 이론', unit: '제4편 사회적 기본권 & 청구권', book: '전효진 헌법 기본권 각론 사회적 기본권.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1pC9MHxf4HdKIVYvsLnifebuGc6vKlE9s/view?usp=drivesdk',
+    summary: '인간다운 생활·교육·근로3권·환경권·보건권, 청원권·재판청구권·국가배상청구권·형사보상청구권.',
+    keyPoints: ['사회적 기본권은 입법자의 광범위한 형성의 자유(명백성 통제·과소보호금지) 적용.']
+  },
+  {
+    id: 'th-c5', subject: '헌법 이론', unit: '제5편 통치구조 (전효진 기본서)', book: '전효진 헌법 각론 통치구조.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1YYPQNNjwVX1CH4FxOXiirixuoec_wZWT/view?usp=drivesdk',
+    summary: '권력분립, 국회(입법·재정·통제), 대통령·국무총리·국무회의, 감사원, 사법부, 헌법재판소 5대 심판절차.',
+    keyPoints: ['법률안 거부권(15일 이내 환부거부) → 재의결(재적 과반 출석 + 출석 2/3 찬성).']
+  },
+  {
+    id: 'th-c6', subject: '헌법 이론', unit: '[심화 기본서] 정영화 헌법학 1권', book: '헌법학 기본서 정영화 1_압축.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1iCoNpQuc1oJ8iXzygZyHQXSTvakjRp9p/view?usp=drivesdk',
+    summary: '대학교재·심화 이론서 정영화 헌법학 1권(헌법총론·기본권 원리 심층 해설). 7급·5급 고난도 학설·판례 근거 확인용.',
+    keyPoints: ['[LW] 1사단 노트북 소스에서 추가 발굴 완료.']
+  },
+  {
+    id: 'th-c7', subject: '헌법 이론', unit: '[심화 기본서] 정영화 헌법학 2권', book: '헌법학 기본서 정영화 2_압축.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1p5ctaKWcCeof_6jsItYNTWjX5RlM-p0t/view?usp=drivesdk',
+    summary: '정영화 헌법학 2권(통치구조·헌법재판 심층 이론). 전효진 기본서와 교차 검증용.',
+    keyPoints: ['[LW] 1사단 노트북 소스에서 추가 발굴 완료.']
+  },
+  {
+    id: 'th-c8', subject: '헌법 이론', unit: '[기초·법령] 헌법의 기초이론 & 2026 헌법 법령 모음', book: '헌법의 기초이론_압축.pdf / 2026 헌법 법령 모음', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1YN76Vb5GG0WGdMOLqfGZeXKo7szzigvG/view?usp=drivesdk',
+    summary: '헌법 입문 기초이론 및 공직선거법·국회법·정당법·헌법재판소법 최신 부속법령 모음집.',
+    keyPoints: ['2026 최신 헌법 부속법령 원문 확인용.']
+  },
+
+  // 2. 행정법 이론서 (전효진 기본서 + 한권 통론 + 단원별 6분권 + 26 요키 1~4/합본 + 각론 6분권 = 100% 완료)
+  {
+    id: 'th-al0-0', subject: '행정법 이론', unit: '[총론 풀기본서] 전효진 행정법 기본서', book: '1 행정법 전효진 기본서압축.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1ugAEbL2FXDPPigKDhgfcFwTXTUDrOeMO/view?usp=drivesdk',
+    summary: '전효진 행정법 총론 풀버전 기본서. 행정법 통론부터 행정쟁송까지 전체 이론과 리딩 판례를 총망라한 마스터 기본서.',
+    keyPoints: ['[3.W FJ] 1사단 소스에서 추가 발굴 완료 — 풀버전 이론 확인 1순위.']
+  },
+  {
+    id: 'th-al0-0b', subject: '행정법 이론', unit: '[총론 단권] 한권 행정법 통론', book: '1한권 행정법 통론_합치기.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1wX5mOHbt7bDgGdSvr1VBtNgrMiyd0go3/view?usp=drivesdk',
+    summary: '행정법 총론 전 영역을 한 권으로 꿰뚫는 단권화 이론 기본서.',
+    keyPoints: ['전효진 기본서와 함께 교차 확인 가능한 풀버전 통론서.']
+  },
+  {
+    id: 'th-al0-1', subject: '행정법 이론', unit: '[총론 단원 1~3] 통론 · 행정작용법 · 행정절차법', book: '1.행정법 통론 / 2.행정작용법 / 3.행정절차법등.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1a9-yaUArk9Gl8h7NJmVS6EFtm_y0Jh9g/view?usp=drivesdk',
+    summary: '총론 전반부(통론·법치행정·일반원칙·행정행위·행정입법·행정절차법) 단원별 분리 이론 PDF.',
+    keyPoints: ['2.행정작용법(1Bfjhmr...) · 3.행정절차법(19_nu3T...)도 모두 드라이브 확보 완료.']
+  },
+  {
+    id: 'th-al0-2', subject: '행정법 이론', unit: '[총론 단원 4~6] 실효성 확보 · 손해전보 · 행정쟁송', book: '4.실효성 확보수단 / 5.손해전보 / 6.행정쟁송.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1MLYbflNeEoOTccjdqtU9mh5s93_bGVll/view?usp=drivesdk',
+    summary: '총론 후반부(행정강제·행정벌·국가배상·손실보상·행정심판·행정소송) 단원별 분리 이론 PDF.',
+    keyPoints: ['행정쟁송·손해전보 단원만 핀셋으로 바로 열람 가능.']
+  },
+  {
+    id: 'th-al0-3', subject: '행정법 이론', unit: '[총론 압축] 유휘운 26 요키 1~4 & 합본', book: '26 요키 합본.pdf (1~4권 전권)', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1I2cEDCPovArA_GU4nMhao2ZhdA29jDRi/view?usp=drivesdk',
+    summary: '유휘운 26 요키(요약 키워드 이론서) 1~4권 및 전권 합본. 기출 회독 직후 초고속 이론 복습에 최적.',
+    keyPoints: ['요키 1·2·3·4권 개별 파일 및 합본 전수 확보 완료.']
+  },
+  {
+    id: 'th-al0-4', subject: '행정법 이론', unit: '[법령집] 2026 행정법 법령 모음집', book: '2026 0723 행정법 법령 모음.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1PAkoXd4B2jYsh_0sg5Rwo4tgltUOB06z/view?usp=drivesdk',
+    summary: '행정기본법·행정절차법·행정소송법·행정심판법·국가배상법·정보공개법 등 2026 최신 개정 조문 전수 모음.',
+    keyPoints: ['구법 함정 치환 및 최신 조문 대조용 필수 레퍼런스.']
+  },
+  {
+    id: 'th-al1', subject: '행정법 이론', unit: '[각론 1단원] 공무원법', book: '1.공무원법.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1LcwH7GH3il-G10e-m1azhA7LBrCMYTHj/view?usp=drivesdk',
+    summary: '공무원 임용·결격사유, 직위해제·휴직·면직, 의무, 징계, 소청심사(필요적 전치).',
+    keyPoints: ['결격사유 임용은 당연무효 · 징계 불복은 소청심사 30일 이내 필수.']
+  },
+  {
+    id: 'th-al2', subject: '행정법 이론', unit: '[각론 2~3단원] 급부·규제행정법', book: '2.급부행정법 3.규제행정법.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1yMD7NEVJwMmaouB8boo8Qdq-QmDjnmev/view?usp=drivesdk',
+    summary: '공물법(공용폐지·시효취득 제한), 공기업·사회보장·경제규제·환경행정법.',
+    keyPoints: ['행정재산은 공용폐지 전 시효취득 불가.']
+  },
+  {
+    id: 'th-al3', subject: '행정법 이론', unit: '[각론 4~5단원] 공용부담·행정조직법', book: '4.공용부담법 5.행정조직법.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1PgqdcV4vo0ur9V2At13ivPl9j9tVDwNi/view?usp=drivesdk',
+    summary: '토지보상법상 공용수용 절차, 보상금증감소송, 환매권, 행정기관 권한 위임·내부위임·대리.',
+    keyPoints: ['보상금증감소송은 형식적 당사자소송.']
+  },
+  {
+    id: 'th-al4', subject: '행정법 이론', unit: '[각론 6~8단원] 지방자치·경찰·재무행정법', book: '6.지방자치법 / 7.경찰·8.재무행정법.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1gVQb4sB6tAHFYzkL8LhKconzyKKvzP9T/view?usp=drivesdk',
+    summary: '조례제정권 한계, 주민소송, 경찰권 한계(경찰책임·비례원칙), 조세불복(필요적 전치).',
+    keyPoints: ['7.경찰·8.재무행정법 및 9.각론 조문집까지 6분권 전수 확보 완료.']
+  },
+
+  // 3. 행정학 이론서 (김중규 풀기본서 + 새행정학 + 일반이론 + 패스프레소 + 법령노트 + 재무/정책 = 100% 완료!)
+  {
+    id: 'th-pa1', subject: '행정학 이론', unit: '[풀기본서] 25 김중규 선행정학 기본서', book: '25중큐 행정학 기본서 _압축.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1coWnc4Co3B3UEekaQfWuovqzVr7amkU-/view?usp=drivesdk',
+    summary: '김중규 선행정학 풀버전 기본서(총론·정책·조직·인사·재무·환류·지방 전 범위). 수험 행정학의 절대 기준 이론서.',
+    keyPoints: ['[1.A] 1사단 노트북 소스에서 발굴 완료! 추가 스캔 없이 바로 열람 가능.']
+  },
+  {
+    id: 'th-pa2', subject: '행정학 이론', unit: '[대학교재] 새행정학 이론 & 학습', book: '새행정학 이론_합치기.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1fRudS_d4EHpJrv7chCYkPfY-8tRvdKXY/view?usp=drivesdk',
+    summary: '5급·7급 고난도 학자·이론 출제 원전인 대학교재 새행정학 이론 합본(새행정학 학습.pdf 포함).',
+    keyPoints: ['5급·7급 지엽적 학술 개념 원문 검증용 최강 레퍼런스.']
+  },
+  {
+    id: 'th-pa3', subject: '행정학 이론', unit: '[일반이론·입문] 행정학 일반이론 & 강의노트', book: '1. 행정학 일반이론_합치기_압축.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1-5Ils2Xrq2qbNdE2e0saisHeIIVWZPL7/view?usp=drivesdk',
+    summary: '행정학 일반이론 합본, 25 강의노트 합본, 행정학 입문서까지 단계별 이론 체계 완비.',
+    keyPoints: ['기초 개념 확인부터 심화 이론까지 원클릭 연결.']
+  },
+  {
+    id: 'th-pa4', subject: '행정학 이론', unit: '[압축 단권화] 황철곤 패스프레소 & 김중규 여다·헷지총', book: '황철곤 패스프레소 ocr.pdf / 25 여다+헷지총', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1pa9RXp7BCimOBH4jIUWFqUYHYONfOCBr/view?usp=drivesdk',
+    summary: '황철곤 패스프레소 OCR, 25 중규 여다 합본, 25 헷지총 합본 — 시험 직전 초고속 회독용 압축 이론서 3종.',
+    keyPoints: ['문제 풀이 중 10초 만에 핵심 개념·비교표 확인에 최적.']
+  },
+  {
+    id: 'th-pa5', subject: '행정학 이론', unit: '[약점 집중] 재무행정 & 정책학 보강 이론', book: '재무행정.pdf / 재무행정 보강용 / 정책 3탄 보강 이론', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1m48heKYbXMtRdbaHVuJlTKFJ8yLARKB7/view?usp=drivesdk',
+    summary: '재무행정(예산원칙·과정·국가재정법) 집중 이론 및 정책학 3탄 보강 이론 전용 PDF.',
+    keyPoints: ['재무행정 약점 방어 전용 이론 세트 직통 연결.']
+  },
+  {
+    id: 'th-pa6', subject: '행정학 이론', unit: '[법령 특화] 26 김중규 법령노트 & 지방직 법령 모음', book: '26 중규 법령노트.pdf / 2026 행정학 법령 모음', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1_CRQm1c3unBUIulwHzsBYvcYpzWfmk95/view?usp=drivesdk',
+    summary: '국가공무원법·정부조직법·공공기관운영법·국가재정법·지방자치법·이해충돌방지법 행정학 법령 이론 총정리.',
+    keyPoints: ['7급 행정학 법령형 지문 100% 방어용.']
+  },
+
+  // 4. 경제학 이론서 (신경수 미시 1·2 / 거시 1~3 + 국제무역론 + 현대경제학원론 미시·거시 = 8권 100% 완료)
+  {
+    id: 'th-ec1', subject: '경제학 이론', unit: '미시경제학 1 (수요·공급·소비자·생산자)', book: '신경수 미시경제학 1 OCR.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1DBOwo0c5kJOp2Ez8tyaPt5HFfszeJPcp/view?usp=drivesdk',
+    summary: '수요·공급·탄력성, 조세 귀착·후생분석, 효용극대화(MRS=Px/Py), 슬러츠키 분해, 생산함수·비용곡선.',
+    keyPoints: ['콥-더글라스 지출비중 고정 · SMC는 AVC/ATC 최저점 관통.']
+  },
+  {
+    id: 'th-ec2', subject: '경제학 이론', unit: '미시경제학 2 (시장구조·게임·시장실패)', book: '신경수 미시경제학 2 OCR.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1JpcdtV8QZJ3UYryQa9SjrSuS64rGmgER/view?usp=drivesdk',
+    summary: '완전경쟁·독점(러너지수)·과점(쿠르노·베르트랑·슈타켈버그), 게임이론, 요소시장, 외부성·공공재·정보비대칭.',
+    keyPoints: ['독점 러너지수 L=(P-MC)/P=1/|ε| · 공공재 사무엘슨 조건 ∑MRS=MRT.']
+  },
+  {
+    id: 'th-ec3', subject: '경제학 이론', unit: '거시경제학 1 (국민소득·IS-LM·화폐)', book: '신경수 거시경제학 1_OCR.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/10X-DlQOfVZUmFbVKyajXPkgWTdjmO63A/view?usp=drivesdk',
+    summary: 'GDP·물가지수, 케인즈 승수, 소비·투자이론, 화폐공급·수요, IS-LM 모형 및 재정·통화정책 효과.',
+    keyPoints: ['유동성 함정(LM 수평): 재정 극대화 / 고전학파(LM 수직): 통화 극대화.']
+  },
+  {
+    id: 'th-ec4', subject: '경제학 이론', unit: '거시경제학 2 (AD-AS·인플레이션·학파)', book: '신경수 거시경제학 2 OCR.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1DRZH1oLNqyoD9OIFSXUJno28ZTL_PBr7/view?usp=drivesdk',
+    summary: 'AD-AS 모형, 필립스 곡선, 통화주의·새고전학파(합리적 기대)·RBC·새케인즈학파.',
+    keyPoints: ['새고전학파: 예상된 정책은 단기에도 실물(Y) 불변.']
+  },
+  {
+    id: 'th-ec5', subject: '경제학 이론', unit: '거시경제학 3 (경제성장·국제금융)', book: '신경수 거시경제학 3 OCR.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1WlmW9mVqN_2olP1YAUBTGeSS1e0IMw-z/view?usp=drivesdk',
+    summary: '솔로우 성장모형(균제상태·황금률)·내생적 성장, 환율결정·먼델-플레밍(IS-LM-BP) 모형.',
+    keyPoints: ['완전자본이동 하 고정환율제(재정 유효) vs 변동환율제(통화 유효).']
+  },
+  {
+    id: 'th-ec6', subject: '경제학 이론', unit: '국제경제학 · 국제무역론 단독 기본서', book: '론국제무역_OCR.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1A_z9sz8poKwlWfItX-GNdrKjjcWvkJIe/view?usp=drivesdk',
+    summary: '비교우위론·헥셔-올린·스톨퍼-사무엘슨·립진스키 정리·관세/비관세 정책·경제통합.',
+    keyPoints: ['5급·7급 국제경제학 고난도 방어용 단독 이론서.']
+  },
+  {
+    id: 'th-ec7', subject: '경제학 이론', unit: '[강의노트] 현대경제학원론 미시·거시 강의노트', book: '현대경제학원론강의노트-미시편.pdf / 거시편.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1ECpykYnMLxgfzHZLx0iwuPckmTbFmfIw/view?usp=drivesdk',
+    summary: '미시·거시 핵심 모형과 그래프를 압축 정리한 현대경제학원론 강의노트 2권(미시편 + 거시편).',
+    keyPoints: ['[경제학] 1. 미시경제학 노트북에 36강 오디오 및 이준구 미시 유튜브 강의도 완비됨.']
+  },
+
+  // 5. 지방자치론 이론서 (황철곤 + 2025 지방자치론 + 행정학 이론용 지방 + 헷지총 + 법령모음 = 100% 완료)
+  {
+    id: 'th-lg1', subject: '지방자치론 이론', unit: '[메인 기본서] 2026 황철곤 지방자치론', book: '2026 황철곤 지방자치론.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1GWZBf009JEPeoiCWU6Ayf9AAIzQoJ1t7/view?usp=drivesdk',
+    summary: '지방자치 기초·변천, 조직·인사(정책지원관·의회 인사권 독립), 자치입법·주민참여, 지방재정·경제, 정부 간 관계.',
+    keyPoints: ['7급 지방직 필수 메인 기본서.']
+  },
+  {
+    id: 'th-lg2', subject: '지방자치론 이론', unit: '[보조 기본서] 2025 지방자치론 & 행정학 이론용 지방', book: '2025 지방자치론.pdf / 행정학 이론용 지방.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1yi048eZQFJDSPDNF4ej3P3kIxtHDZ-2s/view?usp=drivesdk',
+    summary: '지방자치론 보조 기본서 및 행정학 이론용 지방행정 파트 분리본(7.지방행정.pdf · 헷지총 지방.pdf 포함).',
+    keyPoints: ['[2.A] 1사단 노트북 소스에서 추가 발굴 완료.']
+  },
+  {
+    id: 'th-lg3', subject: '지방자치론 이론', unit: '[법령집] 2026 지방자치론 법령 모음', book: '2026 0723 지방자치론 법령 모음.pdf', status: 'ready',
+    driveUrl: 'https://drive.google.com/file/d/1ZtNEITS3j4rKqt5XMCzOrwoPpgmjKd4D/view?usp=drivesdk',
+    summary: '전부개정 지방자치법·주민조례발안법·주민투표법·주민소환법·지방재정법·지방교부세법 최신 조문 총정리.',
+    keyPoints: ['조문 그대로 출제되는 지방자치론 7급 기출 100% 방어.']
+  }
+];
+
+const NOTEBOOKS = [
+  // PSAT (6)
+  { cat: 'PSAT', name: '피셋 베이스', sources: 21, role: 'PSAT 공통 기초·원리', url: 'https://notebooklm.google.com/notebook/6de3ab52-3101-4556-91c5-c9e204b39c24' },
+  { cat: 'PSAT', name: '피셋 자 (자료해석)', sources: 17, role: '자료해석 집중 분석', url: 'https://notebooklm.google.com/notebook/3d8245a9-3388-494b-91bd-9bca218ab551' },
+  { cat: 'PSAT', name: '피셋 상 (상황판단)', sources: 12, role: '상황판단 법조문·퀴즈', url: 'https://notebooklm.google.com/notebook/e1867cfb-a690-4724-ab85-4868908fcb5d' },
+  { cat: 'PSAT', name: '피셋 언 (언어논리)', sources: 15, role: '언어논리 명제·독해', url: 'https://notebooklm.google.com/notebook/633db3c6-3dad-4717-bd16-353e45d1b89c' },
+  { cat: 'PSAT', name: 'psat와 cl', sources: 20, role: 'PSAT·헌법 1차 연계', url: 'https://notebooklm.google.com/notebook/ee09a829-b13e-48cf-a9e4-288a7dfc9f03' },
+  { cat: 'PSAT', name: 'PSAT 종합', sources: 1, role: 'PSAT 통합 노트', url: 'https://gemini.google.com/notebook/3dee79bf-5000-4c8a-9f83-c3939ce01a7c' },
+
+  // 헌법 (7)
+  { cat: '헌법', name: '[LW] I. Fliegerkorps (총론/헌정)', sources: 35, role: '헌법총론·헌정사 사단', url: 'https://notebooklm.google.com/notebook/8072b31b-e93f-43fa-b0dd-3c22e49cfddc' },
+  { cat: '헌법', name: '[LW] II. Fliegerkorps (기본권 총론)', sources: 27, role: '기본권 총론 사단', url: 'https://notebooklm.google.com/notebook/ef393fbd-7b12-417f-9200-0f986db4c81b' },
+  { cat: '헌법', name: '[LW] III. Fliegerkorps (자유/사회권)', sources: 28, role: '자유권·사회권 사단', url: 'https://notebooklm.google.com/notebook/7a8678d2-ce2a-44f2-9007-ade6c80f93be' },
+  { cat: '헌법', name: '[LW] IV. Fliegerkorps (통치구조)', sources: 25, role: '통치구조 사단', url: 'https://notebooklm.google.com/notebook/a5c8622a-64a6-41cc-83bf-f7bbc8768e61' },
+  { cat: '헌법', name: '[LW] V. Fliegerkorps (헌법재판)', sources: 25, role: '헌법재판 사단', url: 'https://notebooklm.google.com/notebook/f2af2188-0dd1-40ca-9ac4-d426ff2e5838' },
+  { cat: '헌법', name: '기출분석 시스템 헌법', sources: 119, role: '헌법 전 직렬 기출 DB', url: 'https://notebooklm.google.com/notebook/ad6208e0-e803-4a20-8df3-f135fd67d221' },
+  { cat: '헌법', name: '⭐ 비헌기 음성지원', sources: 18, role: '비헌기 1·2권 핵심 기출 오디오 복습', url: 'https://gemini.google.com/notebook/63cdb474-ab33-4785-9b9a-7b98f8fb8acd' },
+
+  // 행정법 (8)
+  { cat: '행정법', name: '[3.W FJ] 1. CHONHWA (총론)', sources: 37, role: '행정법 통론 사단', url: 'https://notebooklm.google.com/notebook/5e492c51-27c7-4db0-8f50-15d37e4e4a45' },
+  { cat: '행정법', name: '[3.W FJ] 2. PILGRIM (행정행위)', sources: 37, role: '행정작용·행위 사단', url: 'https://notebooklm.google.com/notebook/b84bbc8a-e466-4269-a297-9c583fbd4b42' },
+  { cat: '행정법', name: '[3.W FJ] 3. RAGNAROK (실효성 확보)', sources: 34, role: '실효성 확보수단 사단', url: 'https://notebooklm.google.com/notebook/bdc35b5c-afc2-465c-a887-a84c3b3e082c' },
+  { cat: '행정법', name: '[3.W FJ] 4. FLAKEE (행정구제)', sources: 34, role: '행정쟁송·배상·보상', url: 'https://notebooklm.google.com/notebook/4444ab3f-d942-4885-90a6-71d195bcf6c1' },
+  { cat: '행정법', name: '[3.W FJ] 5. SuperNova (각론)', sources: 79, role: '행정법 각론 전용 사단', url: 'https://notebooklm.google.com/notebook/4b51ee87-e904-4730-a656-20867f100d57' },
+  { cat: '행정법', name: '기출분석 시스템 행정법', sources: 111, role: '행정법 기출 통합', url: 'https://notebooklm.google.com/notebook/22188ae9-56bf-4c13-b1b5-9ed8e1d29e66' },
+  { cat: '행정법', name: '유휘운 진출', sources: 9, role: '요플·유휘운 심화', url: 'https://notebooklm.google.com/notebook/da7f2a2b-134c-4f33-80dc-8570dc5e66d6' },
+  { cat: '행정법', name: '1031 행정법', sources: 1, role: '지방 7급 행정법 집중', url: 'https://gemini.google.com/notebook/bd22d5a9-72a3-412d-bf5b-add7edb7843f' },
+
+  // 행정학 (10)
+  { cat: '행정학', name: '[1.A] 1. Division (총론)', sources: 34, role: '행정학 총론 사단', url: 'https://notebooklm.google.com/notebook/cd4fbc6c-e3bb-4c74-917b-b331f1a880b2' },
+  { cat: '행정학', name: '[1.A] 2. Division (정책)', sources: 26, role: '정책학 사단', url: 'https://notebooklm.google.com/notebook/015c033b-fb47-4c54-b7b9-647966202176' },
+  { cat: '행정학', name: '[1.A] 3. Division (인사)', sources: 25, role: '인사행정 사단', url: 'https://notebooklm.google.com/notebook/b0200369-c58e-4cc7-98c1-ebf4fa79b5a4' },
+  { cat: '행정학', name: '[1.A] 4. Division (재무)', sources: 26, role: '재무행정 약점방어 사단', url: 'https://notebooklm.google.com/notebook/dc387c00-0df1-439c-9d9d-c912911e09bb' },
+  { cat: '행정학', name: '[1.A] 5. Division (조직)', sources: 27, role: '조직론 사단', url: 'https://notebooklm.google.com/notebook/a7bedebc-fc89-4af7-a31d-b4586c3f4fee' },
+  { cat: '행정학', name: '[1.A] 6. Division (환류)', sources: 27, role: '행정환류·개혁 사단', url: 'https://notebooklm.google.com/notebook/c918e66c-c0ed-4932-b2ce-5a7aa750e5b7' },
+  { cat: '행정학', name: '[1.A] 7. Division (지방)', sources: 30, role: '지방행정 사단', url: 'https://notebooklm.google.com/notebook/109099d7-179e-41cb-848e-a0f9a974dd26' },
+  { cat: '행정학', name: '황철곤 행정학 기출문제', sources: 6, role: '2027 황철곤 6권 기출', url: 'https://notebooklm.google.com/notebook/dcd5f316-3d1b-4e2f-9ab8-2e65e6b0580f' },
+  { cat: '행정학', name: '기출분석 시스템 행정학', sources: 136, role: '행정학 기출 마스터', url: 'https://notebooklm.google.com/notebook/75032747-3fcd-4707-872f-26a598386419' },
+  { cat: '행정학', name: '기출분석 시스템 행정학 ㅋ', sources: 163, role: '행정학 기출 확장판', url: 'https://notebooklm.google.com/notebook/096ea8cf-4788-4d0f-8396-caf185cc5095' },
+
+  // 경제학 (5)
+  { cat: '경제학', name: '[경제학] 1. 미시경제학', sources: 71, role: '미시경제학 통합 함대', url: 'https://notebooklm.google.com/notebook/1b784b31-ba47-44a4-b715-2580ba30d185' },
+  { cat: '경제학', name: '[경제학] 2. 거시경제학', sources: 30, role: '거시경제학 통합 함대', url: 'https://notebooklm.google.com/notebook/77ab3705-57ca-4345-9279-f37fe7307ca6' },
+  { cat: '경제학', name: '[경제학] 3. 국제경제학', sources: 14, role: '국제무역·금융 함대', url: 'https://notebooklm.google.com/notebook/e566efd9-3036-4cc7-9150-de83cdc1c8e9' },
+  { cat: '국어', name: '[KM] 1. Flotte (선재국어·추론)', sources: 23, role: '선재국어 이론의힘·추론의 지혜·매일국어', url: 'https://notebooklm.google.com/notebook/1ab6ba3b-7258-4518-b54c-8a228ee4ccff' },
+  { cat: '경제학', name: '[KM] 2. Flotte', sources: 23, role: '경제학 제2함대', url: 'https://notebooklm.google.com/notebook/a47f4351-c77a-457d-86e2-24205989cf58' },
+
+  // 지방자치론 (7)
+  { cat: '지방자치론', name: '[2.A] 1. Division (기초/변천)', sources: 21, role: '지방자치 기초·변천', url: 'https://notebooklm.google.com/notebook/2414f41a-fa96-424a-9c91-31d85d7c6b70' },
+  { cat: '지방자치론', name: '[2.A] 2. Division (조직/인사)', sources: 21, role: '자치조직·인사 사단', url: 'https://notebooklm.google.com/notebook/ac5a21d1-64a4-4d99-9597-4b9836fdcf54' },
+  { cat: '지방자치론', name: '[2.A] 3. Division (입법/주민참여)', sources: 21, role: '자치입법·주민참여', url: 'https://notebooklm.google.com/notebook/334d351e-7445-4f6a-948c-ec4f4a38e772' },
+  { cat: '지방자치론', name: '[2.A] 4. Division (재정/경제)', sources: 21, role: '지방재정·경제 사단', url: 'https://notebooklm.google.com/notebook/85d3cde2-b753-41fb-8d36-5e5af979ebad' },
+  { cat: '지방자치론', name: '[2.A] 5. Division (정부 관계/기타)', sources: 21, role: '정부 간 관계·광역', url: 'https://notebooklm.google.com/notebook/20b79440-59ed-4ea0-b394-586b7564e21e' },
+  { cat: '지방자치론', name: '기출분석 시스템 지방자치론', sources: 20, role: '지방자치론 기출 DB', url: 'https://gemini.google.com/notebook/1d3a7ee2-4610-4857-b045-7f266395006f' },
+  { cat: '지방자치론', name: '1031 지방행정', sources: 23, role: '지방 7급 집중 대비', url: 'https://gemini.google.com/notebook/a8a2f8bf-681c-4e1e-a7a3-60ac8085205d' },
+
+  // 국어 (3)
+  { cat: '국어', name: '2027 이선재', sources: 2, role: '이선재 올인원·논리연습장', url: 'https://notebooklm.google.com/notebook/568c1f82-42b6-41ce-87fa-6ce044d97f0a' },
+  { cat: '국어', name: '기출분석 시스템 국어', sources: 15, role: '국어 전 영역 기출 분석', url: 'https://notebooklm.google.com/notebook/06116c91-30dd-49ba-8a86-d6db2f495987' },
+  { cat: '국어', name: '1031 국어', sources: 19, role: '실전 국어 집중 대비', url: 'https://gemini.google.com/notebook/a72be09a-b5ef-4c2c-9799-0f79b31d20c3' },
+
+  // 영어 (10)
+  { cat: '영어', name: '심슨 VOCA', sources: 7, role: '심슨 보카 핵심 어휘', url: 'https://notebooklm.google.com/notebook/76168264-2f52-44f1-8d9a-9fc7aa1188ab' },
+  { cat: '영어', name: 'voca 심슨 기초', sources: 2, role: '심슨 기초 보카', url: 'https://notebooklm.google.com/notebook/62be7ec9-6eb6-464f-aac1-c7ad70825455' },
+  { cat: '영어', name: '경선식 수능', sources: 8, role: '경선식 수능 영단어', url: 'https://notebooklm.google.com/notebook/fe6bd5e5-3218-425b-8f2f-98be09c733c8' },
+  { cat: '영어', name: '경선식공편토', sources: 7, role: '경선식 공편토 고급 어휘', url: 'https://notebooklm.google.com/notebook/5076f67b-6841-4a84-ac64-3bd63a237670' },
+  { cat: '영어', name: 'voca 고등', sources: 3, role: '고등 필수 영단어', url: 'https://notebooklm.google.com/notebook/78ce93e8-6386-443c-95fa-d49a2c1452d4' },
+  { cat: '영어', name: '영어 문법', sources: 2, role: '핵심 영문법 정리', url: 'https://notebooklm.google.com/notebook/82a8f483-d435-434e-b485-213d70a96af3' },
+  { cat: '영어', name: 'GV 문법', sources: 12, role: 'GV 영문법 심화', url: 'https://notebooklm.google.com/notebook/d32f3a84-1afe-4e9a-9bca-19d29aaee471' },
+  { cat: '영어', name: 'GV 구문독해', sources: 95, role: 'GV 구문독해 집중', url: 'https://notebooklm.google.com/notebook/8634a6ac-9cf4-4e8e-8243-a79158d2e062' },
+  { cat: '영어', name: '구문천재', sources: 110, role: '구문천재 독해 마스터', url: 'https://notebooklm.google.com/notebook/859a24f7-8a06-41aa-94db-f40adf54d5e2' },
+  { cat: '영어', name: 'G-TELP', sources: 33, role: '5·7급 영어대체 지텔프', url: 'https://notebooklm.google.com/notebook/88772c07-3808-49da-a6e4-c3da95c25548' },
+
+  // 지휘·상황실 (5)
+  { cat: '지휘·상황실', name: '족장님', sources: 59, role: '최상위 정예 전략 허브', url: 'https://notebooklm.google.com/notebook/15ebcbd4-1e1e-48e6-8550-93b9bb9fee06' },
+  { cat: '지휘·상황실', name: '[Pilgrim] 종합상황실', sources: 27, role: '전 전선 진도·통합 관제', url: 'https://notebooklm.google.com/notebook/8eca1961-b980-4268-a82d-d195afb6f775' },
+  { cat: '지휘·상황실', name: '마스터 전투지원센터', sources: 13, role: '전투 지원·자료 허브', url: 'https://notebooklm.google.com/notebook/133cfe9f-ba62-4709-84df-0422a5f08346' },
+  { cat: '지휘·상황실', name: 'OKH-최신법령', sources: 1, role: '개정 법령 현행화 기준', url: 'https://notebooklm.google.com/notebook/d56f8aa2-808f-42a7-842a-9cdf8021569f' },
+  { cat: '지휘·상황실', name: '2026 7급 공채시험', sources: 6, role: '7급 실전 기출·전략', url: 'https://gemini.google.com/notebook/2e878c24-c75b-430a-8fc7-5dcab47944ca' }
+];
+
+const DEFAULT_ORACLE_THEMES = [{"id": "orc-27-01", "subject": "행정법", "grade": "S", "title": "T75 손실보상(2) 토지보상법 중심 검토", "reason": "기출 298제 · 2027 개정 16제 · TRAP-B (점수 326.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-02", "subject": "행정법", "grade": "S", "title": "T80 개인정보보호법(1) 조문별 기출·판례", "reason": "기출 184제 · 2027 개정 36제 · TRAP-B (점수 248.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-03", "subject": "행정법", "grade": "S", "title": "T53 대상적격(3) 법률관계 처분성", "reason": "기출 183제 · 처분성 판례 핵심 · TRAP-B (점수 183.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-04", "subject": "행정법", "grade": "A", "title": "T68 행정심판(1) 조문별 쟁점 기출", "reason": "기출 182제 · 행정심판법 절차 · TRAP-B (점수 182.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-05", "subject": "행정법", "grade": "A", "title": "T76 정보공개법(1) 조문·청구권", "reason": "기출 142제 · 2027 개정 11제 · TRAP-B (점수 161.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-06", "subject": "행정법", "grade": "A", "title": "T74 손실보상(1) 헌법적 검토", "reason": "기출 136제 · 2027 개정 8제 · TRAP-B (점수 150.4)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-07", "subject": "행정법", "grade": "A", "title": "T71 국가배상법(1) 제2조 공무원 위법행위", "reason": "기출 140제 · 배상책임 요건 · TRAP-C (점수 140.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-08", "subject": "행정법", "grade": "A", "title": "T37 행정절차법(1) 조문별 기출", "reason": "기출 135제 · 사전통지·의견청취 · TRAP-B (점수 135.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-09", "subject": "행정법", "grade": "A", "title": "T79 정보공개법(4) 비공개대상정보", "reason": "기출 96제 · 2027 개정 5제 · TRAP-B (점수 105.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-10", "subject": "행정학", "grade": "S", "title": "[NCSA] 국가공무원법 핵심 조문", "reason": "객관식 126제 · 인사행정 최빈출 · TRAP-B (점수 176.4)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-11", "subject": "행정학", "grade": "S", "title": "공무원 통제 - 법률적 통제", "reason": "객관식 97제 · 2027 개정 13제 · TRAP-C (점수 159.2)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-12", "subject": "행정학", "grade": "A", "title": "[LGA] 지방자치법 최신 개정", "reason": "객관식 88제 · 2027 개정 12제 · TRAP-B (점수 144.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-13", "subject": "행정학", "grade": "A", "title": "[NFA] 국가재정법 예산·결산·이용/전용", "reason": "객관식 86제 · 2027 개정 6제 · TRAP-B (점수 131.2)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-14", "subject": "행정학", "grade": "A", "title": "행정이론 - 3세대 행정학(신공공관리·거버넌스)", "reason": "객관식 59제 · 이론 비교 · TRAP-A (점수 82.6)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-15", "subject": "행정학", "grade": "A", "title": "공무원 통제 - 행정윤리와 내부통제", "reason": "객관식 45제 · 2027 개정 1제 · TRAP-A (점수 64.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-16", "subject": "행정학", "grade": "A", "title": "[APA] 행정절차법 행정상 입법·처분절차", "reason": "객관식 46제 · 법령 통합 쟁점 · TRAP-B (점수 64.4)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-17", "subject": "헌법", "grade": "S", "title": "제4편 헌법재판론 (위헌법률·헌법소원·권한쟁의)", "reason": "객관식 197제 · 2027 개정 7제 · TRAP-E (점수 288.4)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-18", "subject": "헌법", "grade": "S", "title": "제3편 통치구조론 (국회·정부·법원·정족수)", "reason": "객관식 163제 · 2027 개정 15제 · TRAP-E (점수 255.2)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-19", "subject": "헌법", "grade": "A", "title": "제2편 기본권론 (과잉금지·평등·신체의 자유)", "reason": "객관식 116제 · 2027 개정 9제 · TRAP-E (점수 178.6)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-20", "subject": "헌법", "grade": "A", "title": "POINT 009 대한민국 헌법의 제정과 개정", "reason": "OX 64제 · 2027 개정 54제 · TRAP-B (점수 161.2)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-21", "subject": "헌법", "grade": "A", "title": "POINT 006 헌법의 개정 (발의·의결·국민투표)", "reason": "OX 40제 · 2027 개정 36제 · TRAP-B (점수 104.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-22", "subject": "헌법", "grade": "A", "title": "POINT 009 정치제도 헌정사 (제1공화국~현행)", "reason": "OX 45제 · 2027 개정 22제 · TRAP-B (점수 84.6)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-23", "subject": "지방자치론", "grade": "S", "title": "제1편 지방자치총론·계층·구역 (특별지방자치단체)", "reason": "객관식 164제 · 2027 개정 53제 · TRAP-E (점수 325.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-24", "subject": "지방자치론", "grade": "S", "title": "제3편 지방자치단체의 기관구성 (의회·단체장)", "reason": "객관식 76제 · 2027 개정 19제 · TRAP-A (점수 140.6)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-25", "subject": "지방자치론", "grade": "A", "title": "제5편 지방재정론 (지방교부세·국고보조금·지방세)", "reason": "객관식 35제 · 재정분권 출제 · TRAP-E (점수 49.0)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-26", "subject": "지방자치론", "grade": "A", "title": "제4편 주민참여·로컬거버넌스 (조례발안·주민투표·소환)", "reason": "객관식 24제 · 2027 개정 1제 · TRAP-E (점수 35.4)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-27", "subject": "PSAT", "grade": "S", "title": "자료해석 ④ 표 자료 종합 판독 및 어림산", "reason": "기출 18제 · 10초 컷 계산 근육 · TRAP-B (점수 25.2)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-28", "subject": "PSAT", "grade": "S", "title": "자료해석 ① 비중·구성비 및 %p 변화 함정", "reason": "기출 12제 · 모수 역산 필수 · TRAP-B (점수 16.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-29", "subject": "PSAT", "grade": "S", "title": "상황판단 ① 법조문 원칙·단서·예외 적용", "reason": "기출 27제 · 규정형 최빈출 · TRAP-B (점수 37.8)", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}, {"id": "orc-27-30", "subject": "경제학", "grade": "S", "title": "미시경제학 · 공공재와 시장실패 (수직합·무임승차)", "reason": "2026 지방7급 기출 · 신경수 OCR 보강 대기 · TRAP-B", "docUrl": "https://docs.google.com/document/d/1lm7tu8qExr33-xVipS_XA14lCEH3YFUgs4hJcp1eGYc/edit", "done": false}];
+
+// ===================== APP STATE =====================
+const state = {
+  tab: 'psat',
+  answerMode: 'instant', // 'instant' | 'batch'
+  fontSize: 'sm',
+  psatSub: 'data',
+  psatPage: 1,
+  psatGroup: 'ALL',       // 'data' | 'sit' | 'lang' | 'drill'
+  psatLv: 0,             // 0=all, 1, 2, 3
+  constStage: 1,         // 1 (5급 패스) | 2 (7급 심화)
+  constTrack: 'biheon',  // 'biheon' (비헌기 메인 확대) | 'jjin' (김건호 찐합격노트 분리)
+  majorSub: 'econ',      // 'admin_law_gen' | 'pub_admin' | 'econ' | 'admin_law_spec' | 'local_gov',
+  paCustomTopic: '',
+  qTypeFilter: 'all',
+  qStatusFilter: 'all',
+  qSearch: '',
+  layoutMode: '1col',
+  pageMap: {},
+  themeFilterMap: {},
+  pageSize: 15,
+  alCustomTopic: '',
+  yofleThemesList: [],
+  yofleSearch: '',
+  mnemOpen: false,
+  mnemDivFilter: 'ALL',
+  mnemSearch: '',
+  yofleOpen: {},
+    theorySub: '헌법 이론',
+  theorySelectedId: 'th-c1',
+  callCat: '전체',
+  callSearch: '',
+  oracleFilter: '전체',
+  oracleThemes: JSON.parse(JSON.stringify(DEFAULT_ORACLE_THEMES)),
+  radarFilter: '전체',
+  // User progress
+  masteredPatterns: {},  // { patternId: true }
+  answers: {},           // { qId: choiceIndex }
+  batchGraded: {},       // { scopeKey: true }
+  hintsOpen: {},         // { qId: true }
+  wrongIds: {},          // { qId: { count, resolved } }
+  // Infinite Drill state
+  drillMode: 'fraction', // 'fraction' | 'growth' | 'approx'
+  drillCurrent: null,
+  drillAnswered: false,
+  drillStreak: 0,
+  drillTotal: 0,
+  drillCorrect: 0,
+  drillStartTime: Date.now(),
+  drillElapsed: 0,
+  drillTimerId: null,
+  // PIN
+  pinInput: '',
+  pinCode: '7231'
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('dolgyeokpig57_v1_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.masteredPatterns) state.masteredPatterns = parsed.masteredPatterns;
+      if (parsed.wrongIds) state.wrongIds = parsed.wrongIds;
+      if (parsed.answerMode) state.answerMode = parsed.answerMode;
+      if (parsed.fontSize) state.fontSize = parsed.fontSize;
+      if (Array.isArray(parsed.oracleThemes) && parsed.oracleThemes.length) state.oracleThemes = parsed.oracleThemes;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('dolgyeokpig57_v1_state', JSON.stringify({
+      masteredPatterns: state.masteredPatterns,
+      wrongIds: state.wrongIds,
+      answerMode: state.answerMode,
+      fontSize: state.fontSize,
+      oracleThemes: state.oracleThemes,
+      yofleThemesList: state.yofleThemesList,
+      layoutMode: state.layoutMode
+    }));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+// ===================== INFINITE CALC DRILL ENGINE =====================
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateDrill() {
+  if (state.drillTimerId) clearInterval(state.drillTimerId);
+  state.drillAnswered = false;
+  state.drillStartTime = Date.now();
+  state.drillElapsed = 0;
+
+  if (state.drillMode === 'fraction') {
+    const a1 = randInt(120, 480), b1 = randInt(500, 950);
+    let a2 = Math.round(a1 * (randInt(108, 138) / 100));
+    let b2 = Math.round(b1 * (randInt(105, 142) / 100));
+    if (Math.abs(a1 / b1 - a2 / b2) < 0.005) a2 += 25;
+    const v1 = a1 / b1, v2 = a2 / b2;
+    state.drillCurrent = {
+      type: '분수 크기 비교 (10초 컷)',
+      prompt: `어느 분수가 더 큰가요?`,
+      display: `<div class="flex items-center justify-center gap-6 my-3 text-2xl sm:text-3xl font-extrabold text-slate-900">
+        <div class="px-5 py-3 rounded-xl bg-slate-100 border border-slate-200"><div class="border-b-2 border-slate-800 pb-1">${a1}</div><div class="pt-1">${b1}</div></div>
+        <span class="text-slate-400 text-xl">vs</span>
+        <div class="px-5 py-3 rounded-xl bg-slate-100 border border-slate-200"><div class="border-b-2 border-slate-800 pb-1">${a2}</div><div class="pt-1">${b2}</div></div>
+      </div>`,
+      choices: ['왼쪽 분수가 크다', '오른쪽 분수가 크다'],
+      answer: v1 > v2 ? 0 : 1,
+      tip: `왼쪽 ≈ ${(v1 * 100).toFixed(1)}% vs 오른쪽 ≈ ${(v2 * 100).toFixed(1)}% (분자 증가율 ${(((a2 - a1) / a1) * 100).toFixed(1)}% vs 분모 증가율 ${(((b2 - b1) / b1) * 100).toFixed(1)}%)`
+    };
+  } else if (state.drillMode === 'growth') {
+    const base = randInt(200, 850);
+    const pct = [8, 12, 15, 20, 25, 30][randInt(0, 5)];
+    const realNew = Math.round(base * (1 + pct / 100) + randInt(-6, 6));
+    const exactPct = ((realNew - base) / base) * 100;
+    const threshold = pct;
+    state.drillCurrent = {
+      type: '증감률(%) 10초 컷 판별',
+      prompt: `기준치 ${base} → 비교치 ${realNew} 일 때, 증가율은 ${threshold}% 이상인가요?`,
+      display: `<div class="my-3 text-center text-2xl font-extrabold text-slate-900">${base} <span class="text-amber-500 mx-2">→</span> ${realNew} <span class="text-sm font-bold text-slate-500 block mt-1">(기준: +${threshold}% 이상?)</span></div>`,
+      choices: [`O (${threshold}% 이상이다)`, `X (${threshold}% 미만이다)`],
+      answer: exactPct >= threshold ? 0 : 1,
+      tip: `${base}의 ${threshold}% = ${(base * threshold / 100).toFixed(1)} → 기준선 ${(base * (1 + threshold / 100)).toFixed(1)} vs 실제 ${realNew} (정확한 증가율: +${exactPct.toFixed(1)}%)`
+    };
+  } else {
+    const x1 = randInt(18, 49), y1 = randInt(21, 58);
+    const x2 = x1 + randInt(3, 9), y2 = y1 - randInt(3, 9);
+    const p1 = x1 * y1, p2 = x2 * y2;
+    state.drillCurrent = {
+      type: '곱셈 크기 비교 (변화율 근사)',
+      prompt: `어느 곱셈의 결과가 더 큰가요?`,
+      display: `<div class="my-3 flex items-center justify-center gap-5 text-2xl font-extrabold text-slate-900">
+        <span class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200">${x1} × ${y1}</span>
+        <span class="text-slate-400 text-lg">vs</span>
+        <span class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200">${x2} × ${y2}</span>
+      </div>`,
+      choices: ['왼쪽이 크다', '오른쪽이 크다'],
+      answer: p1 >= p2 ? 0 : 1,
+      tip: `왼쪽 = ${p1.toLocaleString()} vs 오른쪽 = ${p2.toLocaleString()} (앞수 +${(((x2 - x1) / x1) * 100).toFixed(1)}% vs 뒷수 ${(((y2 - y1) / y1) * 100).toFixed(1)}%)`
+    };
+  }
+
+  state.drillTimerId = setInterval(() => {
+    if (!state.drillAnswered && state.tab === 'psat' && state.psatSub === 'drill') {
+      state.drillElapsed = (Date.now() - state.drillStartTime) / 1000;
+      const tEl = document.getElementById('drillTimerVal');
+      if (tEl) {
+        tEl.textContent = state.drillElapsed.toFixed(1) + '초';
+        tEl.className = state.drillElapsed > 10 ? 'font-extrabold text-rose-600' : 'font-extrabold text-emerald-600';
+      }
+    }
+  }, 100);
+}
+
+// ===================== RENDER HELPERS =====================
+function updateRadarBadge() {
+  const activeCount = Object.values(state.wrongIds).filter(v => !v.resolved).length;
+  const badge = document.getElementById('radarBadge');
+  if (badge) badge.textContent = String(activeCount);
+}
+
+
+const BUILTIN_STIMULUS = {
+  'ECON-26L7-001': {
+    title: '사적재(수평합) vs 공공재(수직합) 수요곡선 도출 비교',
+    svg: `<svg viewBox="0 0 420 190" class="w-full max-w-md mx-auto bg-white rounded-xl border border-slate-200 p-2" xmlns="http://www.w3.org/2000/svg">
+      <text x="105" y="16" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">사적재 (수평합)</text>
+      <line x1="25" y1="158" x2="185" y2="158" stroke="#334155" stroke-width="1.5"/>
+      <line x1="25" y1="26" x2="25" y2="158" stroke="#334155" stroke-width="1.5"/>
+      <line x1="25" y1="52" x2="105" y2="158" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <line x1="25" y1="52" x2="165" y2="158" stroke="#f59e0b" stroke-width="2.5"/>
+      <text x="165" y="172" font-size="10" fill="#475569">Q = Q1+Q2</text>
+      <text x="12" y="34" font-size="10" fill="#475569">P</text>
+      <text x="208" y="95" font-size="13" font-weight="800" fill="#64748b" text-anchor="middle">vs</text>
+      <text x="315" y="16" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">공공재 (수직합 · 비경합성)</text>
+      <line x1="235" y1="158" x2="395" y2="158" stroke="#334155" stroke-width="1.5"/>
+      <line x1="235" y1="26" x2="235" y2="158" stroke="#334155" stroke-width="1.5"/>
+      <line x1="235" y1="96" x2="370" y2="158" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2"/>
+      <line x1="235" y1="42" x2="370" y2="158" stroke="#10b981" stroke-width="2.5"/>
+      <text x="370" y="172" font-size="10" fill="#475569">Q (동일소비)</text>
+      <text x="222" y="34" font-size="10" fill="#475569">P=MB1+MB2</text>
+    </svg>`,
+    keepPassageAsBogi: true
+  }
+};
+
+function renderUnifiedStimulus(q) {
+  if (q.tableHtml || q.chartImg) {
+    const mediaParts = [];
+    if (q.tableHtml) mediaParts.push(`<div class="overflow-x-auto">${q.tableHtml}</div>`);
+    if (q.chartImg) mediaParts.push(`<img src="${q.chartImg}" alt="${q.materialTitle || '자료 그래프'}" class="w-full max-w-full h-auto mx-auto block rounded" loading="lazy" />`);
+    const bodyHtml = mediaParts.join('<div class="my-2.5 border-t border-slate-200"></div>');
+    const bogiList = Array.isArray(q.bogi) ? q.bogi : [];
+    const bogiHtml = bogiList.length ? `
+      <div class="mt-3 pt-3 border-t border-slate-200">
+        <div class="text-[11px] font-extrabold text-slate-600 mb-1.5">&lt;보 기&gt;</div>
+        <div class="space-y-1 text-xs sm:text-sm text-slate-800 leading-relaxed">${bogiList.map(line => `<p>${line}</p>`).join('')}</div>
+      </div>
+    ` : '';
+    return `
+      <div class="bg-slate-50 border border-slate-300 rounded-2xl p-3.5 sm:p-4 space-y-2">
+        ${q.materialTitle ? `<div class="text-center font-extrabold text-slate-900 text-xs sm:text-sm">${q.materialTitle}</div>` : ''}
+        ${q.materialUnit ? `<div class="text-right text-[11px] font-semibold text-slate-600">${q.materialUnit}</div>` : ''}
+        <div class="border border-slate-800 bg-white p-2.5 sm:p-3 rounded-xl shadow-xs">${bodyHtml}</div>
+        ${q.note ? `<p class="text-[11px] sm:text-xs text-slate-600 font-medium leading-snug">${q.note}</p>` : ''}
+        ${bogiHtml}
+      </div>
+    `;
+  }
+  const spec = q.stimulus || BUILTIN_STIMULUS[q.id];
+  if (spec) {
+    const bogiLines = spec.bogi || (spec.keepPassageAsBogi && q.passage ? q.passage.split('\n').filter(Boolean) : []);
+    return `
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <div class="text-xs sm:text-sm font-extrabold text-slate-900">${spec.title || '📊 통합 자료'}</div>
+        ${spec.svg ? `<div>${spec.svg}</div>` : ''}
+        ${bogiLines.length ? `<div class="mt-2 pt-2 border-t border-slate-200 space-y-1 text-xs sm:text-sm text-slate-800">${bogiLines.map(l => `<p>${l}</p>`).join('')}</div>` : ''}
+      </div>
+    `;
+  }
+  if (!q.passage) return '';
+  let raw = String(q.passage);
+  let refMemo = '';
+  const memoMatch = raw.match(/\[WebP[^\]]+\]/);
+  if (memoMatch) { refMemo = memoMatch[0].replace(/^\[|\]$/g, ''); raw = raw.replace(memoMatch[0], '').trim(); }
+  const lines = raw.split('\n');
+  const pipeLines = lines.filter(l => l.includes('|'));
+  if (pipeLines.length >= 2) {
+    let htmlParts = [], tblBuf = [];
+    const flushTbl = () => {
+      if (!tblBuf.length) return;
+      const rows = tblBuf.map(l => l.split('|').map(c => c.trim()));
+      htmlParts.push(`<div class="overflow-x-auto my-2"><table class="w-full text-xs border-collapse bg-white rounded-lg overflow-hidden border border-slate-200"><thead><tr class="bg-slate-800 text-white">${rows[0].map((c, i) => `<th class="px-2.5 py-1.5 ${i === 0 ? 'text-left' : 'text-right'} whitespace-nowrap">${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r, ri) => `<tr class="${ri % 2 === 0 ? 'bg-white' : 'bg-slate-50'} border-b border-slate-100">${r.map((c, ci) => `<td class="px-2.5 py-1.5 ${ci === 0 ? 'font-bold text-slate-900 text-left' : 'text-right tabular-nums text-slate-700'} whitespace-nowrap">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      tblBuf = [];
+    };
+    lines.forEach(l => { if (l.includes('|')) tblBuf.push(l); else { flushTbl(); if (l.trim()) htmlParts.push(`<p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${l}</p>`); } });
+    flushTbl();
+    return `<div class="passage-box bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-1.5">${htmlParts.join('')}${refMemo ? `<div class="text-[10px] text-slate-400 text-right pt-1">${refMemo}</div>` : ''}</div>`;
+  }
+  return `<div class="passage-box bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 text-slate-800 whitespace-pre-wrap font-mono text-xs sm:text-sm">${raw}${refMemo ? `<div class="text-[10px] font-sans text-slate-400 text-right mt-2">${refMemo}</div>` : ''}</div>`;
+}
+
+function getQuestionThemeInfo(q) {
+  const pat = String(q.pattern || '').trim();
+  if (q.sub === 'admin_law_gen') {
+    const m = pat.match(/T(\d{2})/) || String(q.stem || '').match(/T(\d{2})/) || String(q.hint || '').match(/T(\d{2})/);
+    if (m) {
+      const code = 'T' + m[1];
+      let cleanTitle = pat.replace(/^\[요플81\]\s*·\s*/, '').replace(/\s*·\s*TRAP-[A-E].*$/, '').replace(/^T\d{2}\.?\s*/, '').trim();
+      return { key: code, label: cleanTitle ? `${code}. ${cleanTitle}` : code, sortKey: '0_' + code };
+    }
+    const clean = pat.replace(/^\[요플81\]\s*·\s*/, '').replace(/\s*·\s*TRAP-[A-E].*$/, '').trim() || '기타 쟁점';
+    return { key: clean, label: clean, sortKey: '1_' + clean };
+  }
+  if (q.area === 'const') {
+    const mp = pat.match(/^POINT\s*(\d+)/i);
+    if (mp) {
+      const num = mp[1].padStart(3, '0');
+      return { key: pat, label: pat, sortKey: '0_' + num + '_' + pat };
+    }
+    const clean = pat.replace(/\s*·\s*TRAP-[A-E].*$/, '').trim() || '기타 헌법';
+    return { key: clean, label: clean, sortKey: '1_' + clean };
+  }
+  const clean = pat.replace(/\s*·\s*TRAP-[A-E].*$/, '').trim() || '기본 테마';
+  return { key: clean, label: clean, sortKey: clean };
+}
+
+function filterAndPaginate(qList, scopeKey) {
+  let baseFiltered = qList;
+  if (state.qTypeFilter === '4C') baseFiltered = baseFiltered.filter(q => (q.qType || (q.choices && q.choices.length === 2 ? 'OX' : '4C')) !== 'OX');
+  else if (state.qTypeFilter === 'OX') baseFiltered = baseFiltered.filter(q => (q.qType || (q.choices && q.choices.length === 2 ? 'OX' : '4C')) === 'OX');
+
+  const themeMap = new Map();
+  baseFiltered.forEach(q => {
+    const ti = getQuestionThemeInfo(q);
+    if (!themeMap.has(ti.key)) {
+      themeMap.set(ti.key, { key: ti.key, label: ti.label, sortKey: ti.sortKey, total: 0, answered: 0 });
+    }
+    const bucket = themeMap.get(ti.key);
+    if (ti.label.length > bucket.label.length && bucket.label === bucket.key) bucket.label = ti.label;
+    bucket.total++;
+    if (state.answers[q.id] !== undefined) bucket.answered++;
+  });
+  const themeList = Array.from(themeMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey, 'ko'));
+  let selectedTheme = state.themeFilterMap[scopeKey] || 'ALL';
+  if (selectedTheme !== 'ALL' && !themeMap.has(selectedTheme)) {
+    selectedTheme = 'ALL';
+    state.themeFilterMap[scopeKey] = 'ALL';
+  }
+
+  let filtered = selectedTheme === 'ALL'
+    ? baseFiltered
+    : baseFiltered.filter(q => getQuestionThemeInfo(q).key === selectedTheme);
+
+  if (state.qStatusFilter === 'unsolved') filtered = filtered.filter(q => state.answers[q.id] === undefined);
+  else if (state.qStatusFilter === 'wrong') filtered = filtered.filter(q => state.wrongIds[q.id] && !state.wrongIds[q.id].resolved);
+  else if (state.qStatusFilter === 'revised') filtered = filtered.filter(q => Boolean(q.isRevised));
+  const kw = (state.qSearch || '').trim().toLowerCase();
+  if (kw) {
+    filtered = filtered.filter(q =>
+      (q.stem || '').toLowerCase().includes(kw) ||
+      (q.passage || '').toLowerCase().includes(kw) ||
+      (q.materialTitle || '').toLowerCase().includes(kw) ||
+      (q.pattern || '').toLowerCase().includes(kw) ||
+      (q.id || '').toLowerCase().includes(kw)
+    );
+  }
+
+  const themeScopeKey = `${scopeKey}__${selectedTheme}`;
+  const themeLabel = selectedTheme === 'ALL' ? '전체 테마' : (themeMap.get(selectedTheme)?.label || selectedTheme);
+  const effectivePageSize = (selectedTheme !== 'ALL' && filtered.length <= 150) ? Math.max(1, filtered.length) : state.pageSize;
+  const totalCount = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / effectivePageSize));
+  const curPage = Math.min(Math.max(1, state.pageMap[themeScopeKey] || 1), totalPages);
+  state.pageMap[themeScopeKey] = curPage;
+  const start = (curPage - 1) * effectivePageSize;
+  const pageItems = filtered.slice(start, start + effectivePageSize);
+  const oxCount = qList.filter(q => (q.qType || (q.choices && q.choices.length === 2 ? 'OX' : '4C')) === 'OX').length;
+  const mcCount = qList.length - oxCount;
+
+  const themeOptionsHtml = themeList.map(t =>
+    `<option value="${t.key.replace(/"/g, '&quot;')}" ${selectedTheme === t.key ? 'selected' : ''}>${t.label} (${t.total}제 · ${t.answered}/${t.total})</option>`
+  ).join('');
+
+  const filterBarHtml = `
+    <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 mb-4 shadow-sm space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-extrabold text-slate-500">채점 방식:</span>
+          <button type="button" data-inlinemode="instant" class="inline-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${state.answerMode === 'instant' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">⚡ 1문제씩 즉시 채점 (답·해설)</button>
+          <button type="button" data-inlinemode="batch" class="inline-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${state.answerMode === 'batch' ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">📝 1테마 다 풀고 일괄 채점</button>
+        </div>
+        ${themeList.length > 1 ? `
+        <div class="flex items-center gap-1.5 flex-1 min-w-[220px] max-w-md">
+          <span class="text-xs font-extrabold text-amber-700 shrink-0">🎯 테마:</span>
+          <select data-tscope="${scopeKey}" class="theme-select-el w-full px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50/60 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="ALL" ${selectedTheme === 'ALL' ? 'selected' : ''}>전체 테마 보기 (${baseFiltered.length.toLocaleString()}문항 · ${themeList.length}개 테마)</option>
+            ${themeOptionsHtml}
+          </select>
+        </div>` : ''}
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-qtype="all" class="qtype-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qTypeFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">전체 (${qList.length.toLocaleString()})</button>
+          <button type="button" data-qtype="4C" class="qtype-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qTypeFilter === '4C' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">객관식 (${mcCount.toLocaleString()})</button>
+          <button type="button" data-qtype="OX" class="qtype-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qTypeFilter === 'OX' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">O/X (${oxCount.toLocaleString()})</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-qstatus="all" class="qstatus-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qStatusFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">모두</button>
+          <button type="button" data-qstatus="unsolved" class="qstatus-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qStatusFilter === 'unsolved' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">미풀이</button>
+          <button type="button" data-qstatus="wrong" class="qstatus-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qStatusFilter === 'wrong' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-slate-600 border-slate-200'}">오답만</button>
+          <button type="button" data-qstatus="revised" class="qstatus-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.qStatusFilter === 'revised' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'}">🔄 개정</button>
+          <span class="mx-1 text-slate-300 hidden sm:inline">|</span>
+          <button type="button" data-layout="1col" class="layout-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.layoutMode === '1col' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">📱 1단</button>
+          <button type="button" data-layout="2col" class="layout-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.layoutMode === '2col' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">📄 2단 시험지</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input type="text" id="qSearchInput" value="${(state.qSearch || '').replace(/"/g, '&quot;')}" placeholder="🔍 키워드·쟁점·문항ID 검색 (예: T04, POINT 053, 과잉금지, 국가배상)" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <span class="text-xs font-bold text-slate-500">표시 <strong class="text-slate-900">${totalCount.toLocaleString()}</strong>문항 · ${curPage}/${totalPages} 페이지</span>
+      </div>
+    </div>
+  `;
+
+  const gridWrapClass = state.layoutMode === '2col' ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start' : 'space-y-4';
+  const pagerHtml = totalPages > 1 ? `
+    <div class="flex flex-wrap items-center justify-center gap-2 mt-5 py-3 bg-white rounded-2xl border border-slate-200 shadow-sm">
+      <button type="button" data-pgscope="${themeScopeKey}" data-pg="${Math.max(1, curPage - 1)}" class="pg-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40" ${curPage <= 1 ? 'disabled' : ''}>◀ 이전</button>
+      <span class="text-xs font-extrabold text-slate-700 px-2">${curPage} / ${totalPages} 페이지 (${start + 1}~${Math.min(start + effectivePageSize, totalCount)}번 / 총 ${totalCount.toLocaleString()}문항)</span>
+      <button type="button" data-pgscope="${themeScopeKey}" data-pg="${Math.min(totalPages, curPage + 1)}" class="pg-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-40" ${curPage >= totalPages ? 'disabled' : ''}>다음 ▶</button>
+    </div>
+  ` : '';
+
+  return { filtered, pageItems, filterBarHtml, pagerHtml, gridWrapClass, totalCount, themeScopeKey, themeLabel };
+}
+
+function renderPendingCharts() {
+  if (typeof Chart === 'undefined') return;
+  activeCharts.forEach(c => { try { c.destroy(); } catch(_) {} });
+  activeCharts = [];
+  const radarCanvas = document.getElementById('radarSummaryChart');
+  if (radarCanvas) {
+    const groups = [
+      { label: 'PSAT', filter: q => q.area === 'psat' },
+      { label: '헌법', filter: q => q.area === 'const' },
+      { label: '경제학', filter: q => q.area === 'major' && q.sub === 'econ' },
+      { label: '행정법', filter: q => q.area === 'major' && (q.sub === 'admin_law_gen' || q.sub === 'admin_law_spec') },
+      { label: '행정학', filter: q => q.area === 'major' && q.sub === 'pub_admin' },
+      { label: '지방자치', filter: q => q.area === 'major' && q.sub === 'local_gov' }
+    ];
+    const labels = groups.map(g => g.label);
+    const correctData = [], wrongData = [], remainData = [];
+    groups.forEach(g => {
+      const qs = QUESTIONS.filter(g.filter);
+      let cor = 0, wrg = 0;
+      qs.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          if (state.answers[q.id] === q.answer) cor++;
+          else wrg++;
+        }
+      });
+      correctData.push(cor); wrongData.push(wrg); remainData.push(Math.max(0, qs.length - cor - wrg));
+    });
+    const rch = new Chart(radarCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: '정답', data: correctData, backgroundColor: '#10b981' },
+          { label: '오답', data: wrongData, backgroundColor: '#f43f5e' },
+          { label: '미풀이', data: remainData, backgroundColor: '#cbd5e1' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+    });
+    activeCharts.push(rch);
+  }
+}
+
+function renderQuestionCard(q, scopeKey) {
+  const userAns = state.answers[q.id];
+  const isAnswered = userAns !== undefined;
+  const showResult = state.answerMode === 'instant' ? isAnswered : Boolean(state.batchGraded[scopeKey]);
+  const isCorrect = isAnswered && userAns === q.answer;
+  const hintOpen = Boolean(state.hintsOpen[q.id]);
+
+  const choicesHtml = q.choices.map((ch, idx) => {
+    let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+    let mark = ['①', '②', '③', '④', '⑤'][idx] || String(idx + 1);
+    if (showResult) {
+      if (idx === q.answer) {
+        cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold ring-1 ring-emerald-500';
+      } else if (isAnswered && idx === userAns && idx !== q.answer) {
+        cls = 'border-rose-400 bg-rose-50 text-rose-900 line-through';
+      }
+    } else if (isAnswered && idx === userAns) {
+      cls = 'border-amber-500 bg-amber-50 text-slate-950 font-bold ring-1 ring-amber-500';
+    }
+    return `<button type="button" data-qid="${q.id}" data-scope="${scopeKey}" data-cidx="${idx}" class="choice-btn w-full dol-choice-btn text-left px-4 py-3 rounded-xl border transition flex items-start gap-2.5 q-text ${cls}">
+      <span class="shrink-0 font-bold">${mark}</span>
+      <span>${ch}</span>
+    </button>`;
+  }).join('');
+
+  return `
+    <article class="dol-q-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">${q.lvLabel || q.tag || q.pattern || '실전'}</span>
+          ${q.tag ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.tag.includes('이식') ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${q.tag}</span>` : ''}
+          <span class="text-xs font-semibold text-slate-500">${q.pattern || ''}</span>
+        </div>
+        <button type="button" data-hint="${q.id}" class="hint-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+          💡 패턴 힌트 ${hintOpen ? '닫기' : '보기'}
+        </button>
+      </div>
+
+      <h3 class="font-bold text-slate-900 q-text">${q.stem}</h3>
+
+      ${renderUnifiedStimulus(q)}
+
+      ${hintOpen ? `<div class="dol-hint-box bg-amber-50 border-l-4 border-amber-400 px-4 py-3 rounded-r-xl text-sm text-amber-950"><strong>💡 접근 힌트:</strong> ${q.hint}</div>` : ''}
+
+      <div class="space-y-2.5">${choicesHtml}</div>
+
+      ${showResult ? `
+        <div class="dol-explanation-box rounded-xl p-4 border ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}">
+              ${isAnswered ? (isCorrect ? '✅ 정답입니다!' : `❌ 오답 — 정답은 ${['①', '②', '③', '④', '⑤'][q.answer]}번 (오답레이더 자동 등록)`) : `📌 미선택 — 정답은 ${['①', '②', '③', '④', '⑤'][q.answer]}번`}
+            </span>
+          </div>
+          <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${q.explanation || '공식 기출 정답 확인 (상세 풀이는 상단 노트북LM 패턴 소환을 활용하세요.)'}</p>
+        </div>
+      ` : ''}
+    
+      <div class="dol-print-scratchpad">✍️ 풀이 · 계산 메모</div>
+    </article>
+  `;
+}
+
+function renderBatchActionBar(scopeKey, qList, themeLabel) {
+  if (state.answerMode !== 'batch' || qList.length === 0) return '';
+  const answeredCount = qList.filter(q => state.answers[q.id] !== undefined).length;
+  const isGraded = Boolean(state.batchGraded[scopeKey]);
+  const correctCount = qList.filter(q => state.answers[q.id] === q.answer).length;
+  const allDone = answeredCount >= qList.length;
+  const labelHtml = themeLabel ? `<span class="ml-1.5 px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 text-xs font-bold">${themeLabel}</span>` : '';
+  const qIdsAttr = qList.map(q => q.id).join(',');
+  return `
+    <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-1.5 text-sm">
+          <span class="font-bold text-amber-400">📝 테마 일괄 채점 모드</span>
+          ${labelHtml}
+          <span class="ml-1 text-slate-300 text-xs sm:text-sm">응답 완료: <strong>${answeredCount} / ${qList.length}</strong>문항</span>
+          ${isGraded ? `<span class="ml-1 px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs">점수: ${correctCount}/${qList.length} (${Math.round(correctCount / qList.length * 100)}점)</span>` : ''}
+        </div>
+        ${!isGraded && allDone
+          ? `<div class="text-xs font-extrabold text-emerald-400">🎉 이 테마(${qList.length}문항)를 모두 풀었습니다! 오른쪽 버튼으로 일괄 채점 &amp; 해설을 확인하세요.</div>`
+          : (!isGraded ? `<div class="text-xs text-slate-400">테마 문항을 모두 푼 뒤 버튼을 누르면 전체 정답과 해설이 한꺼번에 열립니다.</div>` : `<div class="text-xs text-emerald-300">✅ 채점 완료 — 위 모든 문항의 정답과 해설이 공개되었으며 오답은 오답레이더에 기록되었습니다.</div>`)}
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button type="button" data-grade="${scopeKey}" data-qids="${qIdsAttr}" class="grade-btn px-4 py-2 rounded-xl ${isGraded ? 'bg-slate-700 hover:bg-slate-600 text-white' : (allDone ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 ring-2 ring-emerald-300' : 'bg-amber-500 hover:bg-amber-400 text-slate-950')} font-extrabold text-xs sm:text-sm transition">
+          ${isGraded ? '🙈 해답 숨기기' : '✅ 이 테마 일괄 채점 &amp; 답·해설 보기'}
+        </button>
+        <button type="button" data-resetscope="${scopeKey}" data-qids="${qIdsAttr}" class="theme-reset-btn px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 font-bold text-xs transition">
+          🔄 다시 풀기
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== TAB RENDERERS =====================
+function renderPsatTab() {
+  const subTabs = [
+    { id: 'data', label: '📊 자료해석 (14패턴)' },
+    { id: 'sit', label: '⚖️ 상황판단 (7패턴)' },
+    { id: 'lang', label: '📖 언어논리 (6패턴)' },
+    { id: 'drill', label: '⚡ 무한 계산 드릴' }
+  ];
+
+  
+  const psatCounts = {
+    data: QUESTIONS.filter(q => q.area === 'psat' && q.sub === 'data').length,
+    sit: QUESTIONS.filter(q => q.area === 'psat' && q.sub === 'sit').length,
+    lang: QUESTIONS.filter(q => q.area === 'psat' && q.sub === 'lang').length
+  };
+  const psatSummonHtml = `
+    <section class="bg-slate-900 text-white rounded-2xl p-3.5 sm:p-4 mb-4 shadow-sm space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold text-amber-300">🎯 PSAT DB 현황:</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-200">자료해석 ${psatCounts.data}제 (300DPI 8제 포함)</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-200">상황판단 ${psatCounts.sit}제</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-amber-200">언어논리 ${psatCounts.lang}제</span>
+        </div>
+        <span class="text-[11px] text-slate-400">전용 노트북LM 패턴 원터치 소환</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        ${PSAT_SUMMONS.map(p => `
+          <button type="button" data-psatsummon="${p.id}" class="psat-summon-btn text-left p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-amber-400 transition">
+            <div class="text-[11px] font-extrabold text-amber-300 truncate">${p.label}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">📖 패턴 소환 ↗</div>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+  `;
+
+  const subNavHtml = `
+    <div class="flex flex-wrap gap-2 mb-4">
+      ${subTabs.map(t => `<button type="button" data-psatsub="${t.id}" class="psat-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${state.psatSub === t.id ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${t.label}</button>`).join('')}
+    </div>
+  `;
+
+  if (state.psatSub === 'drill') {
+    if (!state.drillCurrent) generateDrill();
+    const d = state.drillCurrent;
+    const acc = state.drillTotal > 0 ? Math.round((state.drillCorrect / state.drillTotal) * 100) : 0;
+    return `
+      ${psatSummonHtml}${subNavHtml}
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">⚡ 자료해석 무한 계산 드릴 (용량 0 · 10초 컷)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">초급 워밍업용 알고리즘 무한 생성기 — 매일 10분 투자로 계산 근육 고정</p>
+          </div>
+          <div class="flex gap-2 text-xs font-bold">
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">연속 정답: <strong class="text-amber-600">${state.drillStreak}연승</strong></span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">정확도: <strong class="text-emerald-600">${acc}%</strong> (${state.drillCorrect}/${state.drillTotal})</span>
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">타이머: <span id="drillTimerVal" class="font-extrabold text-emerald-600">${state.drillElapsed.toFixed(1)}초</span></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-drillmode="fraction" class="drill-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border ${state.drillMode === 'fraction' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">분수 크기 비교</button>
+          <button type="button" data-drillmode="growth" class="drill-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border ${state.drillMode === 'growth' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">증감률(%) 판별</button>
+          <button type="button" data-drillmode="approx" class="drill-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border ${state.drillMode === 'approx' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-50 text-slate-700 border-slate-200'}">곱셈 변화율 근사</button>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 text-center space-y-3">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-white">${d.type}</span>
+          <p class="text-base font-bold text-slate-800">${d.prompt}</p>
+          ${d.display}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto pt-2">
+            ${d.choices.map((c, idx) => {
+              let cls = 'bg-white border-slate-300 hover:border-amber-500 text-slate-900';
+              if (state.drillAnswered) {
+                cls = idx === d.answer ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-slate-100 border-slate-200 text-slate-400';
+              }
+              return `<button type="button" data-drillans="${idx}" class="drill-ans-btn py-3.5 px-4 rounded-xl border-2 font-extrabold text-sm transition ${cls}">${c}</button>`;
+            }).join('')}
+          </div>
+          ${state.drillAnswered ? `
+            <div class="mt-4 pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+              <p class="text-sm font-semibold text-slate-700">📌 풀이: ${d.tip}</p>
+              <button type="button" id="nextDrillBtn" class="shrink-0 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">다음 문제 →</button>
+            </div>
+          ` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  const patterns = PSAT_PATTERNS[state.psatSub] || [];
+  const masteredCount = patterns.filter(p => state.masteredPatterns[p.id]).length;
+  const pct = patterns.length ? Math.round((masteredCount / patterns.length) * 100) : 0;
+
+  const qList = QUESTIONS.filter(q => q.area === 'psat' && q.sub === state.psatSub && (state.psatLv === 0 || q.lv === state.psatLv));
+  const scopeKey = `psat_${state.psatSub}_${state.psatLv}`;
+
+  return `
+    ${psatSummonHtml}${subNavHtml}
+    <!-- Pattern Mastery Board -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">📈 5·7급 통합 핵심 패턴 체크리스트 (클릭하여 격파 체크)</h2>
+          <p class="text-xs text-slate-500">초급(Lv.1) → 7급 표준(Lv.2) → 5급 심화(Lv.3) 단일 사다리 정복</p>
+        </div>
+        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">격파율 ${masteredCount}/${patterns.length} (${pct}%)</span>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden">
+        <div class="bg-emerald-500 h-2 rounded-full transition-all" style="width:${pct}%"></div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${patterns.map(p => {
+          const done = Boolean(state.masteredPatterns[p.id]);
+          return `<button type="button" data-pat="${p.id}" class="pat-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-400'}">${done ? '✅ ' : ''}${p.name}</button>`;
+        }).join('')}
+      </div>
+    </section>
+
+    ${(() => {
+      const getGrp = (q) => {
+        const id = String(q.id || '');
+        const m = id.match(/^PSAT-(20\d{2})-(5G|7G)/);
+        if (m) return `${m[1]}년 ${m[2] === '5G' ? '5급' : '7급'} 공식기출`;
+        return '교재 · 모의고사 표준화';
+      };
+      const grpCounts = {};
+      qList.forEach(q => { const g = getGrp(q); grpCounts[g] = (grpCounts[g] || 0) + 1; });
+      const grpKeys = Object.keys(grpCounts).sort((a, b) => b.localeCompare(a));
+      const filteredList = state.psatGroup === 'ALL' ? qList : qList.filter(q => getGrp(q) === state.psatGroup);
+      const PAGE_SIZE = 25;
+      const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
+      const curPage = Math.min(Math.max(1, state.psatPage || 1), totalPages);
+      const pageList = filteredList.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
+      const pagerHtml = totalPages > 1 ? `
+        <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs no-print">
+          <button type="button" data-psatpage="${curPage - 1}" ${curPage <= 1 ? 'disabled' : ''} class="psat-page-btn px-3 py-1.5 rounded-lg font-bold border ${curPage <= 1 ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-700'}">◀ 이전 25제</button>
+          <span class="font-extrabold text-slate-700">${curPage} / ${totalPages} 페이지 (총 ${filteredList.length}제 중 ${(curPage-1)*PAGE_SIZE+1}~${Math.min(curPage*PAGE_SIZE, filteredList.length)}번)</span>
+          <button type="button" data-psatpage="${curPage + 1}" ${curPage >= totalPages ? 'disabled' : ''} class="psat-page-btn px-3 py-1.5 rounded-lg font-bold border ${curPage >= totalPages ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-700'}">다음 25제 ▶</button>
+        </div>` : '';
+      return `
+    <!-- Level & Exam Group Filter (25문항 고속 페이지네이션) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap items-center gap-1.5">
+        ${[
+          { lv: 0, label: '전체 난이도' },
+          { lv: 1, label: 'Lv.1 초기초' },
+          { lv: 2, label: 'Lv.2 7급 표준' },
+          { lv: 3, label: 'Lv.3 5급 심화' }
+        ].map(f => `<button type="button" data-psatlv="${f.lv}" class="psat-lv-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition ${state.psatLv === f.lv ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${f.label}</button>`).join('')}
+        <select id="psatGroupSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
+          <option value="ALL" ${state.psatGroup === 'ALL' ? 'selected' : ''}>전체 회차 (${qList.length}제)</option>
+          ${grpKeys.map(k => `<option value="${k}" ${state.psatGroup === k ? 'selected' : ''}>${k} (${grpCounts[k]}제)</option>`).join('')}
+        </select>
+      </div>
+      <span class="text-xs font-semibold text-slate-500">현재 표시: ${pageList.length}제 / 총 ${filteredList.length}제</span>
+    </div>
+
+    <div class="space-y-4">
+      ${pagerHtml}
+      ${pageList.length ? pageList.map(q => renderQuestionCard(q, scopeKey)).join('') : '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">선택한 조건에 해당하는 문항이 없습니다.</div>'}
+      ${pagerHtml}
+      ${renderBatchActionBar(scopeKey, pageList)}
+    </div>`;
+    })()}
+  `;
+}
+
+function renderConstTab() {
+  const qList = QUESTIONS.filter(q => q.area === 'const' && (
+    (state.constTrack === 'num27' || state.constTrack === 'g5')
+      ? q.track === state.constTrack
+      : (q.stage === state.constStage && q.track === state.constTrack)
+  ));
+  const scopeKey = `const_${state.constTrack}_s${state.constStage}`;
+  return `
+    <!-- Track Split: 비헌기 (메인 비중 확대) vs 김건호 찐합격노트 (독립 분리) -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-extrabold text-slate-500 uppercase">헌법 교재 트랙 분리 (비헌기 메인 확대 · 찐합격노트 독립)</span>
+        <div class="flex flex-wrap gap-1.5">
+          ${state.constTrack === 'biheon' ? `
+            <a href="https://drive.google.com/file/d/1ygII3gt7zu6jMVSEqgLH5-MBGdvGA6BW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">📄 비헌기 1권 OCR ↗</a>
+            <a href="https://drive.google.com/file/d/1DR-NLuOpHF44DoTq2ac6lghlMF165JwL/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">📄 비헌기 2권 OCR ↗</a>
+            <a href="https://drive.google.com/drive/folders/1AkOLlaTCh9jBhaIqGovhnlx3HjPQNq3c" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900">📂 비헌기 훈련시트 ↗</a>
+          ` : `
+            <a href="https://drive.google.com/drive/folders/1juZ6YVtFCjCMoHjlJjvN4M8pIGl8JndE" target="_blank" rel="noopener noreferrer" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900">📂 김건호 찐합격노트 폴더 ↗</a>
+          `}
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button type="button" data-ctrack="biheon" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'biheon' ? 'bg-amber-50 border-amber-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold">📘 비헌기 메인 트랙</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">주력 · 비중 확대</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">비교헌법 기출 1·2권 중심 — 핵심 판례·비교 지문 집중 격파</p>
+        </button>
+        <button type="button" data-ctrack="jjin" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'jjin' ? 'bg-emerald-50 border-emerald-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold">⚡ 김건호 찐합격노트 트랙</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">독립 분리 · 압축</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">정족수·숫자·부속법령·요약표 초고속 암기 전용</p>
+        </button>
+        <button type="button" data-ctrack="num27" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'num27' ? 'bg-blue-50 border-blue-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold">🔢 2027 숫자특강</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white">75제</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">1~3차 현행화 (부속법률·기본권·헌정사)</p>
+        </button>
+        <button type="button" data-ctrack="g5" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'g5' ? 'bg-indigo-50 border-indigo-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-extrabold">⚖️ 5급 헌법 기출</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white">25제</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1">2021 5급 공채 공식 기출 검수본</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2-Stage Selector -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+      <button type="button" data-cstage="1" class="cstage-btn text-left p-4 rounded-2xl border-2 transition ${state.constStage === 1 ? 'bg-slate-900 text-white border-amber-400 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'}">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${state.constStage === 1 ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">STAGE 1 · 최우선</span>
+          <span class="text-xs font-bold ${state.constStage === 1 ? 'text-emerald-400' : 'text-slate-400'}">목표: 60점 Pass 방어</span>
+        </div>
+        <h2 class="text-base font-extrabold">5급 1차 통과 모드</h2>
+        <p class="text-xs mt-0.5 ${state.constStage === 1 ? 'text-slate-300' : 'text-slate-500'}">최빈출 기출·필수 조문·정족수로 최소 에너지 60점 돌파</p>
+      </button>
+
+      <button type="button" data-cstage="2" class="cstage-btn text-left p-4 rounded-2xl border-2 transition ${state.constStage === 2 ? 'bg-slate-900 text-white border-sky-400 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'}">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${state.constStage === 2 ? 'bg-sky-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">STAGE 2 · 1차 통과 후</span>
+          <span class="text-xs font-bold ${state.constStage === 2 ? 'text-sky-300' : 'text-slate-400'}">목표: 7급 90점+ 고득점</span>
+        </div>
+        <h2 class="text-base font-extrabold">7급 2차 심화 모드</h2>
+        <p class="text-xs mt-0.5 ${state.constStage === 2 ? 'text-slate-300' : 'text-slate-500'}">심층 판례·부속법령·고난도 비교 지문 완전 정복</p>
+      </button>
+    </section>
+
+    <div class="space-y-4">
+      ${(() => { const fp = filterAndPaginate(qList, scopeKey); return fp.filterBarHtml + (fp.pageItems.length ? `<div class="${fp.gridWrapClass}">${fp.pageItems.map(q => renderQuestionCard(q, fp.themeScopeKey)).join('')}</div>` : '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">조건에 해당하는 문항이 없습니다.</div>') + fp.pagerHtml + renderBatchActionBar(fp.themeScopeKey, fp.filtered, fp.themeLabel); })()}
+    </div>
+  `;
+}
+
+let AL_MNEMONICS = [];
+
+const AL_DIVISIONS = [
+  { id: 'al_p1', part: 'PART 1 서론 (T01~T12)', name: '[3.W FJ] 1. 총론', defaultTopic: 'T01 통치행위 · T04 신뢰보호 · T09 사인의 공법행위', url: 'https://notebooklm.google.com/notebook/5e492c51-27c7-4db0-8f50-15d37e4e4a45' },
+  { id: 'al_p2', part: 'PART 2 작용법 (T13~T41)', name: '[3.W FJ] 2. 행정행위', defaultTopic: 'T19 공정력·구성요건적 효력 · T23 하자승계 · T30 부관', url: 'https://notebooklm.google.com/notebook/b84bbc8a-e466-4269-a297-9c583fbd4b42' },
+  { id: 'al_p3', part: 'PART 3 실효성·절차 (T42~T49)', name: '[3.W FJ] 3. 실효성 확보수단', defaultTopic: 'T42 대집행 · T45 이행강제금 · T48 행정절차법 처분절차', url: 'https://notebooklm.google.com/notebook/bdc35b5c-afc2-465c-a887-a84c3b3e082c' },
+  { id: 'al_p4', part: 'PART 4 행정구제 (T50~T75)', name: '[3.W FJ] 4. 행정구제', defaultTopic: 'T52 대상적격(처분성) · T62 집행정지 · T71 국가배상법', url: 'https://notebooklm.google.com/notebook/4444ab3f-d942-4885-90a6-71d195bcf6c1' },
+  { id: 'al_p5', part: 'PART 5 각론·정보 (T76~T81)', name: '[3.W FJ] 5. 각론', defaultTopic: 'T76~79 정보공개법 비공개대상 · T80~81 개인정보보호법', url: 'https://notebooklm.google.com/notebook/4b51ee87-e904-4730-a656-20867f100d57' }
+];
+
+const PSAT_SUMMONS = [
+  { id: 'ps_base', label: '피셋 베이스 (기초·공식)', defaultTopic: '비중·증감률 어림산 및 명제 대우 공식', url: 'https://notebooklm.google.com/notebook/6de3ab52-3101-4556-91c5-c9e204b39c24' },
+  { id: 'ps_data', label: '피셋 자 (자료해석 14패턴)', defaultTopic: '최소교집합·지수(Index)·가중평균 함정', url: 'https://notebooklm.google.com/notebook/3d8245a9-3388-494b-91bd-9bca218ab551' },
+  { id: 'ps_sit', label: '피셋 상 (상황판단 7패턴)', defaultTopic: '법조문 단서·별표 요금계산·대응표 퀴즈', url: 'https://notebooklm.google.com/notebook/e1867cfb-a690-4724-ab85-4868908fcb5d' },
+  { id: 'ps_lang', label: '피셋 언 (언어논리 6패턴)', defaultTopic: '논증 강화/약화·참거짓 모순·일치부합', url: 'https://notebooklm.google.com/notebook/633db3c6-3dad-4717-bd16-353e45d1b89c' }
+];
+
+const PA_DIVISIONS = [
+  { id: 'div1', unit: '1편 총론', name: '[1.A] 1. Division (총론)', defaultTopic: '행정의 본질·공공재·정부실패·신제도주의', url: 'https://notebooklm.google.com/notebook/cd4fbc6c-e3bb-4c74-917b-b331f1a880b2' },
+  { id: 'div2', unit: '2편 정책학', name: '[1.A] 2. Division (정책)', defaultTopic: '정책의제설정·정책결정모형·정책집행·정책평가', url: 'https://notebooklm.google.com/notebook/015c033b-fb47-4c54-b7b9-647966202176' },
+  { id: 'div3', unit: '3편 인사행정', name: '[1.A] 3. Division (인사)', defaultTopic: '엽관·실적·대표관료제·고위공무원단·적극행정', url: 'https://notebooklm.google.com/notebook/b0200369-c58e-4cc7-98c1-ebf4fa79b5a4' },
+  { id: 'div4', unit: '4편 재무행정', name: '[1.A] 4. Division (재무)', defaultTopic: '국가재정법 예산원칙·예산안 120일·결산 5/31·이용/전용', url: 'https://notebooklm.google.com/notebook/dc387c00-0df1-439c-9d9d-c912911e09bb' },
+  { id: 'div5', unit: '5편 조직론', name: '[1.A] 5. Division (조직)', defaultTopic: '조직구조·관료제·동기부여·리더십·책임운영기관', url: 'https://notebooklm.google.com/notebook/a7bedebc-fc89-4af7-a31d-b4586c3f4fee' },
+  { id: 'div6', unit: '6편 행정환류', name: '[1.A] 6. Division (환류)', defaultTopic: '행정책임·행정통제·정부업무평가·행정개혁', url: 'https://notebooklm.google.com/notebook/c918e66c-c0ed-4932-b2ce-5a7aa750e5b7' },
+  { id: 'div7', unit: '7편 지방자치', name: '[1.A] 7. Division (지방)', defaultTopic: '전부개정 지방자치법·주민조례발안·재정분권', url: 'https://notebooklm.google.com/notebook/109099d7-179e-41cb-848e-a0f9a974dd26' }
+];
+
+const YOFLE_DEFAULT_PART = {
+  part: 'PART 1. 행정법 서론 (27요플 샘플 · JSON 추가 탑재 지원)',
+  themes: [
+    {
+      themeId: 'T01',
+      title: '통치행위와 사법심사의 한계',
+      oneLineContext: '고도의 정치적 결단에 해당하는 국가행위는 법적 판단이 가능하더라도 사법심사를 자제한다는 원칙입니다. 다만 국민의 기본권 침해와 직접 관련되는 경우에는 헌법재판소 심판 대상이 될 수 있습니다.',
+      detailedTheory: [
+        {
+          heading: '판례의 기본 태도 (사법자제설 중심)',
+          points: [
+            '대통령의 비상계엄 선포나 국군 해외파병 결정 등 고도의 정치적 결단은 원칙적으로 사법심사 대상에서 제외됩니다.',
+            '단, 통치행위라도 국민 기본권 침해와 직접 관련되면 헌법소원 등 사법심사가 가능합니다(금융실명제 긴급명령 사건).'
+          ]
+        },
+        {
+          heading: '남북정상회담 & 대북송금 구분 공식',
+          points: [
+            '남북정상회담 개최 자체는 고도의 정치적 행위(통치행위 O)이나, 그 과정에서 법령을 위반해 대북송금을 한 행위는 사법심사 대상(통치행위 X)입니다.'
+          ]
+        }
+      ],
+      traps: [
+        '함정: 통치행위는 "사법심사 자체가 이론상 불가능한 것"이 아니라, 가능하지만 스스로 자제하는 것(내재적·기능적 한계)으로 보는 것이 판례의 주류입니다.',
+        '서훈 수여는 통치행위 여부와 무관하게 취소소송 대상 여부가 별도로 문제되며, 판례는 서훈 취소는 처분성이 있어 사법심사 대상이라고 봅니다.'
+      ],
+      precedents: [
+        { result: 'O', tag: '통치행위 O', case: '신행정수도 건설이나 수도 이전의 국민투표 부의 여부 및 남북정상회담 개최', reason: '고도의 정치적 결단을 요하는 문제로 대통령의 재량에 속하며 사법심사를 자제함이 타당함.' },
+        { result: 'X', tag: '사법심사 O', case: '대통령의 금융실명제 긴급재정경제명령', reason: '고도의 정치적 결단이라도 국민의 기본권 침해와 직접 관련되는 경우에는 헌법재판소의 심판 대상이 됨.' },
+        { result: 'X', tag: '사법심사 O', case: '남북정상회담 과정에서의 불법 대북송금 행위', reason: '정상회담 개최 자체와 달리 법령상 절차를 위반한 송금 행위는 통치행위로 보호되지 않음.' }
+      ]
+    },
+    {
+      themeId: 'T02',
+      title: '행정의 법률적합성 · 법률유보원칙',
+      oneLineContext: '행정권 발동에는 법적 근거가 필요하다는 원칙입니다. 법률우위원칙은 모든 행정작용에 적용되지만, 법률유보원칙의 적용 범위는 침해유보설에서 본질사항유보설(의회유보)로 확장되었습니다.',
+      detailedTheory: [
+        {
+          heading: '법률우위 vs 법률유보 핵심 비교',
+          points: [
+            '법률우위: 행정은 법에 위반되어서는 안 된다(소극적) -> 비권력·급부·복리행정 등 모든 행정영역에 예외 없이 적용.',
+            '법률유보: 행정은 법률의 수권(근거)이 있어야 한다(적극적) -> 중요사항유보설(본질성설): 국민 기본권 실현에 본질적인 사항은 반드시 국회가 형식적 법률로 직접 규율해야 함.'
+          ]
+        }
+      ],
+      traps: [
+        '함정: "법률유보원칙에서 말하는 법률에는 행정입법(법규명령)도 포함된다" -> O (수권 근거가 법률이면 위임입법 포함). 단, 의회유보 사항은 국회가 직접 법률로 정해야 합니다.',
+        'KBS 수신료 금액 결정은 국민 기본권과 관련된 본질적 사항이므로 국회가 법률로 정해야 하며(의회유보 O), 토지등소유자 동의 정족수나 납세의무 범위도 본질사항에 해당합니다.'
+      ],
+      precedents: [
+        { result: 'O', tag: '본질사항 O', case: '한국방송공사(KBS) 텔레비전 방송수신료 금액의 결정', reason: '수신료는 국민의 재산권·알 권리 등 기본권 실현과 관련된 본질적 사항이므로 국회가 직접 법률로 정해야 함(의회유보 위반).' },
+        { result: 'INFO', tag: '위임한계', case: '예방접종피해 보상기준을 하위법령에 포괄위임한 사안', reason: '급부행정의 구체적 기준은 탄력적 대응을 위해 하위법령에 위임할 수 있으나, 대강은 법률에서 예측 가능해야 함.' }
+      ]
+    }
+  ]
+};
+
+function renderPubAdminSummonPanel() {
+  return `
+    <section class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 mb-5 shadow-md space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">A안 확정 · 선 런칭 · 후 보강</span>
+          <h3 class="text-sm sm:text-base font-extrabold">📖 행정학 7개 Division 원터치 이론 소환</h3>
+          <p class="text-xs text-slate-300 mt-0.5">단원별 [📖 이론 소환]을 누르면 맞춤 프롬프트가 클립보드에 복사되고 해당 [1.A] Division 노트북LM이 바로 열립니다.</p>
+        </div>
+        <input type="text" id="paCustomTopicInput" value="${state.paCustomTopic}" placeholder="특정 쟁점 직접 입력 (선택 · 예: 엽관주의 vs 실적주의)" class="w-full sm:w-72 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-600 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        ${PA_DIVISIONS.map(d => `
+          <div class="rounded-xl bg-white/10 border border-white/15 p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-amber-300">${d.unit}</div>
+              <div class="text-[11px] text-slate-200 mt-0.5 line-clamp-2">${d.defaultTopic}</div>
+            </div>
+            <button type="button" data-pasummon="${d.id}" class="pa-summon-btn w-full py-1.5 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
+              📖 이론 소환 ↗
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderYofleAccordionPanel() {
+  const baseThemes = state.yofleThemesList && state.yofleThemesList.length > 0
+    ? state.yofleThemesList
+    : YOFLE_DEFAULT_PART.themes;
+  const kw = (state.yofleSearch || '').trim().toLowerCase();
+  const themes = kw
+    ? baseThemes.filter(t => (t.themeId || '').toLowerCase().includes(kw) || (t.title || '').toLowerCase().includes(kw) || (t.oneLineContext || '').toLowerCase().includes(kw))
+    : baseThemes;
+
+  const mnemDivs = ['ALL', '1사단 · 총론 (44선)', '2사단 · 행정행위·절차 (67선)', '3사단 · 실효성 확보수단 (21선)', '4사단 · 행정구제 (79선)'];
+  const mkw = (state.mnemSearch || '').trim().toLowerCase();
+  const filteredMnems = AL_MNEMONICS.filter(m =>
+    (state.mnemDivFilter === 'ALL' || m.div === state.mnemDivFilter) &&
+    (!mkw || m.title.toLowerCase().includes(mkw) || m.body.toLowerCase().includes(mkw))
+  );
+
+  return `
+    <section class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 mb-4 shadow-md space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-1">27요플 81테마 · 노트북LM 원터치 소환</span>
+          <h3 class="text-sm sm:text-base font-extrabold">⚖️ 행정법 테마 호출 &amp; 2027 현행법 쟁점 소환</h3>
+          <p class="text-xs text-slate-300">테마 번호(예: T19, T52)나 쟁점을 입력하고 PART 버튼을 누르면 프롬프트 복사 + [3.W FJ] 노트북LM이 즉시 열립니다.</p>
+        </div>
+      </div>
+      <input type="text" id="alCustomTopicInput" value="${(state.alCustomTopic || '').replace(/"/g, '&quot;')}" placeholder="소환할 요플 테마/쟁점 입력 (예: T19 공정력, T52 처분성, T71 국가배상)" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        ${AL_DIVISIONS.map(d => `
+          <button type="button" data-alsummon="${d.id}" class="al-summon-btn text-left p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-indigo-400 transition">
+            <div class="text-[11px] font-extrabold text-indigo-300">${d.part}</div>
+            <div class="text-xs font-bold text-white truncate mt-0.5">${d.name}</div>
+            <div class="text-[10px] text-slate-400 mt-1">📖 테마 소환 ↗</div>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+
+    <!-- 2027 현행화 행정법 두문자 211선 암기집 패널 -->
+    <section class="bg-white rounded-2xl border border-amber-200 p-4 sm:p-5 mb-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">2027 현행화 완료 · ${AL_MNEMONICS.length}선 전수 탑재</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📚 행정법 [3.W FJ] 1~4사단 두문자 암기집 (${AL_MNEMONICS.length}선)</h3>
+        </div>
+        <button type="button" id="toggleMnemBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">
+          ${state.mnemOpen ? '▲ 두문자 암기집 접기' : '▼ 두문자 211선 펼쳐보기'}
+        </button>
+      </div>
+      ${state.mnemOpen ? `
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap gap-1.5">
+            ${mnemDivs.map(dv => `<button type="button" data-mdiv="${dv}" class="mdiv-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.mnemDivFilter === dv ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200'}">${dv === 'ALL' ? '전체' : dv}</button>`).join('')}
+          </div>
+          <input type="text" id="mnemSearchInput" value="${(state.mnemSearch || '').replace(/"/g, '&quot;')}" placeholder="🔍 두문자·쟁점 검색 (예: 단명, 고소영, 처동단절, 무사)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <div class="text-xs text-slate-500 font-bold">표시 중: ${filteredMnems.length}선</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1">
+            ${filteredMnems.map(m => `
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+                <div class="text-[10px] font-bold text-indigo-700">${m.div}</div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900">${m.title}</div>
+                <div class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${m.body}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 mb-1">탑재 현황: ${baseThemes.length} / 81 테마</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">⚖️ 행정법 27요플 이론카드 &amp; 접이식 판례 아코디언</h3>
+          <p class="text-xs text-slate-500">부족장이 추출한 PART 1~5 JSON을 여러 개 선택(다중/순차)하면 기존 카드에 자동 병합·정렬됩니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+            <span>📥 요플 JSON 다중 적재</span>
+            <input type="file" id="yofleJsonInput" accept=".json,application/json" multiple class="hidden" />
+          </label>
+          ${state.yofleThemesList && state.yofleThemesList.length > 0 ? `<button type="button" id="yofleResetBtn" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">초기화</button>` : ''}
+        </div>
+      </div>
+      <input type="text" id="yofleSearchInput" value="${(state.yofleSearch || '').replace(/"/g, '&quot;')}" placeholder="🔍 요플 테마 검색 (예: T01, 통치행위, 공정력, 처분성)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      <div class="space-y-4">
+        ${themes.map(t => {
+          const isOpen = Boolean(state.yofleOpen[t.themeId]);
+          const precs = Array.isArray(t.precedents) ? t.precedents : [];
+          return `
+            <article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-400 text-xs font-extrabold">${t.themeId}</span>
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${t.title}</h4>
+                </div>
+                <button type="button" data-alsingle="${t.themeId} ${t.title}" class="al-single-summon px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold">📖 이 테마 소환</button>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-800 leading-relaxed"><strong class="text-indigo-700">📌 한 줄 맥락:</strong> ${t.oneLineContext || ''}</div>
+              ${(t.detailedTheory || []).map(sec => `<div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5"><h5 class="text-xs font-extrabold text-slate-900">▸ ${sec.heading}</h5><ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700">${(sec.points || []).map(pt => `<li>${pt}</li>`).join('')}</ul></div>`).join('')}
+              ${(t.traps && t.traps.length) ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1"><div class="text-xs font-extrabold text-amber-900">⚠️ 기출 단골 함정</div><ul class="list-disc pl-4 space-y-1 text-xs text-amber-900">${t.traps.map(tr => `<li>${tr}</li>`).join('')}</ul></div>` : ''}
+              ${precs.length ? `<div><button type="button" data-yofleacc="${t.themeId}" class="yofle-acc-btn w-full py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-extrabold text-left flex items-center justify-between transition"><span>${isOpen ? '▲' : '▼'} ⚖️ 관련 핵심 판례 ${isOpen ? '접기' : '펼쳐보기'} (${precs.length}건)</span><span class="text-[11px] opacity-75">${isOpen ? '접기' : '터치하여 전개'}</span></button>${isOpen ? `<div class="mt-2 space-y-2">${precs.map(p => { const badgeCls = p.result === 'O' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : (p.result === 'X' ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-sky-100 text-sky-800 border-sky-300'); return `<div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1"><span class="px-2 py-0.5 rounded-md border font-extrabold ${badgeCls}">${p.result || 'INFO'} · ${p.tag || ''}</span><p class="font-bold text-slate-900 mt-1">${p.case || ''}</p><p class="text-slate-600 leading-relaxed">${p.reason || ''}</p></div>`; }).join('')}</div>` : ''}</div>` : ''}
+            </article>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderMajorTab() {
+  const subjects = [
+    { id: 'econ', label: '경제학', badge: '신규', desc: '미시·거시·국제 (신경수 OCR + 7급 기출)' },
+    { id: 'admin_law_spec', label: '행정법 각론', badge: '신규', desc: '공무원법·공용부담·자치·경찰·재무' },
+    { id: 'local_gov', label: '지방자치론', badge: '신규', desc: '황철곤 기본서 + 선지OX v3 DB' },
+    { id: 'admin_law_gen', label: '행정법 총론', badge: '꼬꼬돼지 이식', desc: '요플 81테마 + 숫자 특강 1~3권' },
+    { id: 'pub_admin', label: '행정학', badge: '꼬꼬돼지 이식', desc: '6대 영역 + 황철곤 2027 + 숫자 특강' }
+  ];
+
+  const cur = subjects.find(s => s.id === state.majorSub) || subjects[0];
+  const qList = QUESTIONS.filter(q => q.area === 'major' && q.sub === state.majorSub);
+  const scopeKey = `major_${state.majorSub}`;
+
+  return `
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-5">
+      ${subjects.map(s => {
+        const active = state.majorSub === s.id;
+        return `<button type="button" data-majorsub="${s.id}" class="major-sub-btn p-3 rounded-xl border text-left transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'}">
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1 ${s.badge === '신규' ? (active ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-800') : (active ? 'bg-sky-400 text-slate-950' : 'bg-sky-100 text-sky-800')}">${s.badge}</span>
+          <div class="text-xs sm:text-sm font-extrabold">${s.label}</div>
+        </button>`;
+      }).join('')}
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-sm font-bold text-slate-800">${cur.label} <span class="text-xs font-normal text-slate-500 ml-1">— ${cur.desc}</span></div>
+      <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">최신 법령·판례 치환 적용</span>
+    </div>
+
+    ${state.majorSub === 'pub_admin' ? renderPubAdminSummonPanel() : ''}
+    ${state.majorSub === 'admin_law_gen' ? renderYofleAccordionPanel() : ''}
+
+    <div class="space-y-4">
+      ${(() => { const fp = filterAndPaginate(qList, scopeKey); return fp.filterBarHtml + (fp.pageItems.length ? `<div class="${fp.gridWrapClass}">${fp.pageItems.map(q => renderQuestionCard(q, fp.themeScopeKey)).join('')}</div>` : '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">조건에 해당하는 문항이 없습니다.</div>') + fp.pagerHtml + renderBatchActionBar(fp.themeScopeKey, fp.filtered, fp.themeLabel); })()}
+    </div>
+  `;
+}
+
+function renderTheoryTab() {
+  const subjects = ['헌법 이론', '행정법 이론', '행정학 이론', '경제학 이론', '지방자치론 이론'];
+  const units = THEORY_BOOKS.filter(b => b.subject === state.theorySub);
+  const selected = units.find(u => u.id === state.theorySelectedId) || units[0];
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-slate-900">📚 5대 과목 순수 기본서(이론서) 단원별 서가</h2>
+        <p class="text-xs text-slate-500">기출문제집과 분리된 순수 이론 기본서 전용 뷰어 — 과목별 이론서를 투입하시면 단원별로 해당 부분만 바로 열람합니다.</p>
+      </div>
+      <div class="flex gap-1.5 text-[11px] font-bold">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✅ 기본서 연동됨</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">📥 기본서 투입 대기</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 mb-5">
+      ${subjects.map(s => `<button type="button" data-thsub="${s}" class="th-sub-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${state.theorySub === s ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${s}</button>`).join('')}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Unit List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-1.5 h-fit">
+        <div class="text-xs font-extrabold text-slate-400 uppercase px-2 py-1">${state.theorySub} 단원별 분류 (${units.length}단원)</div>
+        ${units.map(u => `
+          <button type="button" data-thid="${u.id}" class="th-unit-btn w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${selected && selected.id === u.id ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-700 hover:bg-slate-100'}">
+            <div class="flex items-center justify-between gap-1">
+              <span>${u.unit}</span>
+              <span class="text-[10px]">${u.status === 'ready' ? '✅' : '📥'}</span>
+            </div>
+            <div class="text-[11px] font-normal mt-0.5 ${selected && selected.id === u.id ? 'text-slate-900/80' : 'text-slate-400'} truncate">${u.book}</div>
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Theory Viewer -->
+      ${selected ? `
+      <div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-1.5 mb-1.5">
+              <span class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">${selected.subject}</span>
+              <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${selected.status === 'ready' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${selected.status === 'ready' ? '✅ 기본서 연동 완료' : '📥 기본서 업로드 대기'}</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${selected.unit}</h2>
+            <p class="text-xs text-slate-500 mt-1">연동 이론서: <strong>${selected.book}</strong></p>
+          </div>
+          <a href="${selected.driveUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl ${selected.status === 'ready' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-800 hover:bg-slate-900'} text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+            ${selected.status === 'ready' ? '📂 이론서 단원 PDF 열기 ↗' : '📂 해당 과목 드라이브 폴더 열기 ↗'}
+          </a>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-400 uppercase mb-2">단원 핵심 범위</h3>
+          <p class="text-sm sm:text-base text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">${selected.summary}</p>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-400 uppercase mb-2">필수 암기 · 빈출 함정 포인트</h3>
+          <ul class="space-y-2">
+            ${selected.keyPoints.map(pt => `<li class="flex items-start gap-2 text-sm text-slate-800 bg-amber-50/70 border border-amber-200/80 px-3.5 py-2.5 rounded-xl"><span class="text-amber-600 font-bold">▸</span><span>${pt}</span></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderOracleTab() {
+  const cats = ['전체', 'PSAT', '헌법', '행정법', '행정학', '경제학', '지방자치론', '국어·영어(꼬꼬돼지)'];
+  const list = state.oracleThemes.filter(t => state.oracleFilter === '전체' || t.subject === state.oracleFilter);
+  const doneCount = list.filter(t => t.done).length;
+
+  return `
+    <section class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-5 mb-5 shadow-md space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">ORACLE · 예언자 시계열 예측 시스템</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">🔮 과목별 출제 예상테마 관제탑 (돌격돼지 · 꼬꼬돼지 공용 규격)</h2>
+          <p class="text-xs text-slate-300 mt-0.5">시험에 나올 유력 테마를 과목별·등급별(S/A/B)로 직접 등록·관리하고 드라이브 시계열예측 문제집과 바로 연결합니다.</p>
+        </div>
+        <div class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-white/10 border border-white/15">
+          격파율: ${doneCount} / ${list.length} (${list.length ? Math.round(doneCount / list.length * 100) : 0}%)
+        </div>
+      </div>
+    </section>
+
+    <!-- Add New Oracle Theme Form -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5 shadow-sm">
+      <h3 class="text-sm font-extrabold text-slate-900 mb-3">➕ 새 출제 예상테마 직접 집어넣기</h3>
+      <form id="oracleAddForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <select id="orcSubInput" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-slate-50">
+          <option value="PSAT">PSAT</option>
+          <option value="헌법">헌법</option>
+          <option value="행정법">행정법</option>
+          <option value="행정학">행정학</option>
+          <option value="경제학">경제학</option>
+          <option value="지방자치론">지방자치론</option>
+          <option value="국어·영어(꼬꼬돼지)">국어·영어(꼬꼬돼지)</option>
+        </select>
+        <select id="orcGradeInput" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-slate-50">
+          <option value="S">🔥 S급 (90%+)</option>
+          <option value="A">⚡ A급 (75%+)</option>
+          <option value="B">📌 B급 (주의)</option>
+        </select>
+        <input type="text" id="orcTitleInput" required placeholder="예상 테마명 (예: 행정기본법 제척기간, 콥-더글라스 효용함수)" class="sm:col-span-7 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+        <input type="text" id="orcReasonInput" placeholder="출제 근거 / 핵심 함정 포인트 (예: 2026 개정 법령 반영, 3년 주기 도래)" class="sm:col-span-9 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+        <button type="submit" class="sm:col-span-3 py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+          🔮 테마 등록
+        </button>
+      </form>
+    </section>
+
+    <!-- Subject Filter -->
+    <div class="flex flex-wrap gap-1.5 mb-4">
+      ${cats.map(c => `<button type="button" data-orcfilter="${c}" class="orc-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition ${state.oracleFilter === c ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${c}</button>`).join('')}
+    </div>
+
+    <!-- Theme List -->
+    <div class="space-y-3">
+      ${list.map(t => {
+        const gCls = t.grade === 'S' ? 'bg-rose-600 text-white' : (t.grade === 'A' ? 'bg-amber-500 text-slate-950' : 'bg-slate-600 text-white');
+        return `
+          <div class="bg-white rounded-2xl border ${t.done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} p-4 flex flex-wrap items-start justify-between gap-3 shadow-sm">
+            <div class="space-y-1 flex-1 min-w-[220px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${gCls}">${t.grade}급</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${t.subject}</span>
+                ${t.done ? '<span class="text-[11px] font-extrabold text-emerald-700">✅ 격파 완료</span>' : ''}
+              </div>
+              <h4 class="text-sm sm:text-base font-extrabold ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">${t.title}</h4>
+              <p class="text-xs text-slate-600">${t.reason || '사령관님 직접 지정 출제 유력 테마'}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${t.docUrl ? `<a href="${t.docUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📂 예측집 ↗</a>` : ''}
+              <button type="button" data-orctoggle="${t.id}" class="orc-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold ${t.done ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${t.done ? '복원' : '✅ 격파'}</button>
+              <button type="button" data-orcdel="${t.id}" class="orc-del-btn px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderCallPageTab() {
+  const catMeta = [
+    { id: 'PSAT', icon: '🎯', desc: '언어논리 · 자료해석 · 상황판단 · 베이스' },
+    { id: '헌법', icon: '⚖️', desc: 'LW 5개 사단 · 기출분석 · ⭐ 비헌기 음성지원' },
+    { id: '행정법', icon: '📜', desc: '3.W FJ 총론~각론 5개 사단 · 유휘운 · 기출분석' },
+    { id: '행정학', icon: '🏛️', desc: '1.A 7개 사단 · 황철곤 2027 · 기출분석' },
+    { id: '경제학', icon: '📈', desc: '미시 · 거시 · 국제경제학 · KM 1~2함대' },
+    { id: '지방자치론', icon: '🏙️', desc: '2.A 5개 사단 · 기출분석 · 1031 지방행정' },
+    { id: '국어', icon: '📖', desc: '2027 이선재 · 기출분석 · 1031 국어' },
+    { id: '영어', icon: '🔤', desc: '심슨·경선식 보카 · GV 문법/구문 · G-TELP' },
+    { id: '지휘·상황실', icon: '🎖️', desc: '족장님 · 종합상황실 · OKH-최신법령' }
+  ];
+  const cats = ['전체', ...catMeta.map(m => m.id)];
+  const q = state.callSearch.trim().toLowerCase();
+  const visibleCats = state.callCat === '전체' ? catMeta : catMeta.filter(m => m.id === state.callCat);
+
+  const groupedHtml = visibleCats.map(m => {
+    const items = NOTEBOOKS.filter(n =>
+      n.cat === m.id &&
+      (!q || n.name.toLowerCase().includes(q) || n.role.toLowerCase().includes(q) || n.cat.toLowerCase().includes(q))
+    );
+    if (items.length === 0) return '';
+    return `
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">${m.icon}</span>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${m.id} 묶음 <span class="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${items.length}개</span></h3>
+              <p class="text-xs text-slate-500">${m.desc}</p>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${items.map(n => `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-400 hover:bg-white hover:shadow-sm transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${n.name}</h4>
+                  <span class="shrink-0 text-[11px] font-semibold text-slate-400">소스 ${n.sources}</span>
+                </div>
+                <p class="text-xs text-slate-500">${n.role}</p>
+              </div>
+              <a href="${n.url}" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-xs font-extrabold transition">
+                🚀 호출 ↗
+              </a>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+  }).filter(Boolean).join('');
+
+  return `
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5 space-y-3 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📞 노트북LM 과목별 묶음 콜페이지 (총 ${NOTEBOOKS.length}개 연동)</h2>
+          <p class="text-xs text-slate-500">PSAT · 헌법(비헌기 포함) · 행정법 · 행정학 · 경제학 · 지방자치론 · 국어 · 영어 묶음별 원클릭 호출</p>
+        </div>
+        <input type="text" id="callSearchInput" value="${state.callSearch}" placeholder="노트북 이름·과목 검색 (예: 비헌기)..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${cats.map(c => `<button type="button" data-callcat="${c}" class="call-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition ${state.callCat === c ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${c}</button>`).join('')}
+      </div>
+    </section>
+
+    <div class="space-y-4">
+      ${groupedHtml || '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">검색 조건과 일치하는 노트북이 없습니다.</div>'}
+    </div>
+  `;
+}
+
+function renderRadarTab() {
+  const _radarChartBox = `<section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5 shadow-sm"><div class="flex items-center justify-between mb-3"><h3 class="text-sm sm:text-base font-extrabold text-slate-900">📊 전선별 풀이·정답률 실시간 그래프</h3><span class="text-xs text-slate-500">총 ${QUESTIONS.length.toLocaleString()}문항 기준</span></div><div class="relative h-64"><canvas id="radarSummaryChart"></canvas></div></section>`;
+  const wrongEntries = Object.entries(state.wrongIds).filter(([, v]) => !v.resolved);
+  const wrongQuestions = wrongEntries.map(([id, meta]) => {
+    const q = QUESTIONS.find(x => x.id === id);
+    return q ? { ...q, wrongCount: meta.count } : null;
+  }).filter(Boolean);
+
+  return `
+    ${_radarChartBox}
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📡 오답레이더 자동 축적함 (${wrongQuestions.length}건 미격파)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">PSAT·헌법·전공 풀이 중 틀린 문항이 자동 수집됩니다. 노트북LM에 바로 붙여넣을 수 있도록 MD 복사도 지원합니다.</p>
+      </div>
+      <button type="button" id="copyRadarMdBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+        📋 노트북LM용 오답 MD 복사
+      </button>
+    </section>
+
+    ${wrongQuestions.length === 0 ? `
+      <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div class="text-3xl">🎯</div>
+        <h3 class="text-base font-extrabold text-slate-800">현재 누적된 미격파 오답이 없습니다!</h3>
+        <p class="text-xs text-slate-500">PSAT·헌법·전공 탭에서 문제를 풀고 오답이 발생하면 이곳에 자동으로 표시됩니다.</p>
+      </div>
+    ` : `
+      <div class="space-y-3">
+        ${wrongQuestions.map(q => `
+          <div class="bg-white rounded-2xl border border-rose-200 p-4 sm:p-5 space-y-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">오답 ${q.wrongCount}회</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">${q.lvLabel}</span>
+              </div>
+              <button type="button" data-resolve="${q.id}" class="resolve-btn px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ 격파 완료 처리</button>
+            </div>
+            <p class="font-bold text-slate-900 text-sm sm:text-base">${q.stem}</p>
+            <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-line">
+              <strong>정답: ${['①', '②', '③', '④', '⑤'][q.answer]} ${q.choices[q.answer]}</strong>\n${q.explanation}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `}
+  `;
+}
+
+// ===================== MAIN RENDER & EVENTS =====================
+function render() {
+  // Update header styles
+  document.body.classList.remove('font-md', 'font-lg');
+  if (state.fontSize === 'md') document.body.classList.add('font-md');
+  if (state.fontSize === 'lg') document.body.classList.add('font-lg');
+
+  document.querySelectorAll('.font-btn').forEach(btn => {
+    const active = btn.dataset.font === state.fontSize;
+    btn.className = `font-btn px-2 py-1 rounded-md text-xs font-bold ${active ? 'bg-slate-600 text-white' : 'text-slate-300 hover:text-white'}`;
+  });
+
+  const instBtn = document.getElementById('modeInstantBtn');
+  const batchBtn = document.getElementById('modeBatchBtn');
+  if (state.answerMode === 'instant') {
+    instBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-emerald-500 text-slate-950';
+    batchBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white';
+  } else {
+    instBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white';
+    batchBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-amber-400 text-slate-950';
+  }
+
+  document.querySelectorAll('.main-tab').forEach(btn => {
+    const active = btn.dataset.tab === state.tab;
+    const isRadar = btn.dataset.tab === 'radar';
+    btn.className = `main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${isRadar ? 'flex items-center gap-1.5 ' : ''}${active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-700'}`;
+  });
+
+  updateRadarBadge();
+
+  const main = document.getElementById('appMain');
+  if (state.tab === 'psat') main.innerHTML = renderPsatTab();
+  else if (state.tab === 'const') main.innerHTML = renderConstTab();
+  else if (state.tab === 'major') main.innerHTML = renderMajorTab();
+  else if (state.tab === 'theory') main.innerHTML = renderTheoryTab();
+  else if (state.tab === 'oracle') main.innerHTML = renderOracleTab();
+  else if (state.tab === 'callpage') main.innerHTML = renderCallPageTab();
+  else if (state.tab === 'radar') main.innerHTML = renderRadarTab();
+
+  // Re-bind oracle add form if on oracle tab
+  const orcForm = document.getElementById('oracleAddForm');
+  if (orcForm) {
+    orcForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('orcTitleInput').value.trim();
+      if (!title) return;
+      const subject = document.getElementById('orcSubInput').value;
+      const grade = document.getElementById('orcGradeInput').value;
+      const reason = document.getElementById('orcReasonInput').value.trim();
+      state.oracleThemes.unshift({
+        id: 'orc-' + Date.now(),
+        subject, grade, title,
+        reason: reason || '사령관님 직접 지정 유력 출제 테마',
+        docUrl: '',
+        done: false
+      });
+      saveState();
+      showToast(`🔮 [${subject}] 예상테마가 등록되었습니다!`);
+      render();
+    });
+  }
+
+  const paTopicEl = document.getElementById('paCustomTopicInput');
+  if (paTopicEl) {
+    paTopicEl.addEventListener('input', (e) => { state.paCustomTopic = e.target.value; });
+  }
+
+  const yofleFileEl = document.getElementById('yofleJsonInput');
+  if (yofleFileEl) {
+    yofleFileEl.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const mergedMap = {};
+      (state.yofleThemesList || []).forEach(t => { if (t.themeId) mergedMap[t.themeId] = t; });
+      let addedCount = 0;
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text || '{}');
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.themes) ? parsed.themes : []);
+          arr.forEach(t => { if (t && t.themeId) { mergedMap[t.themeId] = t; addedCount++; } });
+        } catch (err) {}
+      }
+      if (addedCount === 0) { showToast('⚠️ themes 배열이 포함된 27요플 JSON 형식이 아닙니다.'); return; }
+      state.yofleThemesList = Object.values(mergedMap).sort((a, b) => (a.themeId || '').localeCompare(b.themeId || '', 'en', { numeric: true }));
+      state.yofleOpen = {};
+      saveState();
+      showToast(`✅ 요플 ${addedCount}건 반영 (총 ${state.yofleThemesList.length}/81 테마 누적)!`);
+      render();
+    });
+  }
+
+  // Re-bind search input if on callpage
+  const searchEl = document.getElementById('callSearchInput');
+  if (searchEl) {
+    searchEl.addEventListener('input', (e) => {
+      state.callSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const next = document.getElementById('callSearchInput');
+      if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+    });
+  }
+  renderPendingCharts();
+}
+
+// Event Delegation for App Main
+document.getElementById('appMain').addEventListener('click', (e) => {
+  const psatSubBtn = e.target.closest('.psat-sub-btn');
+  if (psatSubBtn) {
+    state.psatSub = psatSubBtn.dataset.psatsub;
+    if (state.psatSub === 'drill' && !state.drillCurrent) generateDrill();
+    render();
+    return;
+  }
+
+  const psatLvBtn = e.target.closest('.psat-lv-btn');
+  if (psatLvBtn) {
+    state.psatLv = Number(psatLvBtn.dataset.psatlv);
+    render();
+    return;
+  }
+
+  const patBtn = e.target.closest('.pat-btn');
+  if (patBtn) {
+    const id = patBtn.dataset.pat;
+    state.masteredPatterns[id] = !state.masteredPatterns[id];
+    saveState();
+    render();
+    return;
+  }
+
+  const drillModeBtn = e.target.closest('.drill-mode-btn');
+  if (drillModeBtn) {
+    state.drillMode = drillModeBtn.dataset.drillmode;
+    generateDrill();
+    render();
+    return;
+  }
+
+  const drillAnsBtn = e.target.closest('.drill-ans-btn');
+  if (drillAnsBtn && !state.drillAnswered) {
+    const idx = Number(drillAnsBtn.dataset.drillans);
+    state.drillAnswered = true;
+    state.drillTotal += 1;
+    if (idx === state.drillCurrent.answer) {
+      state.drillCorrect += 1;
+      state.drillStreak += 1;
+      showToast(`✅ 정답! (${state.drillElapsed.toFixed(1)}초 · ${state.drillStreak}연승)`);
+    } else {
+      state.drillStreak = 0;
+      showToast('❌ 오답! 풀이 공식을 확인하세요.');
+    }
+    render();
+    return;
+  }
+
+  if (e.target.closest('#nextDrillBtn')) {
+    generateDrill();
+    render();
+    return;
+  }
+
+  const ctrackBtn = e.target.closest('.ctrack-btn');
+  if (ctrackBtn) {
+    state.constTrack = ctrackBtn.dataset.ctrack;
+    render();
+    return;
+  }
+
+  const cstageBtn = e.target.closest('.cstage-btn');
+  if (cstageBtn) {
+    state.constStage = Number(cstageBtn.dataset.cstage);
+    render();
+    return;
+  }
+
+  const paSummonBtn = e.target.closest('.pa-summon-btn');
+  if (paSummonBtn) {
+    const divObj = PA_DIVISIONS.find(d => d.id === paSummonBtn.dataset.pasummon);
+    if (divObj) {
+      const topic = state.paCustomTopic.trim() || divObj.defaultTopic;
+      const promptText = `[${divObj.unit}] '${topic}' 핵심 비교표와 기출 단골 함정(O/X 포인트)을 내 자료 기준으로 간결하게 정리해줘.`;
+      const okMsg = `📋 ${divObj.unit} 소환 프롬프트 복사 완료 · 노트북LM 이동!`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(promptText).then(() => showToast(okMsg)).catch(() => fallbackCopy(promptText, okMsg));
+      } else {
+        fallbackCopy(promptText, okMsg);
+      }
+      window.open(divObj.url, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
+
+  const yofleAccBtn = e.target.closest('.yofle-acc-btn');
+  if (yofleAccBtn) {
+    const tid = yofleAccBtn.dataset.yofleacc;
+    state.yofleOpen[tid] = !state.yofleOpen[tid];
+    render();
+    return;
+  }
+
+  const majorSubBtn = e.target.closest('.major-sub-btn');
+  if (majorSubBtn) {
+    state.majorSub = majorSubBtn.dataset.majorsub;
+    render();
+    return;
+  }
+
+  const thSubBtn = e.target.closest('.th-sub-btn');
+  if (thSubBtn) {
+    state.theorySub = thSubBtn.dataset.thsub;
+    const first = THEORY_BOOKS.find(b => b.subject === state.theorySub);
+    state.theorySelectedId = first ? first.id : null;
+    render();
+    return;
+  }
+
+  const thUnitBtn = e.target.closest('.th-unit-btn');
+  if (thUnitBtn) {
+    state.theorySelectedId = thUnitBtn.dataset.thid;
+    render();
+    return;
+  }
+
+  const orcFilterBtn = e.target.closest('.orc-filter-btn');
+  if (orcFilterBtn) {
+    state.oracleFilter = orcFilterBtn.dataset.orcfilter;
+    render();
+    return;
+  }
+
+  const orcToggleBtn = e.target.closest('.orc-toggle-btn');
+  if (orcToggleBtn) {
+    const item = state.oracleThemes.find(x => x.id === orcToggleBtn.dataset.orctoggle);
+    if (item) {
+      item.done = !item.done;
+      saveState();
+      render();
+    }
+    return;
+  }
+
+  const orcDelBtn = e.target.closest('.orc-del-btn');
+  if (orcDelBtn) {
+    state.oracleThemes = state.oracleThemes.filter(x => x.id !== orcDelBtn.dataset.orcdel);
+    saveState();
+    showToast('🗑️ 예상테마가 삭제되었습니다.');
+    render();
+    return;
+  }
+
+  const callCatBtn = e.target.closest('.call-cat-btn');
+  if (callCatBtn) {
+    state.callCat = callCatBtn.dataset.callcat;
+    render();
+    return;
+  }
+
+  const hintBtn = e.target.closest('.hint-btn');
+  if (hintBtn) {
+    const qid = hintBtn.dataset.hint;
+    state.hintsOpen[qid] = !state.hintsOpen[qid];
+    render();
+    return;
+  }
+
+  const choiceBtn = e.target.closest('.choice-btn');
+  if (choiceBtn) {
+    const qid = choiceBtn.dataset.qid;
+    const cidx = Number(choiceBtn.dataset.cidx);
+    const q = QUESTIONS.find(x => x.id === qid);
+    if (!q) return;
+    state.answers[qid] = cidx;
+    if (state.answerMode === 'instant' && cidx !== q.answer) {
+      const prev = state.wrongIds[qid] || { count: 0, resolved: false };
+      state.wrongIds[qid] = { count: prev.count + 1, resolved: false };
+      saveState();
+    }
+    render();
+    return;
+  }
+
+  const inlineModeBtn = e.target.closest('.inline-mode-btn');
+  if (inlineModeBtn) {
+    state.answerMode = inlineModeBtn.dataset.inlinemode;
+    saveState();
+    showToast(state.answerMode === 'instant' ? '⚡ 1문제씩 즉시 채점 모드로 전환했습니다.' : '📝 1테마 다 풀고 일괄 채점 모드로 전환했습니다.');
+    render();
+    return;
+  }
+
+  const resetBtn = e.target.closest('.theme-reset-btn');
+  if (resetBtn) {
+    const scopeKey = resetBtn.dataset.resetscope;
+    const qids = (resetBtn.dataset.qids || '').split(',').filter(Boolean);
+    qids.forEach(id => { delete state.answers[id]; });
+    state.batchGraded[scopeKey] = false;
+    saveState();
+    showToast('🔄 새 회독 시작! 오답레이더는 보존하고 이 테마 마킹만 비웠습니다.');
+    render();
+    return;
+  }
+
+  const gradeBtn = e.target.closest('.grade-btn');
+  if (gradeBtn) {
+    const scopeKey = gradeBtn.dataset.grade;
+    const qidSet = new Set((gradeBtn.dataset.qids || '').split(',').filter(Boolean));
+    if (state.batchGraded[scopeKey]) {
+      state.batchGraded[scopeKey] = false;
+      showToast('🙈 해답을 다시 숨겼습니다.');
+    } else {
+      state.batchGraded[scopeKey] = true;
+      QUESTIONS.forEach(q => {
+        if ((qidSet.size === 0 || qidSet.has(q.id)) && state.answers[q.id] !== undefined && state.answers[q.id] !== q.answer) {
+          const prev = state.wrongIds[q.id] || { count: 0, resolved: false };
+          state.wrongIds[q.id] = { count: prev.count + 1, resolved: false };
+        }
+      });
+      saveState();
+      showToast('✅ 이 테마 일괄 채점 완료! 정답과 해설이 공개되었습니다.');
+    }
+    render();
+    return;
+  }
+
+  const resolveBtn = e.target.closest('.resolve-btn');
+  if (resolveBtn) {
+    const qid = resolveBtn.dataset.resolve;
+    if (state.wrongIds[qid]) {
+      state.wrongIds[qid].resolved = true;
+      saveState();
+      showToast('✅ 오답 격파 완료!');
+      render();
+    }
+    return;
+  }
+
+  if (e.target.closest('#copyRadarMdBtn')) {
+    const wrongEntries = Object.entries(state.wrongIds).filter(([, v]) => !v.resolved);
+    if (wrongEntries.length === 0) {
+      showToast('복사할 미격파 오답이 없습니다.');
+      return;
+    }
+    const md = ['# 🐗 돌격돼지 5·7급 오답레이더 요약', ''].concat(
+      wrongEntries.map(([id, meta]) => {
+        const q = QUESTIONS.find(x => x.id === id);
+        if (!q) return '';
+        return `## [${q.lvLabel}] ${q.id} (오답 ${meta.count}회)\n- **발문**: ${q.stem}\n- **정답**: ${q.choices[q.answer]}\n- **해설**: ${q.explanation.replace(/\n/g, ' ')}\n`;
+      })
+    ).join('\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(md).then(() => showToast('📋 노트북LM용 오답 MD 복사 완료!')).catch(() => fallbackCopy(md));
+    } else {
+      fallbackCopy(md);
+    }
+    return;
+  }
+});
+
+function fallbackCopy(text, toastMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(toastMsg || '📋 복사 완료!'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+// Header Controls Events
+document.getElementById('mainNav').addEventListener('click', (e) => {
+  const btn = e.target.closest('.main-tab');
+  if (!btn) return;
+  state.tab = btn.dataset.tab;
+  render();
+});
+
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('.theme-select-el');
+  if (sel) {
+    const sc = sel.dataset.tscope;
+    state.themeFilterMap[sc] = sel.value;
+    state.pageMap[`${sc}__${sel.value}`] = 1;
+    render();
+  }
+});
+
+document.getElementById('modeInstantBtn').addEventListener('click', () => {
+  state.answerMode = 'instant';
+  saveState();
+  showToast('⚡ 즉시 해답 모드로 전환했습니다.');
+  render();
+});
+
+document.getElementById('modeBatchBtn').addEventListener('click', () => {
+  state.answerMode = 'batch';
+  saveState();
+  showToast('📝 다 풀고 일괄 채점 모드로 전환했습니다.');
+  render();
+});
+
+document.querySelectorAll('.font-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.fontSize = btn.dataset.font;
+    saveState();
+    render();
+  });
+});
+
+// PIN Lock Modal Logic
+function updatePinDots() {
+  const dots = document.querySelectorAll('#pinDots span');
+  dots.forEach((d, i) => {
+    d.className = i < state.pinInput.length
+      ? 'w-4 h-4 rounded-full border-2 border-amber-500 bg-amber-500'
+      : 'w-4 h-4 rounded-full border-2 border-slate-300 bg-white';
+  });
+}
+
+document.getElementById('openPinBtn').addEventListener('click', () => {
+  state.pinInput = '';
+  document.getElementById('pinError').textContent = '';
+  updatePinDots();
+  document.getElementById('pinModal').classList.remove('hidden');
+});
+
+document.querySelectorAll('.pin-key').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (state.pinInput.length >= 4) return;
+    state.pinInput += btn.dataset.pin;
+    updatePinDots();
+    if (state.pinInput.length === 4) {
+      if (state.pinInput === state.pinCode) {
+        document.getElementById('pinModal').classList.add('hidden');
+        showToast('🔓 보안 잠금 해제 완료!');
+      } else {
+        document.getElementById('pinError').textContent = 'PIN이 일치하지 않습니다. 다시 입력해 주세요.';
+        setTimeout(() => {
+          state.pinInput = '';
+          updatePinDots();
+        }, 550);
+      }
+    }
+  });
+});
+
+document.getElementById('pinClearBtn').addEventListener('click', () => {
+  state.pinInput = '';
+  document.getElementById('pinError').textContent = '';
+  updatePinDots();
+});
+
+document.getElementById('pinBackBtn').addEventListener('click', () => {
+  state.pinInput = state.pinInput.slice(0, -1);
+  updatePinDots();
+});
+
+
+document.getElementById('appMain').addEventListener('click', (e) => {
+  const qt = e.target.closest('.qtype-btn');
+  if (qt) { state.qTypeFilter = qt.dataset.qtype; state.pageMap = {}; render(); return; }
+  const qs = e.target.closest('.qstatus-btn');
+  if (qs) { state.qStatusFilter = qs.dataset.qstatus; state.pageMap = {}; render(); return; }
+  const lb = e.target.closest('.layout-btn');
+  if (lb) { state.layoutMode = lb.dataset.layout; saveState(); render(); return; }
+  const pg = e.target.closest('.pg-btn');
+  if (pg) { state.pageMap[pg.dataset.pgscope] = Number(pg.dataset.pg); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+  if (e.target.closest('#toggleMnemBtn')) { state.mnemOpen = !state.mnemOpen; render(); return; }
+  const mdv = e.target.closest('.mdiv-btn');
+  if (mdv) { state.mnemDivFilter = mdv.dataset.mdiv; render(); return; }
+
+  const alBtn = e.target.closest('.al-summon-btn');
+  if (alBtn) {
+    const d = AL_DIVISIONS.find(x => x.id === alBtn.dataset.alsummon);
+    if (d) {
+      const topic = (state.alCustomTopic || '').trim() || d.defaultTopic;
+      const promptText = `[27요플 ${d.part}] '${topic}' 핵심 이론, 기출 단골 함정(O/X), 주요 판례 결론을 2027 현행법 기준으로 간결하게 정리해줘.`;
+      const msg = `📋 ${d.part} 요플 소환 프롬프트 복사 완료 · 노트북LM 이동!`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptText).then(() => showToast(msg)).catch(() => fallbackCopy(promptText, msg));
+      else fallbackCopy(promptText, msg);
+      window.open(d.url, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
+  const alSingle = e.target.closest('.al-single-summon');
+  if (alSingle) {
+    const topic = alSingle.dataset.alsingle || '';
+    const m = topic.match(/T(\d+)/i);
+    const num = m ? Number(m[1]) : 1;
+    const divObj = num <= 12 ? AL_DIVISIONS[0] : (num <= 41 ? AL_DIVISIONS[1] : (num <= 49 ? AL_DIVISIONS[2] : (num <= 75 ? AL_DIVISIONS[3] : AL_DIVISIONS[4])));
+    const promptText = `[27요플 ${topic}] 핵심 쟁점 비교표, 기출 단골 함정(O/X), 최신 판례 결론을 2027 현행법 기준으로 정리해줘.`;
+    const msg = `📋 ${topic} 소환 프롬프트 복사 완료 · 노트북LM 이동!`;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptText).then(() => showToast(msg)).catch(() => fallbackCopy(promptText, msg));
+    else fallbackCopy(promptText, msg);
+    window.open(divObj.url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  if (e.target.closest('#yofleResetBtn')) {
+    state.yofleThemesList = []; state.yofleOpen = {}; saveState(); showToast('요플 테마를 기본 샘플로 초기화했습니다.'); render(); return;
+  }
+  const psBtn = e.target.closest('.psat-summon-btn');
+  if (psBtn) {
+    const p = PSAT_SUMMONS.find(x => x.id === psBtn.dataset.psatsummon);
+    if (p) {
+      const promptText = `[PSAT ${p.label}] '${p.defaultTopic}' 10초 컷 실전 풀이 공식과 자주 나오는 함정 패턴을 정리해줘.`;
+      const msg = `📋 ${p.label} 소환 프롬프트 복사 완료 · 노트북LM 이동!`;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(promptText).then(() => showToast(msg)).catch(() => fallbackCopy(promptText, msg));
+      else fallbackCopy(promptText, msg);
+      window.open(p.url, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
+});
+
+document.getElementById('appMain').addEventListener('input', (e) => {
+  if (e.target && e.target.id === 'qSearchInput') {
+    const pos = e.target.selectionStart; state.qSearch = e.target.value; state.pageMap = {}; render();
+    const el = document.getElementById('qSearchInput'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch(_) {} }
+  }
+  if (e.target && e.target.id === 'alCustomTopicInput') { state.alCustomTopic = e.target.value; }
+  if (e.target && e.target.id === 'yofleSearchInput') {
+    const pos = e.target.selectionStart; state.yofleSearch = e.target.value; render();
+    const el = document.getElementById('yofleSearchInput'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch(_) {} }
+  }
+  if (e.target && e.target.id === 'mnemSearchInput') {
+    const pos = e.target.selectionStart; state.mnemSearch = e.target.value; render();
+    const el = document.getElementById('mnemSearchInput'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch(_) {} }
+  }
+});
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; const b = document.getElementById('pwaInstallBtn'); if (b) b.classList.remove('hidden'); });
+const installBtn = document.getElementById('pwaInstallBtn');
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.classList.add('hidden'); }
+    else showToast('📱 브라우저 메뉴에서 [홈 화면에 추가]를 선택해 주세요.');
+  });
+}
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
+Promise.all([
+  fetch('./db/questions_core.json').then(r => r.ok ? r.json() : []),
+  fetch('./db/questions_psat.json').then(r => r.ok ? r.json() : [])
+]).then(([c, p]) => {
+  const data = [...(Array.isArray(c) ? c : []), ...(Array.isArray(p) ? p : [])];
+  if (data.length > 0) { QUESTIONS = data; render(); showToast('📦 전체 DB ' + data.length.toLocaleString() + '문항 로드 완료!'); }
+}).catch(() => {});
+fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data => {
+  if (Array.isArray(data) && data.length > 0) { AL_MNEMONICS = data; render(); }
+}).catch(() => {});
+
+// Init
+loadState();
+render();
+
+// === v1.9 실전 시험지 인쇄 + 누적 오답 영구 보존 새 회독 ===
+(function initDolPrintAndRound() {
+  const modal = document.getElementById('dolPrintModal');
+  const openBtn = document.getElementById('openDolPrintModalBtn');
+  const closeBtn = document.getElementById('closeDolPrintModalBtn');
+
+  function runPrint(modeClasses, label) {
+    if (modal) modal.classList.add('hidden');
+    // Tag parent container of .dol-q-card with .dol-q-grid so 2-col print works cleanly
+    document.querySelectorAll('.dol-q-grid').forEach(el => el.classList.remove('dol-q-grid'));
+    const firstCard = document.querySelector('.dol-q-card');
+    if (firstCard && firstCard.parentElement) {
+      firstCard.parentElement.classList.add('dol-q-grid');
+    }
+    const cardCount = document.querySelectorAll('.dol-q-card').length;
+    const metaEl = document.getElementById('dolPrintMeta');
+    if (metaEl) {
+      const today = new Date().toISOString().slice(0, 10);
+      metaEl.textContent = `${today} | ${label} | 현재 화면 ${cardCount}문항`;
+    }
+    document.body.classList.remove('print-exam', 'print-exam-1col', 'print-exam-2col', 'print-review');
+    modeClasses.forEach(c => document.body.classList.add(c));
+    setTimeout(() => {
+      window.print();
+    }, 80);
+  }
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-exam', 'print-exam-1col', 'print-exam-2col', 'print-review');
+  });
+
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+    closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    document.getElementById('printExam1ColBtn')?.addEventListener('click', () => runPrint(['print-exam', 'print-exam-1col'], '1단 문제지 (손풀이 여백)'));
+    document.getElementById('printExam2ColBtn')?.addEventListener('click', () => runPrint(['print-exam', 'print-exam-2col'], '2단 실전 시험지'));
+    document.getElementById('printReviewBtn')?.addEventListener('click', () => runPrint(['print-review'], '해설 포함 복습지'));
+  }
+
+  document.getElementById('dolNewRoundBtn')?.addEventListener('click', () => {
+    const tabLabels = { psat: 'PSAT', const: '헌법', major: '전공과목' };
+    const area = ['psat', 'const', 'major'].includes(state.tab) ? state.tab : null;
+    if (!area) {
+      showToast('ℹ️ 문제 풀이 탭(PSAT·헌법·전공)에서 눌러주세요.');
+      return;
+    }
+    const targetQs = QUESTIONS.filter(q => q.area === area && (area !== 'psat' || q.sub === state.psatSub) && (area !== 'major' || q.sub === state.majorSub));
+    const solvedIds = targetQs.map(q => q.id).filter(id => state.answers[id] !== undefined);
+    if (solvedIds.length === 0) {
+      showToast('ℹ️ 현재 탭에 비울 마킹이 없습니다. (누적 오답레이더는 영구 보존 중)');
+      return;
+    }
+    if (!confirm(`현재 탭(${tabLabels[area]})의 화면 마킹 ${solvedIds.length}문항만 비워 새 회독을 시작할까요?\n(🛡️ 오답레이더 누적 기록은 절대 삭제되지 않고 영구 보존됩니다)`)) return;
+    solvedIds.forEach(id => { delete state.answers[id]; });
+    Object.keys(state.batchGraded || {}).forEach(k => { if (k.includes(area)) state.batchGraded[k] = false; });
+    saveState();
+    render();
+    showToast(`🔄 새 회독 시작! 오답레이더는 영구 보존하고 마킹 ${solvedIds.length}문항만 비웠습니다.`);
+  });
+})();
+
+
+// === v1.9 PSAT 회차 필터 & 페이지네이션 이벤트 ===
+document.addEventListener('click', (e) => {
+  const pBtn = e.target.closest('.psat-page-btn');
+  if (pBtn && !pBtn.disabled) {
+    state.psatPage = Number(pBtn.dataset.psatpage) || 1;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (e.target.closest('.psat-sub-btn') || e.target.closest('.psat-lv-btn')) {
+    state.psatPage = 1;
+    if (e.target.closest('.psat-sub-btn')) state.psatGroup = 'ALL';
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'psatGroupSelect') {
+    state.psatGroup = e.target.value || 'ALL';
+    state.psatPage = 1;
+    render();
+  }
+});
+
+</script>
+</body>
+</html>
