@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="돌격돼지 5·7급" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>🐗 돌격돼지 5·7급 — 통합 학습 &amp; 노트북LM 콜페이지 v1.9</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 통합 v2.0</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -42,50 +42,69 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-  
-    /* === v1.9 실전 시험지 전용 인쇄 CSS (Zero-Spoiler + 손풀이 여백) === */
-    .dol-print-scratchpad { display: none; }
-    .dol-print-header { display: none; }
+
+    /* === v2.0 꼬꼬돼지 v7.10 풀형식 이식 스타일 (테마 · 패드 직접 필기 · 3모드 A4 인쇄) === */
+    body.theme-sepia { background-color: #f6f1e3; color: #292524; }
+    body.theme-sepia .bg-white { background-color: #fcf9f2 !important; }
+    body.theme-dark { background-color: #0f172a; color: #e2e8f0; }
+    body.theme-dark .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important; }
+    body.theme-dark .bg-slate-50 { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #334155 !important; }
+    body.theme-dark .text-slate-900, body.theme-dark .text-slate-800 { color: #f8fafc !important; }
+    body.theme-dark .text-slate-700, body.theme-dark .text-slate-600 { color: #cbd5e1 !important; }
+    body.theme-dark .border-slate-200 { border-color: #334155 !important; }
+
+    /* 패드·애플펜슬 직접 필기 오버레이 */
+    .q-ink-wrap { position: relative; }
+    .q-ink-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 1rem;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .q-ink-wrap.ink-active {
+      outline: 2.5px solid #f59e0b;
+      outline-offset: 2px;
+      border-radius: 1rem;
+    }
+    .q-ink-wrap.ink-active .q-ink-canvas {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 3모드 A4 시험지 인쇄 전용 */
+    #dpPrintSheet { display: none; }
     @media print {
-      @page { size: A4; margin: 12mm 11mm; }
-      body { background: #ffffff !important; color: #000000 !important; font-size: 10.5pt !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      header, nav, #dolPrintModal, #pinModal, #toast, .hint-btn, .theme-reset-btn, .grade-btn, button.no-print, .no-print { display: none !important; }
-      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      /* Hide top control/filter bars inside main during print, keep question cards */
-      main > div > section:not(.dol-q-section), main section.bg-slate-900, main section.bg-gradient-to-r { display: none !important; }
-      .dol-print-header { display: flex !important; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 12px; }
-      .dol-q-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; padding: 10px 12px !important; margin-bottom: 10px !important; background: #ffffff !important; }
-      .dol-q-card h3 { font-size: 10.8pt !important; line-height: 1.5 !important; }
-      .dol-q-card button { padding: 4px 8px !important; font-size: 10pt !important; border: none !important; background: transparent !important; box-shadow: none !important; }
-      .dol-q-card table { font-size: 9pt !important; border-collapse: collapse !important; width: 100% !important; }
-      .dol-q-card img { max-height: 230px !important; width: auto !important; margin: 4px auto !important; }
-      /* 문제지만 인쇄 (Zero-Spoiler): 해설·힌트·정답색상 숨김 */
-      body.print-exam .dol-explanation-box,
-      body.print-exam .dol-hint-box { display: none !important; }
-      body.print-exam .dol-choice-btn { color: #0f172a !important; font-weight: 400 !important; text-decoration: none !important; background: transparent !important; border: none !important; box-shadow: none !important; }
-      /* 1단 넓은 손풀이 여백 모드 */
-      body.print-exam-1col .dol-print-scratchpad {
-        display: block !important;
-        min-height: 88px;
-        margin-top: 8px;
-        border: 1px dashed #cbd5e1;
-        border-radius: 6px;
-        padding: 4px 8px;
-        font-size: 8.5pt;
-        color: #94a3b8;
-      }
-      /* 2단 실전 시험지 모드 */
-      body.print-exam-2col .dol-q-grid {
-        display: block !important;
-        column-count: 2 !important;
-        column-gap: 16px !important;
-        column-rule: 1px solid #cbd5e1;
-      }
-      body.print-exam-2col .dol-q-card { margin-bottom: 12px !important; padding: 8px 10px !important; }
-      body.print-exam-2col .dol-q-card h3 { font-size: 9.8pt !important; }
-      body.print-exam-2col .dol-q-card button { font-size: 9.2pt !important; padding: 2px 4px !important; }
+      @page { size: A4; margin: 11mm 10mm; }
+      body > *:not(#dpPrintSheet) { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; margin: 0 !important; padding: 0 !important; }
+      #dpPrintSheet { display: block !important; font-family: 'Noto Sans KR', 'Inter', -apple-system, 'Malgun Gothic', sans-serif; color: #0f172a; }
+      .dpp-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 12px; }
+      .dpp-title { font-size: 14pt; font-weight: 900; }
+      .dpp-meta { font-size: 8.6pt; color: #475569; margin-top: 2px; }
+      .dpp-grid-2col { column-count: 2; column-gap: 15px; column-rule: 1px solid #cbd5e1; }
+      .dpp-item { break-inside: avoid; page-break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 11px; margin-bottom: 10px; background: #ffffff; }
+      .dpp-qhead { display: flex; justify-content: space-between; align-items: center; font-size: 8.3pt; color: #475569; margin-bottom: 5px; border-bottom: 1px solid #f1f5f9; padding-bottom: 3px; }
+      .dpp-qnum { font-weight: 900; color: #0f172a; font-size: 9.5pt; }
+      .dpp-stmt { font-size: 10pt; line-height: 1.6; font-weight: 700; color: #0f172a; white-space: pre-wrap; margin-bottom: 6px; }
+      .dpp-mat { font-size: 8.8pt; line-height: 1.5; border: 1px solid #94a3b8; border-radius: 5px; padding: 6px 8px; margin-bottom: 6px; background: #fafafa; }
+      .dpp-mat table { width: 100%; border-collapse: collapse; font-size: 8pt; margin-top: 4px; }
+      .dpp-mat th, .dpp-mat td { border: 1px solid #64748b; padding: 2px 4px; }
+      .dpp-mat img { max-width: 100%; max-height: 220px; display: block; margin: 4px auto; }
+      .dpp-bogi { font-size: 8.8pt; border: 1px solid #94a3b8; border-radius: 4px; padding: 5px 7px; margin: 5px 0; }
+      .dpp-choices { font-size: 9.4pt; line-height: 1.55; margin-top: 4px; }
+      .dpp-choice { margin-bottom: 3px; }
+      .dpp-scratch { min-height: 76px; margin-top: 7px; border: 1px dashed #94a3b8; border-radius: 5px; padding: 3px 7px; font-size: 7.8pt; color: #94a3b8; }
+      .dpp-ans { margin-top: 7px; padding: 6px 8px; background: #f8fafc; border-left: 3px solid #2563eb; font-size: 8.8pt; line-height: 1.5; color: #1e293b; white-space: pre-wrap; }
+      .dpp-grid-2col .dpp-stmt { font-size: 9.2pt; line-height: 1.48; }
+      .dpp-grid-2col .dpp-choices { font-size: 8.7pt; }
+      .dpp-grid-2col .dpp-scratch { display: none; }
     }
   </style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -130,7 +149,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v1.9 통합</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v2.0 통합</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -151,12 +170,21 @@
           <button type="button" data-font="lg" class="font-btn px-2 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white">가++</button>
         </div>
 
-        <!-- PIN Lock Preview -->
+        <!-- v2.0 꼬꼬돼지 v7.10 풀형식 헤더 유틸 -->
+        <button type="button" id="openDailyLogBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 flex items-center gap-1 transition" title="일일 학습 기록 & 연속 스트릭">
+          <span>📅</span><span id="headerDailyBadge">오늘 0제</span>
+        </button>
+        <button type="button" id="openDpPrintModalBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 flex items-center gap-1 transition" title="3모드 A4 시험지 인쇄">
+          <span>🖨️</span><span class="hidden sm:inline">인쇄</span>
+        </button>
+        <button type="button" id="openQuickResetModalBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold text-indigo-200 flex items-center gap-1 transition" title="누적 오답 보존 새 회독 시작">
+          <span>🔄</span><span class="hidden sm:inline">새 회독</span>
+        </button>
+        <button type="button" id="themeCycleBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="화면 테마 전환 (라이트/세피아/다크)">☀️</button>
+        <button type="button" id="forceUpdateAppBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition" title="최신 버전 캐시 강제 새로고침 (학습기록 유지)">⚡갱신</button>
         <button type="button" id="pwaInstallBtn" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold transition">📲 앱 설치</button>
-        <button type="button" id="openDolPrintModalBtn" title="현재 화면을 A4 실전 시험지·필기 여백으로 인쇄" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs font-bold text-emerald-200 flex items-center gap-1 transition">🖨️ <span>인쇄</span></button>
-        <button type="button" id="dolNewRoundBtn" title="오답레이더는 영구 보존하고 현재 탭 마킹만 비웁니다" class="px-2.5 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-xs font-bold text-blue-200 flex items-center gap-1 transition">🔄 <span>새 회독</span></button>
         <button type="button" id="openPinBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1">
-          <span>🔒</span><span class="hidden sm:inline">PIN 잠금</span>
+          <span>🔒</span><span class="hidden sm:inline">PIN</span>
         </button>
       </div>
     </div>
@@ -181,62 +209,115 @@
   <!-- Main Content Container -->
   <main id="appMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 fade-in"></main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 통합 v1.0 · 2-App 완전 분리 (꼬꼬돼지 9급 독립) · 최신 법령·판례 치환 원칙 적용
-  </footer>
 
+  <!-- 인쇄 전용 시험지 컨테이너 -->
+  <div id="dpPrintSheet"></div>
 
-  <!-- 인쇄 전용 상단 헤더 (화면에서는 숨김, A4 인쇄 시 자동 표시) -->
-  <div id="dolPrintHeader" class="dol-print-header max-w-6xl mx-auto px-4">
-    <div>
-      <div class="text-base font-extrabold text-slate-900">🐗 돌격돼지 5·7급 실전 시험지</div>
-      <div id="dolPrintMeta" class="text-xs text-slate-600 mt-0.5">2027 공직 통합 대비</div>
-    </div>
-    <div class="text-right text-xs text-slate-600">
-      <div>이름: _______________ &nbsp;|&nbsp; 점수: _____ / _____</div>
-    </div>
-  </div>
-
-  <!-- 🖨️ 실전 시험지 인쇄 모달 (v1.9) -->
-  <div id="dolPrintModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- 🖨️ 돌격돼지 5·7급 3모드 시험지 인쇄 모달 (꼬꼬돼지 v7.10 규격) -->
+  <div id="dpPrintModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-emerald-950">🖨️ 5·7급 실전 시험지 인쇄</h3>
-          <p class="text-xs text-emerald-700 mt-0.5">현재 화면에 열린 문제들을 A4 용지·PDF로 바로 출력합니다.</p>
+          <h3 class="text-base font-extrabold text-emerald-950">🖨️ 돌격돼지 5·7급 시험지 인쇄</h3>
+          <p id="dpPrintInfo" class="text-xs text-emerald-700 mt-0.5">현재 화면 필터 문항을 A4 용지·PDF로 출력합니다.</p>
         </div>
-        <button type="button" id="closeDolPrintModalBtn" class="w-8 h-8 rounded-lg text-emerald-700 hover:bg-emerald-100 font-bold text-lg">✕</button>
+        <button type="button" id="closeDpPrintModalBtn" class="w-8 h-8 rounded-lg text-emerald-700 hover:bg-emerald-100 font-bold text-lg">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <button type="button" id="printExam1ColBtn" class="w-full text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/60 hover:bg-emerald-50 transition flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <span class="font-bold text-slate-700">출력 문항 수</span>
+          <select id="dpPrintLimitSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800">
+            <option value="20">상위 20문항</option>
+            <option value="25" selected>상위 25문항 (1회분)</option>
+            <option value="40">상위 40문항 (5급 1회분)</option>
+            <option value="60">상위 60문항</option>
+            <option value="100">상위 100문항</option>
+          </select>
+        </div>
+        <button type="button" id="dpPrint1ColBtn" class="w-full text-left p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/60 hover:bg-emerald-50 transition flex items-center justify-between gap-2">
           <div>
-            <div class="text-sm font-extrabold text-emerald-950">✍️ 1단 문제지 인쇄 (넓은 계산·손풀이 여백)</div>
-            <div class="text-[11px] text-emerald-800 mt-0.5">정답·해설 자동 숨김 + 문항마다 하단 손풀이 메모칸 자동 생성 (PSAT·경제학 계산 추천)</div>
+            <div class="text-sm font-extrabold text-emerald-950">✍️ 1단 문제지 인쇄 (손풀이 여백 · 정답 숨김)</div>
+            <div class="text-[11px] text-emerald-800 mt-0.5">표·그래프·보기 + 하단 A4 손풀이 여백칸을 함께 출력합니다.</div>
           </div>
           <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">추천</span>
         </button>
-
-        <button type="button" id="printExam2ColBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center justify-between gap-2">
+        <button type="button" id="dpPrint2ColBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition flex items-center justify-between gap-2">
           <div>
             <div class="text-sm font-extrabold text-slate-900">📰 2단 실전 시험지 인쇄 (종이 절약)</div>
-            <div class="text-[11px] text-slate-600 mt-0.5">정답·해설 자동 숨김 + 실제 5·7급 시험지 2단 편집으로 출력</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">실제 5·7급 시험지 2단 편집으로 출력합니다 (정답 숨김).</div>
           </div>
           <span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">2단</span>
         </button>
-
-        <button type="button" id="printReviewBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-center justify-between gap-2">
+        <button type="button" id="dpPrintReviewBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-center justify-between gap-2">
           <div>
             <div class="text-sm font-extrabold text-indigo-950">📑 해설 포함 복습지 인쇄</div>
-            <div class="text-[11px] text-indigo-700 mt-0.5">현재 화면에 펼쳐진 정답·해설까지 그대로 출력 (오답레이더 복습용)</div>
+            <div class="text-[11px] text-indigo-700 mt-0.5">정답과 상세 해설까지 함께 출력합니다 (약점·오답 복습용).</div>
           </div>
           <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">해설포함</span>
         </button>
-
-        <p class="text-[11px] text-slate-500 pt-1">💡 프린터가 없을 때는 인쇄 창에서 <b>‘PDF로 저장’</b>을 선택하면 아이패드 굿노트용 시험지 PDF로 바로 저장됩니다.</p>
       </div>
     </div>
   </div>
+
+  <!-- 🔄 새 회독 시작 모달 (꼬꼬돼지 v7.10 규격 · 누적 오답 영구 보존) -->
+  <div id="quickResetModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 bg-blue-50 border-b border-blue-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-blue-950">🔄 새 회독 시작 (마킹만 비우기)</h3>
+          <p class="text-xs text-blue-700 mt-0.5">누적 오답레이더·일일 학습기록은 영구 보존됩니다.</p>
+        </div>
+        <button type="button" id="closeQuickResetModalBtn" class="w-8 h-8 rounded-lg text-blue-700 hover:bg-blue-100 font-bold text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold leading-relaxed">
+          🛡️ <b>누적 오답 영구 보존 보호 적용됨</b><br/>
+          어떤 버튼을 눌러도 <b>오답레이더·누적 오답 횟수·일일 기록·필기</b>는 절대 삭제되지 않고 현재 마킹만 백지로 비워집니다.
+        </div>
+        <div id="quickResetStatsBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
+        <button type="button" id="qrNextRoundScreenBtn" class="w-full text-left p-3.5 rounded-xl border-2 border-blue-300 bg-blue-50/60 hover:border-blue-500 hover:bg-blue-50 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-blue-950">1️⃣ 현재 화면 문항 마킹 비우기</div>
+            <div class="text-[11px] text-blue-800 mt-0.5">지금 보고 있는 필터 문항만 백지화해 바로 다시 풉니다.</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">오답 보존</span>
+        </button>
+        <button type="button" id="qrNextRoundAreaBtn" class="w-full text-left p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:border-indigo-400 hover:bg-indigo-50 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-indigo-950">2️⃣ 현재 전선(탭) 전체 마킹 비우기</div>
+            <div id="qrNextRoundAreaLabel" class="text-[11px] text-indigo-700 mt-0.5">현재 탭의 누적 오답은 100% 보존하고 마킹만 비웁니다.</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">전선 회독</span>
+        </button>
+        <button type="button" id="qrNextRoundAllBtn" class="w-full text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:border-slate-400 hover:bg-slate-100 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">3️⃣ 전 과목 마킹만 비우기 (전체 새 회독)</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">모든 과목의 오답레이더는 보존하고 전체 마킹만 백지화합니다.</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">전체 회독</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📅 일일 학습 기록 & 연속 스트릭 모달 (꼬꼬돼지 v7.10 규격) -->
+  <div id="dailyLogModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">📅 돌격돼지 일일 학습 기록 &amp; 스트릭</h3>
+          <p class="text-xs text-slate-300 mt-0.5">매일 풀이량·정답률·연속 학습일을 자동 추적합니다.</p>
+        </div>
+        <button type="button" id="closeDailyLogModalBtn" class="w-8 h-8 rounded-lg text-slate-300 hover:bg-slate-800 font-bold text-lg">✕</button>
+      </div>
+      <div id="dailyLogModalBody" class="p-5 max-h-[70vh] overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    🐗 돌격돼지 5·7급 v2.0 (꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+  </footer>
 
 <script>
 // ===================== DATA LAYER (100% VERIFIED ASSETS) =====================
@@ -830,13 +911,16 @@ const state = {
   tab: 'psat',
   answerMode: 'instant', // 'instant' | 'batch'
   fontSize: 'sm',
-  psatSub: 'data',
-  psatPage: 1,
-  psatGroup: 'ALL',       // 'data' | 'sit' | 'lang' | 'drill'
+  psatSub: 'data',       // 'data' | 'sit' | 'lang' | 'drill'
   psatLv: 0,             // 0=all, 1, 2, 3
-  constStage: 1,         // 1 (5급 패스) | 2 (7급 심화)
-  constTrack: 'biheon',  // 'biheon' (비헌기 메인 확대) | 'jjin' (김건호 찐합격노트 분리)
+  psatExamFilter: 'ALL', // PSAT 연도/회차 필터
+  constStage: 0,         // 0 (전체) | 1 (5급 패스) | 2 (7급 심화)
+  constTrack: 'all',     // 'all' | 'biheon' | 'jjin' | 'num2027' | 'exam5'
   majorSub: 'econ',      // 'admin_law_gen' | 'pub_admin' | 'econ' | 'admin_law_spec' | 'local_gov',
+  themeMode: 'light',    // 'light' | 'sepia' | 'dark'
+  flashIndexMap: {},     // { scopeKey: idx }
+  dailyLogs: {},         // { 'YYYY-MM-DD': { solved, correct, wrong } }
+  solveRounds: 1,
   paCustomTopic: '',
   qTypeFilter: 'all',
   qStatusFilter: 'all',
@@ -880,6 +964,55 @@ const state = {
   pinCode: '7231'
 };
 
+let LAST_ACTIVE_FILTERED = [];
+let LAST_ACTIVE_LABEL = '돌격돼지 5·7급';
+
+function getTodayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function recordDailySolve(isCorrect) {
+  const k = getTodayKey();
+  if (!state.dailyLogs[k]) state.dailyLogs[k] = { solved: 0, correct: 0, wrong: 0 };
+  state.dailyLogs[k].solved += 1;
+  if (isCorrect) state.dailyLogs[k].correct += 1;
+  else state.dailyLogs[k].wrong += 1;
+  updateHeaderDailyBadge();
+}
+
+function computeStudyStreak() {
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const key = `${y}-${m}-${day}`;
+    const rec = state.dailyLogs[key];
+    if (rec && rec.solved > 0) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else if (i === 0) {
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function updateHeaderDailyBadge() {
+  const el = document.getElementById('headerDailyBadge');
+  if (!el) return;
+  const todayRec = state.dailyLogs[getTodayKey()] || { solved: 0 };
+  const streak = computeStudyStreak();
+  el.textContent = streak > 0 ? `오늘 ${todayRec.solved}제 · 🔥${streak}일` : `오늘 ${todayRec.solved}제`;
+}
+
 function loadState() {
   try {
     const saved = localStorage.getItem('dolgyeokpig57_v1_state');
@@ -887,9 +1020,15 @@ function loadState() {
       const parsed = JSON.parse(saved);
       if (parsed.masteredPatterns) state.masteredPatterns = parsed.masteredPatterns;
       if (parsed.wrongIds) state.wrongIds = parsed.wrongIds;
+      if (parsed.answers) state.answers = parsed.answers;
       if (parsed.answerMode) state.answerMode = parsed.answerMode;
       if (parsed.fontSize) state.fontSize = parsed.fontSize;
+      if (parsed.themeMode) state.themeMode = parsed.themeMode;
+      if (parsed.layoutMode) state.layoutMode = parsed.layoutMode;
+      if (parsed.dailyLogs) state.dailyLogs = parsed.dailyLogs;
+      if (parsed.solveRounds) state.solveRounds = parsed.solveRounds;
       if (Array.isArray(parsed.oracleThemes) && parsed.oracleThemes.length) state.oracleThemes = parsed.oracleThemes;
+      if (Array.isArray(parsed.yofleThemesList)) state.yofleThemesList = parsed.yofleThemesList;
     }
   } catch (e) {}
 }
@@ -899,11 +1038,15 @@ function saveState() {
     localStorage.setItem('dolgyeokpig57_v1_state', JSON.stringify({
       masteredPatterns: state.masteredPatterns,
       wrongIds: state.wrongIds,
+      answers: state.answers,
       answerMode: state.answerMode,
       fontSize: state.fontSize,
+      themeMode: state.themeMode,
       oracleThemes: state.oracleThemes,
       yofleThemesList: state.yofleThemesList,
-      layoutMode: state.layoutMode
+      layoutMode: state.layoutMode,
+      dailyLogs: state.dailyLogs,
+      solveRounds: state.solveRounds
     }));
   } catch (e) {}
 }
@@ -1023,10 +1166,9 @@ const BUILTIN_STIMULUS = {
 
 function renderUnifiedStimulus(q) {
   if (q.tableHtml || q.chartImg) {
-    const mediaParts = [];
-    if (q.tableHtml) mediaParts.push(`<div class="overflow-x-auto">${q.tableHtml}</div>`);
-    if (q.chartImg) mediaParts.push(`<img src="${q.chartImg}" alt="${q.materialTitle || '자료 그래프'}" class="w-full max-w-full h-auto mx-auto block rounded" loading="lazy" />`);
-    const bodyHtml = mediaParts.join('<div class="my-2.5 border-t border-slate-200"></div>');
+    const bodyHtml = q.tableHtml
+      ? `<div class="overflow-x-auto">${q.tableHtml}</div>`
+      : `<img src="${q.chartImg}" alt="${q.materialTitle || '자료 그래프'}" class="w-full max-w-full h-auto mx-auto block rounded" loading="lazy" />`;
     const bogiList = Array.isArray(q.bogi) ? q.bogi : [];
     const bogiHtml = bogiList.length ? `
       <div class="mt-3 pt-3 border-t border-slate-200">
@@ -1102,7 +1244,7 @@ function getQuestionThemeInfo(q) {
   return { key: clean, label: clean, sortKey: clean };
 }
 
-function filterAndPaginate(qList, scopeKey) {
+function filterAndPaginate(qList, scopeKey, customPageSize) {
   let baseFiltered = qList;
   if (state.qTypeFilter === '4C') baseFiltered = baseFiltered.filter(q => (q.qType || (q.choices && q.choices.length === 2 ? 'OX' : '4C')) !== 'OX');
   else if (state.qTypeFilter === 'OX') baseFiltered = baseFiltered.filter(q => (q.qType || (q.choices && q.choices.length === 2 ? 'OX' : '4C')) === 'OX');
@@ -1145,7 +1287,10 @@ function filterAndPaginate(qList, scopeKey) {
 
   const themeScopeKey = `${scopeKey}__${selectedTheme}`;
   const themeLabel = selectedTheme === 'ALL' ? '전체 테마' : (themeMap.get(selectedTheme)?.label || selectedTheme);
-  const effectivePageSize = (selectedTheme !== 'ALL' && filtered.length <= 150) ? Math.max(1, filtered.length) : state.pageSize;
+  LAST_ACTIVE_FILTERED = filtered;
+  LAST_ACTIVE_LABEL = themeLabel !== '전체 테마' ? themeLabel : scopeKey;
+  const basePageSize = customPageSize || state.pageSize;
+  const effectivePageSize = (state.layoutMode === 'card') ? 1 : ((selectedTheme !== 'ALL' && filtered.length <= 100 && !customPageSize) ? Math.max(1, filtered.length) : basePageSize);
   const totalCount = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / effectivePageSize));
   const curPage = Math.min(Math.max(1, state.pageMap[themeScopeKey] || 1), totalPages);
@@ -1191,6 +1336,7 @@ function filterAndPaginate(qList, scopeKey) {
           <span class="mx-1 text-slate-300 hidden sm:inline">|</span>
           <button type="button" data-layout="1col" class="layout-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.layoutMode === '1col' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">📱 1단</button>
           <button type="button" data-layout="2col" class="layout-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.layoutMode === '2col' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'}">📄 2단 시험지</button>
+          <button type="button" data-layout="card" class="layout-btn px-2.5 py-1 rounded-lg text-xs font-bold border ${state.layoutMode === 'card' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-700 border-slate-200'}">⚡ 카드형</button>
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1255,16 +1401,32 @@ function renderPendingCharts() {
   }
 }
 
+function getSafeBadge(q) {
+  return q.lvLabel || q.tag || q.pattern || '실전';
+}
+
+function getChoiceMark(idx) {
+  return ['①', '②', '③', '④', '⑤'][idx] || String((idx || 0) + 1);
+}
+
 function renderQuestionCard(q, scopeKey) {
   const userAns = state.answers[q.id];
   const isAnswered = userAns !== undefined;
   const showResult = state.answerMode === 'instant' ? isAnswered : Boolean(state.batchGraded[scopeKey]);
   const isCorrect = isAnswered && userAns === q.answer;
   const hintOpen = Boolean(state.hintsOpen[q.id]);
+  const safeBadge = getSafeBadge(q);
+  const safeExp = (q.explanation && String(q.explanation).trim())
+    ? q.explanation
+    : '공식 기출 정답 확인 · 상단 노트북LM 패턴 소환 버튼으로 심층 해설을 확인하세요.';
+  const wrongMeta = state.wrongIds[q.id];
+  const repeatBadge = (wrongMeta && wrongMeta.count >= 2)
+    ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white">🔥 고질병 ${wrongMeta.count}회</span>`
+    : (wrongMeta && wrongMeta.count === 1 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">오답 1회</span>` : '');
 
-  const choicesHtml = q.choices.map((ch, idx) => {
+  const choicesHtml = (q.choices || []).map((ch, idx) => {
     let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
-    let mark = ['①', '②', '③', '④', '⑤'][idx] || String(idx + 1);
+    let mark = getChoiceMark(idx);
     if (showResult) {
       if (idx === q.answer) {
         cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold ring-1 ring-emerald-500';
@@ -1274,45 +1436,62 @@ function renderQuestionCard(q, scopeKey) {
     } else if (isAnswered && idx === userAns) {
       cls = 'border-amber-500 bg-amber-50 text-slate-950 font-bold ring-1 ring-amber-500';
     }
-    return `<button type="button" data-qid="${q.id}" data-scope="${scopeKey}" data-cidx="${idx}" class="choice-btn w-full dol-choice-btn text-left px-4 py-3 rounded-xl border transition flex items-start gap-2.5 q-text ${cls}">
+    return `<button type="button" data-qid="${q.id}" data-scope="${scopeKey}" data-cidx="${idx}" class="choice-btn w-full text-left px-4 py-3 rounded-xl border transition flex items-start gap-2.5 q-text ${cls}">
       <span class="shrink-0 font-bold">${mark}</span>
       <span>${ch}</span>
     </button>`;
   }).join('');
 
   return `
-    <article class="dol-q-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">${q.lvLabel || q.tag || q.pattern || '실전'}</span>
-          ${q.tag ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.tag.includes('이식') ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${q.tag}</span>` : ''}
-          <span class="text-xs font-semibold text-slate-500">${q.pattern || ''}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">${safeBadge}</span>
+          ${q.tag && q.tag !== safeBadge ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.tag.includes('이식') ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${q.tag}</span>` : ''}
+          ${repeatBadge}
+          <span class="text-xs font-semibold text-slate-500">${q.pattern && q.pattern !== safeBadge ? q.pattern : ''}</span>
         </div>
-        <button type="button" data-hint="${q.id}" class="hint-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
-          💡 패턴 힌트 ${hintOpen ? '닫기' : '보기'}
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-ink-toggle="${q.id}" class="ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100">✏️ 필기</button>
+          ${q.hint ? `<button type="button" data-hint="${q.id}" class="hint-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">💡 힌트 ${hintOpen ? '닫기' : '보기'}</button>` : ''}
+        </div>
       </div>
 
-      <h3 class="font-bold text-slate-900 q-text">${q.stem}</h3>
+      <!-- 패드 직접 필기 툴바 (필기 활성화 시 표시) -->
+      <div data-ink-bar="${q.id}" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-extrabold text-amber-900">✏️ 펜:</span>
+          <button type="button" data-ink-pen="red" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm">빨강</button>
+          <button type="button" data-ink-pen="blue" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200">파랑</button>
+          <button type="button" data-ink-pen="black" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300">검정</button>
+          <button type="button" data-ink-pen="hl" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300">형광펜</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-ink-undo="${q.id}" class="px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">↩ 되돌리기</button>
+          <button type="button" data-ink-clear="${q.id}" class="px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50">🗑️ 지우기</button>
+          <button type="button" data-ink-done="${q.id}" class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-white hover:bg-slate-800">완료</button>
+        </div>
+      </div>
 
-      ${renderUnifiedStimulus(q)}
-
-      ${hintOpen ? `<div class="dol-hint-box bg-amber-50 border-l-4 border-amber-400 px-4 py-3 rounded-r-xl text-sm text-amber-950"><strong>💡 접근 힌트:</strong> ${q.hint}</div>` : ''}
-
-      <div class="space-y-2.5">${choicesHtml}</div>
+      <!-- 필기 오버레이 영역 -->
+      <div class="q-ink-wrap space-y-3.5" data-ink-wrap="${q.id}">
+        <canvas class="q-ink-canvas" data-ink-canvas="${q.id}"></canvas>
+        <h3 class="font-bold text-slate-900 q-text">${q.stem}</h3>
+        ${renderUnifiedStimulus(q)}
+        ${hintOpen && q.hint ? `<div class="bg-amber-50 border-l-4 border-amber-400 px-4 py-3 rounded-r-xl text-sm text-amber-950"><strong>💡 접근 힌트:</strong> ${q.hint}</div>` : ''}
+        <div class="space-y-2.5">${choicesHtml}</div>
+      </div>
 
       ${showResult ? `
-        <div class="dol-explanation-box rounded-xl p-4 border ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} space-y-1.5">
+        <div class="rounded-xl p-4 border ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-sm font-extrabold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}">
-              ${isAnswered ? (isCorrect ? '✅ 정답입니다!' : `❌ 오답 — 정답은 ${['①', '②', '③', '④', '⑤'][q.answer]}번 (오답레이더 자동 등록)`) : `📌 미선택 — 정답은 ${['①', '②', '③', '④', '⑤'][q.answer]}번`}
+              ${isAnswered ? (isCorrect ? '✅ 정답입니다!' : `❌ 오답 — 정답은 ${getChoiceMark(q.answer)}번 (오답레이더 자동 등록)`) : `📌 미선택 — 정답은 ${getChoiceMark(q.answer)}번`}
             </span>
           </div>
-          <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${q.explanation || '공식 기출 정답 확인 (상세 풀이는 상단 노트북LM 패턴 소환을 활용하세요.)'}</p>
+          <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${safeExp}</p>
         </div>
       ` : ''}
-    
-      <div class="dol-print-scratchpad">✍️ 풀이 · 계산 메모</div>
     </article>
   `;
 }
@@ -1446,13 +1625,30 @@ function renderPsatTab() {
   const masteredCount = patterns.filter(p => state.masteredPatterns[p.id]).length;
   const pct = patterns.length ? Math.round((masteredCount / patterns.length) * 100) : 0;
 
-  const qList = QUESTIONS.filter(q => q.area === 'psat' && q.sub === state.psatSub && (state.psatLv === 0 || q.lv === state.psatLv));
-  const scopeKey = `psat_${state.psatSub}_${state.psatLv}`;
+  function getPsatExamKey(q) {
+    const src = `${q.exam || ''} ${q.source || ''} ${q.tag || ''} ${q.lvLabel || ''} ${q.pattern || ''} ${q.id || ''}`;
+    const m = src.match(/(202[0-7])\s*년?\s*(5급|7급|민경채|입법고시)?/);
+    if (m) return `${m[1]}년 ${m[2] || '기출'}`.trim();
+    if (/2027|숫자특강/.test(src)) return '2027 숫자특강';
+    return '기본/기타 패턴';
+  }
+
+  const rawSubList = QUESTIONS.filter(q => q.area === 'psat' && q.sub === state.psatSub && (state.psatLv === 0 || q.lv === state.psatLv));
+  const examCounts = {};
+  rawSubList.forEach(q => { const ek = getPsatExamKey(q); examCounts[ek] = (examCounts[ek] || 0) + 1; });
+  const examKeys = Object.keys(examCounts).sort((a, b) => b.localeCompare(a, 'ko'));
+  if (state.psatExamFilter !== 'ALL' && !examCounts[state.psatExamFilter]) state.psatExamFilter = 'ALL';
+
+  const qList = state.psatExamFilter === 'ALL'
+    ? rawSubList
+    : rawSubList.filter(q => getPsatExamKey(q) === state.psatExamFilter);
+  const scopeKey = `psat_${state.psatSub}_${state.psatLv}_${state.psatExamFilter}`;
+  const fp = filterAndPaginate(qList, scopeKey, 25);
 
   return `
     ${psatSummonHtml}${subNavHtml}
     <!-- Pattern Mastery Board -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-sm sm:text-base font-extrabold text-slate-900">📈 5·7급 통합 핵심 패턴 체크리스트 (클릭하여 격파 체크)</h2>
@@ -1471,61 +1667,57 @@ function renderPsatTab() {
       </div>
     </section>
 
-    ${(() => {
-      const getGrp = (q) => {
-        const id = String(q.id || '');
-        const m = id.match(/^PSAT-(20\d{2})-(5G|7G)/);
-        if (m) return `${m[1]}년 ${m[2] === '5G' ? '5급' : '7급'} 공식기출`;
-        return '교재 · 모의고사 표준화';
-      };
-      const grpCounts = {};
-      qList.forEach(q => { const g = getGrp(q); grpCounts[g] = (grpCounts[g] || 0) + 1; });
-      const grpKeys = Object.keys(grpCounts).sort((a, b) => b.localeCompare(a));
-      const filteredList = state.psatGroup === 'ALL' ? qList : qList.filter(q => getGrp(q) === state.psatGroup);
-      const PAGE_SIZE = 25;
-      const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
-      const curPage = Math.min(Math.max(1, state.psatPage || 1), totalPages);
-      const pageList = filteredList.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
-      const pagerHtml = totalPages > 1 ? `
-        <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs no-print">
-          <button type="button" data-psatpage="${curPage - 1}" ${curPage <= 1 ? 'disabled' : ''} class="psat-page-btn px-3 py-1.5 rounded-lg font-bold border ${curPage <= 1 ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-700'}">◀ 이전 25제</button>
-          <span class="font-extrabold text-slate-700">${curPage} / ${totalPages} 페이지 (총 ${filteredList.length}제 중 ${(curPage-1)*PAGE_SIZE+1}~${Math.min(curPage*PAGE_SIZE, filteredList.length)}번)</span>
-          <button type="button" data-psatpage="${curPage + 1}" ${curPage >= totalPages ? 'disabled' : ''} class="psat-page-btn px-3 py-1.5 rounded-lg font-bold border ${curPage >= totalPages ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : 'bg-slate-900 text-white border-slate-900 hover:bg-slate-700'}">다음 25제 ▶</button>
-        </div>` : '';
-      return `
-    <!-- Level & Exam Group Filter (25문항 고속 페이지네이션) -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <div class="flex flex-wrap items-center gap-1.5">
+    <!-- Level & Exam Round Filter -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+      <div class="flex flex-wrap gap-1.5">
         ${[
           { lv: 0, label: '전체 난이도' },
           { lv: 1, label: 'Lv.1 초기초' },
           { lv: 2, label: 'Lv.2 7급 표준' },
           { lv: 3, label: 'Lv.3 5급 심화' }
-        ].map(f => `<button type="button" data-psatlv="${f.lv}" class="psat-lv-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition ${state.psatLv === f.lv ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${f.label}</button>`).join('')}
-        <select id="psatGroupSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
-          <option value="ALL" ${state.psatGroup === 'ALL' ? 'selected' : ''}>전체 회차 (${qList.length}제)</option>
-          ${grpKeys.map(k => `<option value="${k}" ${state.psatGroup === k ? 'selected' : ''}>${k} (${grpCounts[k]}제)</option>`).join('')}
+        ].map(f => `<button type="button" data-psatlv="${f.lv}" class="psat-lv-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition ${state.psatLv === f.lv ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${f.label}</button>`).join('')}
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-extrabold text-slate-600">📅 연도·회차:</span>
+        <select id="psatExamSelect" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50/70 text-xs font-bold text-slate-900">
+          <option value="ALL" ${state.psatExamFilter === 'ALL' ? 'selected' : ''}>전체 회차 (${rawSubList.length.toLocaleString()}제)</option>
+          ${examKeys.map(ek => `<option value="${ek.replace(/"/g, '&quot;')}" ${state.psatExamFilter === ek ? 'selected' : ''}>${ek} (${examCounts[ek]}제)</option>`).join('')}
         </select>
       </div>
-      <span class="text-xs font-semibold text-slate-500">현재 표시: ${pageList.length}제 / 총 ${filteredList.length}제</span>
     </div>
 
     <div class="space-y-4">
-      ${pagerHtml}
-      ${pageList.length ? pageList.map(q => renderQuestionCard(q, scopeKey)).join('') : '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">선택한 조건에 해당하는 문항이 없습니다.</div>'}
-      ${pagerHtml}
-      ${renderBatchActionBar(scopeKey, pageList)}
-    </div>`;
-    })()}
+      ${fp.filterBarHtml}
+      ${fp.pageItems.length
+        ? `<div class="${fp.gridWrapClass}">${fp.pageItems.map(q => renderQuestionCard(q, fp.themeScopeKey)).join('')}</div>`
+        : '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">선택한 조건에 해당하는 PSAT 문항이 없습니다.</div>'}
+      ${fp.pagerHtml}
+      ${renderBatchActionBar(fp.themeScopeKey, fp.filtered, fp.themeLabel)}
+    </div>
   `;
 }
 
+function getConstTrackBucket(q) {
+  const meta = `${q.track || ''} ${q.tag || ''} ${q.lvLabel || ''} ${q.pattern || ''} ${q.id || ''}`;
+  if (q.track === 'num2027' || /숫자특강|NUM_CONST|CONST_NUM/i.test(meta)) return 'num2027';
+  if (q.track === 'exam5' || /5급\s*헌법|5급\s*기출|CONST_5|5G_CONST/i.test(meta)) return 'exam5';
+  if (q.track === 'jjin' || /찐합격/i.test(meta)) return 'jjin';
+  if (q.track === 'biheon' || /비헌기/i.test(meta)) return 'biheon';
+  return 'etc';
+}
+
 function renderConstTab() {
-  const qList = QUESTIONS.filter(q => q.area === 'const' && (
-    (state.constTrack === 'num27' || state.constTrack === 'g5')
-      ? q.track === state.constTrack
-      : (q.stage === state.constStage && q.track === state.constTrack)
-  ));
+  const constAll = QUESTIONS.filter(q => q.area === 'const');
+  const cntBiheon = constAll.filter(q => getConstTrackBucket(q) === 'biheon').length;
+  const cntJjin = constAll.filter(q => getConstTrackBucket(q) === 'jjin').length;
+  const cntNum = constAll.filter(q => getConstTrackBucket(q) === 'num2027').length;
+  const cntExam5 = constAll.filter(q => getConstTrackBucket(q) === 'exam5').length;
+
+  const qList = constAll.filter(q => {
+    const trackOk = state.constTrack === 'all' || getConstTrackBucket(q) === state.constTrack;
+    const stageOk = state.constStage === 0 || Number(q.stage || 0) === state.constStage || (state.constTrack === 'num2027' || state.constTrack === 'exam5');
+    return trackOk && stageOk;
+  });
   const scopeKey = `const_${state.constTrack}_s${state.constStage}`;
   return `
     <!-- Track Split: 비헌기 (메인 비중 확대) vs 김건호 찐합격노트 (독립 분리) -->
@@ -1542,40 +1734,39 @@ function renderConstTab() {
           `}
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <button type="button" data-ctrack="biheon" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'biheon' ? 'bg-amber-50 border-amber-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-extrabold">📘 비헌기 메인 트랙</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">주력 · 비중 확대</span>
-          </div>
-          <p class="text-xs text-slate-600 mt-1">비교헌법 기출 1·2권 중심 — 핵심 판례·비교 지문 집중 격파</p>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button type="button" data-ctrack="all" class="ctrack-btn p-3 rounded-xl border-2 text-left transition ${state.constTrack === 'all' ? 'bg-slate-900 border-slate-900 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white'}">
+          <div class="text-xs font-extrabold">📚 헌법 전체</div>
+          <div class="text-[11px] opacity-80 mt-0.5">${constAll.length.toLocaleString()}제</div>
         </button>
-        <button type="button" data-ctrack="jjin" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'jjin' ? 'bg-emerald-50 border-emerald-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-extrabold">⚡ 김건호 찐합격노트 트랙</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">독립 분리 · 압축</span>
-          </div>
-          <p class="text-xs text-slate-600 mt-1">정족수·숫자·부속법령·요약표 초고속 암기 전용</p>
+        <button type="button" data-ctrack="biheon" class="ctrack-btn p-3 rounded-xl border-2 text-left transition ${state.constTrack === 'biheon' ? 'bg-amber-50 border-amber-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="text-xs font-extrabold">📘 비헌기 메인</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${cntBiheon.toLocaleString()}제</div>
         </button>
-        <button type="button" data-ctrack="num27" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'num27' ? 'bg-blue-50 border-blue-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-extrabold">🔢 2027 숫자특강</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white">75제</span>
-          </div>
-          <p class="text-xs text-slate-600 mt-1">1~3차 현행화 (부속법률·기본권·헌정사)</p>
+        <button type="button" data-ctrack="jjin" class="ctrack-btn p-3 rounded-xl border-2 text-left transition ${state.constTrack === 'jjin' ? 'bg-emerald-50 border-emerald-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="text-xs font-extrabold">⚡ 찐합격노트</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${cntJjin.toLocaleString()}제</div>
         </button>
-        <button type="button" data-ctrack="g5" class="ctrack-btn p-3.5 rounded-xl border-2 text-left transition ${state.constTrack === 'g5' ? 'bg-indigo-50 border-indigo-500 text-slate-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-extrabold">⚖️ 5급 헌법 기출</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white">25제</span>
-          </div>
-          <p class="text-xs text-slate-600 mt-1">2021 5급 공채 공식 기출 검수본</p>
+        <button type="button" data-ctrack="num2027" class="ctrack-btn p-3 rounded-xl border-2 text-left transition ${state.constTrack === 'num2027' ? 'bg-violet-50 border-violet-500 text-violet-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="text-xs font-extrabold">🔢 2027 숫자특강</div>
+          <div class="text-[11px] text-violet-700 mt-0.5">${cntNum.toLocaleString()}제</div>
+        </button>
+        <button type="button" data-ctrack="exam5" class="ctrack-btn p-3 rounded-xl border-2 text-left transition ${state.constTrack === 'exam5' ? 'bg-sky-50 border-sky-500 text-sky-950 shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+          <div class="text-xs font-extrabold">⚖️ 5급 헌법 기출</div>
+          <div class="text-[11px] text-sky-700 mt-0.5">${cntExam5.toLocaleString()}제</div>
         </button>
       </div>
     </section>
 
     <!-- 2-Stage Selector -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+      <button type="button" data-cstage="0" class="cstage-btn text-left p-4 rounded-2xl border-2 transition ${state.constStage === 0 ? 'bg-slate-900 text-white border-emerald-400 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'}">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${state.constStage === 0 ? 'bg-emerald-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">ALL STAGE</span>
+        </div>
+        <h2 class="text-base font-extrabold">전체 단계 통합 보기</h2>
+        <p class="text-xs mt-0.5 ${state.constStage === 0 ? 'text-slate-300' : 'text-slate-500'}">Stage 1·2 및 숫자특강·5급기출 누락 없이 표시</p>
+      </button>
       <button type="button" data-cstage="1" class="cstage-btn text-left p-4 rounded-2xl border-2 transition ${state.constStage === 1 ? 'bg-slate-900 text-white border-amber-400 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300'}">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${state.constStage === 1 ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">STAGE 1 · 최우선</span>
@@ -2095,9 +2286,11 @@ function renderRadarTab() {
         <h2 class="text-base sm:text-lg font-extrabold text-slate-900">📡 오답레이더 자동 축적함 (${wrongQuestions.length}건 미격파)</h2>
         <p class="text-xs text-slate-500 mt-0.5">PSAT·헌법·전공 풀이 중 틀린 문항이 자동 수집됩니다. 노트북LM에 바로 붙여넣을 수 있도록 MD 복사도 지원합니다.</p>
       </div>
-      <button type="button" id="copyRadarMdBtn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
-        📋 노트북LM용 오답 MD 복사
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="copyRadarMdBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">📋 오답 MD 복사</button>
+        <button type="button" id="downloadRadarMdBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">📥 MD 파일 저장</button>
+        <button type="button" id="downloadRadarCsvBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">📥 CSV 엑셀 저장</button>
+      </div>
     </section>
 
     ${wrongQuestions.length === 0 ? `
@@ -2113,13 +2306,13 @@ function renderRadarTab() {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">오답 ${q.wrongCount}회</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">${q.lvLabel}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-900 text-white">${getSafeBadge(q)}</span>
               </div>
               <button type="button" data-resolve="${q.id}" class="resolve-btn px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">✅ 격파 완료 처리</button>
             </div>
             <p class="font-bold text-slate-900 text-sm sm:text-base">${q.stem}</p>
             <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-line">
-              <strong>정답: ${['①', '②', '③', '④', '⑤'][q.answer]} ${q.choices[q.answer]}</strong>\n${q.explanation}
+              <strong>정답: ${getChoiceMark(q.answer)} ${(q.choices && q.choices[q.answer]) || ''}</strong>\n${q.explanation || ''}
             </div>
           </div>
         `).join('')}
@@ -2231,7 +2424,14 @@ function render() {
       if (next) { next.focus(); next.setSelectionRange(pos, pos); }
     });
   }
+  document.body.classList.remove('theme-sepia', 'theme-dark');
+  if (state.themeMode === 'sepia') document.body.classList.add('theme-sepia');
+  if (state.themeMode === 'dark') document.body.classList.add('theme-dark');
+  const tcBtn = document.getElementById('themeCycleBtn');
+  if (tcBtn) tcBtn.textContent = state.themeMode === 'dark' ? '🌙' : (state.themeMode === 'sepia' ? '📜' : '☀️');
+  updateHeaderDailyBadge();
   renderPendingCharts();
+  bindAllInkCanvases();
 }
 
 // Event Delegation for App Main
@@ -2401,12 +2601,14 @@ document.getElementById('appMain').addEventListener('click', (e) => {
     const cidx = Number(choiceBtn.dataset.cidx);
     const q = QUESTIONS.find(x => x.id === qid);
     if (!q) return;
+    const wasUnanswered = state.answers[qid] === undefined;
     state.answers[qid] = cidx;
+    if (wasUnanswered) recordDailySolve(cidx === q.answer);
     if (state.answerMode === 'instant' && cidx !== q.answer) {
       const prev = state.wrongIds[qid] || { count: 0, resolved: false };
       state.wrongIds[qid] = { count: prev.count + 1, resolved: false };
-      saveState();
     }
+    saveState();
     render();
     return;
   }
@@ -2427,7 +2629,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
     qids.forEach(id => { delete state.answers[id]; });
     state.batchGraded[scopeKey] = false;
     saveState();
-    showToast('🔄 새 회독 시작! 오답레이더는 보존하고 이 테마 마킹만 비웠습니다.');
+    showToast('🔄 이 테마 풀이 기록을 초기화했습니다.');
     render();
     return;
   }
@@ -2476,7 +2678,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
       wrongEntries.map(([id, meta]) => {
         const q = QUESTIONS.find(x => x.id === id);
         if (!q) return '';
-        return `## [${q.lvLabel}] ${q.id} (오답 ${meta.count}회)\n- **발문**: ${q.stem}\n- **정답**: ${q.choices[q.answer]}\n- **해설**: ${q.explanation.replace(/\n/g, ' ')}\n`;
+        return `## [${getSafeBadge(q)}] ${q.id} (오답 ${meta.count}회)\n- **발문**: ${q.stem}\n- **정답**: ${(q.choices && q.choices[q.answer]) || ''}\n- **해설**: ${(q.explanation || '').replace(/\n/g, ' ')}\n`;
       })
     ).join('\n');
 
@@ -2671,13 +2873,408 @@ if (installBtn) {
 }
 
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
+// ===================== v2.0 꼬꼬돼지 v7.10 풀형식 엔진 모듈 =====================
+// 1) ✏️ 패드·애플펜슬 직접 필기 엔진 (정규화 벡터 저장)
+const INK_PEN_PRESETS = {
+  red:   { color: '#e11d48', width: 2.3, alpha: 0.95 },
+  blue:  { color: '#2563eb', width: 2.3, alpha: 0.95 },
+  black: { color: '#0f172a', width: 2.1, alpha: 0.95 },
+  hl:    { color: '#facc15', width: 15,  alpha: 0.38 }
+};
+let activeInkPen = 'red';
+function loadInkMap() {
+  try { return JSON.parse(localStorage.getItem('dolgyeokpig57_v2_ink') || '{}'); } catch (e) { return {}; }
+}
+function saveInkMap(map) {
+  try { localStorage.setItem('dolgyeokpig57_v2_ink', JSON.stringify(map)); } catch (e) {}
+}
+function redrawInkCanvas(canvas, strokes) {
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width));
+  const h = Math.max(1, Math.round(rect.height));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  (strokes || []).forEach(st => {
+    if (!st.pts || st.pts.length === 0) return;
+    ctx.save();
+    ctx.strokeStyle = st.color || '#e11d48';
+    ctx.lineWidth = st.width || 2.2;
+    ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    st.pts.forEach((pt, idx) => {
+      const x = pt[0] * w, y = pt[1] * h;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * w + 0.5, st.pts[0][1] * h + 0.5);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+function bindAllInkCanvases() {
+  const inkMap = loadInkMap();
+  document.querySelectorAll('canvas[data-ink-canvas]').forEach(canvas => {
+    const qid = canvas.getAttribute('data-ink-canvas');
+    const wrap = document.querySelector(`[data-ink-wrap="${qid}"]`);
+    const bar = document.querySelector(`[data-ink-bar="${qid}"]`);
+    const toggleBtn = document.querySelector(`[data-ink-toggle="${qid}"]`);
+    if (!wrap || !bar || !toggleBtn) return;
+
+    let strokes = Array.isArray(inkMap[qid]) ? inkMap[qid] : [];
+    if (strokes.length > 0) {
+      toggleBtn.textContent = '✏️ 필기있음';
+      toggleBtn.className = 'ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border transition bg-orange-100 text-orange-900 border-orange-300 hover:bg-orange-200';
+    }
+    requestAnimationFrame(() => redrawInkCanvas(canvas, strokes));
+
+    function setInkActive(on) {
+      if (on) {
+        wrap.classList.add('ink-active');
+        bar.classList.remove('hidden');
+        toggleBtn.textContent = '✏️ 필기 중';
+        toggleBtn.className = 'ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border transition bg-amber-600 text-white border-amber-700 shadow-sm';
+        redrawInkCanvas(canvas, strokes);
+      } else {
+        wrap.classList.remove('ink-active');
+        bar.classList.add('hidden');
+        toggleBtn.textContent = strokes.length > 0 ? '✏️ 필기있음' : '✏️ 필기';
+        toggleBtn.className = strokes.length > 0
+          ? 'ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border transition bg-orange-100 text-orange-900 border-orange-300 hover:bg-orange-200'
+          : 'ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100';
+      }
+    }
+
+    toggleBtn.onclick = () => setInkActive(!wrap.classList.contains('ink-active'));
+    const doneBtn = bar.querySelector(`[data-ink-done="${qid}"]`);
+    if (doneBtn) doneBtn.onclick = () => setInkActive(false);
+    const undoBtn = bar.querySelector(`[data-ink-undo="${qid}"]`);
+    if (undoBtn) undoBtn.onclick = () => {
+      if (strokes.length === 0) return;
+      strokes.pop();
+      const m = loadInkMap();
+      if (strokes.length > 0) m[qid] = strokes; else delete m[qid];
+      saveInkMap(m);
+      redrawInkCanvas(canvas, strokes);
+    };
+    const clearBtn = bar.querySelector(`[data-ink-clear="${qid}"]`);
+    if (clearBtn) clearBtn.onclick = () => {
+      strokes = [];
+      const m = loadInkMap();
+      delete m[qid];
+      saveInkMap(m);
+      redrawInkCanvas(canvas, strokes);
+    };
+    bar.querySelectorAll('.ink-pen-btn').forEach(pb => {
+      pb.onclick = () => {
+        activeInkPen = pb.getAttribute('data-ink-pen') || 'red';
+        document.querySelectorAll('.ink-pen-btn').forEach(other => {
+          const k = other.getAttribute('data-ink-pen');
+          const sel = k === activeInkPen;
+          if (k === 'red') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200';
+          if (k === 'blue') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200';
+          if (k === 'black') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-900 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300';
+          if (k === 'hl') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-amber-400 text-slate-900 shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300';
+        });
+      };
+    });
+
+    let drawing = false, curStroke = null;
+    function getNormPt(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      const y = Math.max(0, Math.min(1, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+      return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
+    }
+    canvas.onpointerdown = (ev) => {
+      if (!wrap.classList.contains('ink-active')) return;
+      ev.preventDefault();
+      try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+      drawing = true;
+      const preset = INK_PEN_PRESETS[activeInkPen] || INK_PEN_PRESETS.red;
+      curStroke = { color: preset.color, width: preset.width, alpha: preset.alpha, pts: [getNormPt(ev)] };
+      strokes.push(curStroke);
+      redrawInkCanvas(canvas, strokes);
+    };
+    canvas.onpointermove = (ev) => {
+      if (!drawing || !curStroke) return;
+      ev.preventDefault();
+      curStroke.pts.push(getNormPt(ev));
+      redrawInkCanvas(canvas, strokes);
+    };
+    function endDraw(ev) {
+      if (!drawing) return;
+      drawing = false; curStroke = null;
+      try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+      const m = loadInkMap();
+      m[qid] = strokes;
+      saveInkMap(m);
+    }
+    canvas.onpointerup = endDraw;
+    canvas.onpointercancel = endDraw;
+  });
+}
+
+// 2) 🖨️ 3모드 A4 시험지 인쇄 모달
+(function initDpPrintModal() {
+  const modal = document.getElementById('dpPrintModal');
+  const openBtn = document.getElementById('openDpPrintModalBtn');
+  const closeBtn = document.getElementById('closeDpPrintModalBtn');
+  if (!modal || !openBtn) return;
+
+  function escP(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function buildAndPrint(mode) {
+    const limit = Number(document.getElementById('dpPrintLimitSelect')?.value || 25);
+    const srcList = LAST_ACTIVE_FILTERED.length ? LAST_ACTIVE_FILTERED : QUESTIONS;
+    const list = srcList.slice(0, limit);
+    if (!list.length) { showToast('인쇄할 문항이 없습니다.'); return; }
+    const sheet = document.getElementById('dpPrintSheet');
+    const modeTitle = mode === '1col' ? '1단 문제지 (손풀이 여백)' : (mode === '2col' ? '2단 실전 시험지' : '해설 포함 복습지');
+    const itemsHtml = list.map((q, idx) => {
+      const matHtml = (q.materialTitle || q.tableHtml || q.chartImg || q.passage || q.note) ? `
+        <div class="dpp-mat">
+          ${q.materialTitle ? `<div><strong>${escP(q.materialTitle)}</strong> <span style="float:right">${escP(q.materialUnit || '')}</span></div>` : ''}
+          ${q.passage ? `<div style="margin-top:4px;white-space:pre-wrap">${escP(q.passage)}</div>` : ''}
+          ${q.tableHtml ? `<div style="margin-top:4px">${q.tableHtml}</div>` : ''}
+          ${q.chartImg ? `<img src="${q.chartImg}" alt="chart"/>` : ''}
+          ${q.note ? `<div style="font-size:7.8pt;color:#475569;margin-top:4px">${escP(q.note)}</div>` : ''}
+        </div>` : '';
+      const bogiHtml = (Array.isArray(q.bogi) && q.bogi.length) ? `
+        <div class="dpp-bogi"><strong>&lt;보기&gt;</strong><br/>${q.bogi.map(b => escP(b)).join('<br/>')}</div>` : '';
+      const choicesHtml = (q.choices || []).map((c, ci) => `<div class="dpp-choice">${getChoiceMark(ci)} ${escP(c)}</div>`).join('');
+      const scratchHtml = mode === '1col' ? '<div class="dpp-scratch">손풀이 메모란</div>' : '';
+      const ansHtml = mode === 'review' ? `<div class="dpp-ans"><strong>정답: ${getChoiceMark(q.answer)}</strong><br/>${escP(q.explanation || '')}</div>` : '';
+      return `
+        <div class="dpp-item">
+          <div class="dpp-qhead"><span class="dpp-qnum">${idx + 1}번</span><span>${escP(getSafeBadge(q))} · ${escP(q.id)}</span></div>
+          <div class="dpp-stmt">${escP(q.stem)}</div>
+          ${matHtml}${bogiHtml}
+          <div class="dpp-choices">${choicesHtml}</div>
+          ${scratchHtml}${ansHtml}
+        </div>`;
+    }).join('');
+    sheet.innerHTML = `
+      <div class="dpp-head">
+        <div>
+          <div class="dpp-title">🐗 돌격돼지 5·7급 — ${escP(LAST_ACTIVE_LABEL)}</div>
+          <div class="dpp-meta">${modeTitle} · 총 ${list.length}문항 · 출력일 ${getTodayKey()}</div>
+        </div>
+        <div class="dpp-meta">성명: _______________  점수: _____ / ${list.length}</div>
+      </div>
+      <div class="${mode === '2col' ? 'dpp-grid-2col' : ''}">${itemsHtml}</div>`;
+    modal.classList.add('hidden');
+    setTimeout(() => window.print(), 120);
+  }
+
+  openBtn.addEventListener('click', () => {
+    const cnt = LAST_ACTIVE_FILTERED.length || QUESTIONS.length;
+    const info = document.getElementById('dpPrintInfo');
+    if (info) info.textContent = `[${LAST_ACTIVE_LABEL}] 현재 ${cnt.toLocaleString()}문항 중 선택 출력`;
+    modal.classList.remove('hidden');
+  });
+  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+  document.getElementById('dpPrint1ColBtn')?.addEventListener('click', () => buildAndPrint('1col'));
+  document.getElementById('dpPrint2ColBtn')?.addEventListener('click', () => buildAndPrint('2col'));
+  document.getElementById('dpPrintReviewBtn')?.addEventListener('click', () => buildAndPrint('review'));
+})();
+
+// 3) 🔄 새 회독 시작 모달 (누적 오답 영구 보존)
+(function initQuickResetModal() {
+  const modal = document.getElementById('quickResetModal');
+  const openBtn = document.getElementById('openQuickResetModalBtn');
+  const closeBtn = document.getElementById('closeQuickResetModalBtn');
+  if (!modal || !openBtn) return;
+
+  function refreshStats() {
+    const totalAns = Object.keys(state.answers).length;
+    const screenAns = LAST_ACTIVE_FILTERED.filter(q => state.answers[q.id] !== undefined).length;
+    const wrongEntries = Object.values(state.wrongIds);
+    const totalWrong = wrongEntries.length;
+    const repeatWrong = wrongEntries.filter(v => (v.count || 0) >= 2).length;
+    const box = document.getElementById('quickResetStatsBox');
+    if (box) {
+      box.innerHTML =
+        `<div>• 현재 화면 마킹: <b>${screenAns.toLocaleString()}</b> / ${LAST_ACTIVE_FILTERED.length.toLocaleString()}문항</div>` +
+        `<div>• 전 과목 현재 마킹: <b>${totalAns.toLocaleString()}문항</b> (누적 회독: ${state.solveRounds}회차)</div>` +
+        `<div>• 🛡️ 영구 보존 누적 오답: <b class="text-rose-700">${totalWrong.toLocaleString()}문항</b> (🔥 2회↑ 고질병 <b>${repeatWrong}문항</b>)</div>`;
+    }
+  }
+  openBtn.addEventListener('click', () => { refreshStats(); modal.classList.remove('hidden'); });
+  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+  document.getElementById('qrNextRoundScreenBtn')?.addEventListener('click', () => {
+    let n = 0;
+    LAST_ACTIVE_FILTERED.forEach(q => { if (state.answers[q.id] !== undefined) { delete state.answers[q.id]; n++; } });
+    state.batchGraded = {};
+    saveState(); modal.classList.add('hidden'); render();
+    showToast(`🔄 현재 화면 ${n}문항 마킹 비우기 완료! (오답레이더 보존됨)`);
+  });
+  document.getElementById('qrNextRoundAreaBtn')?.addEventListener('click', () => {
+    let n = 0;
+    const targetArea = state.tab === 'psat' ? 'psat' : (state.tab === 'const' ? 'const' : 'major');
+    QUESTIONS.filter(q => q.area === targetArea).forEach(q => { if (state.answers[q.id] !== undefined) { delete state.answers[q.id]; n++; } });
+    state.batchGraded = {};
+    saveState(); modal.classList.add('hidden'); render();
+    showToast(`🔄 현재 전선 ${n}문항 마킹 비우기 완료! (오답레이더 보존됨)`);
+  });
+  document.getElementById('qrNextRoundAllBtn')?.addEventListener('click', () => {
+    const n = Object.keys(state.answers).length;
+    state.answers = {};
+    state.batchGraded = {};
+    state.solveRounds = (state.solveRounds || 1) + 1;
+    saveState(); modal.classList.add('hidden'); render();
+    showToast(`🔄 전 과목 ${n}문항 새 회독(${state.solveRounds}회차) 개시! (오답레이더 영구 보존)`);
+  });
+})();
+
+// 4) 📅 일일 학습 기록 모달
+(function initDailyLogModal() {
+  const modal = document.getElementById('dailyLogModal');
+  const openBtn = document.getElementById('openDailyLogBtn');
+  const closeBtn = document.getElementById('closeDailyLogModalBtn');
+  if (!modal || !openBtn) return;
+
+  function renderDailyModal() {
+    const body = document.getElementById('dailyLogModalBody');
+    const streak = computeStudyStreak();
+    const keys = Object.keys(state.dailyLogs).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+    const totalSolvedAll = Object.values(state.dailyLogs).reduce((s, r) => s + (r.solved || 0), 0);
+    const rowsHtml = keys.length ? keys.map(k => {
+      const r = state.dailyLogs[k];
+      const acc = r.solved ? Math.round((r.correct / r.solved) * 100) : 0;
+      return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <span class="font-extrabold text-slate-800">${k}</span>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-700">${r.solved}제 풀이</span>
+          <span class="px-2 py-0.5 rounded-full font-extrabold ${acc >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">정답률 ${acc}%</span>
+        </div>
+      </div>`;
+    }).join('') : '<div class="text-center text-xs text-slate-500 py-6">아직 기록된 일일 풀이가 없습니다. 문제를 1문항 풀면 자동 기록됩니다!</div>';
+
+    body.innerHTML = `
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+          <div class="text-[11px] font-bold text-amber-800">🔥 연속 학습 스트릭</div>
+          <div class="text-2xl font-black text-amber-950 mt-0.5">${streak}일</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+          <div class="text-[11px] font-bold text-emerald-800">📊 누적 풀이 총합</div>
+          <div class="text-2xl font-black text-emerald-950 mt-0.5">${totalSolvedAll.toLocaleString()}제</div>
+        </div>
+      </div>
+      <div class="space-y-1.5">${rowsHtml}</div>`;
+  }
+  openBtn.addEventListener('click', () => { renderDailyModal(); modal.classList.remove('hidden'); });
+  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+})();
+
+// 5) 🎨 테마 전환 + 🔄 강제 캐시 새로고침 + PSAT 회차 Select + 오답레이더 CSV/MD 다운로드
+document.getElementById('themeCycleBtn')?.addEventListener('click', () => {
+  const order = ['light', 'sepia', 'dark'];
+  state.themeMode = order[(order.indexOf(state.themeMode) + 1) % order.length];
+  saveState();
+  showToast(state.themeMode === 'dark' ? '🌙 다크 모드 전환' : (state.themeMode === 'sepia' ? '📜 눈 편한 세피아 모드 전환' : '☀️ 라이트 모드 전환'));
+  render();
+});
+
+document.getElementById('forceUpdateAppBtn')?.addEventListener('click', async () => {
+  showToast('⚡ 최신 버전 확인 및 캐시 강제 새로고침 중...');
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch (e) {}
+  setTimeout(() => location.reload(true), 250);
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'psatExamSelect') {
+    state.psatExamFilter = e.target.value;
+    state.pageMap = {};
+    render();
+  }
+});
+
+function triggerTextDownload(filename, content, mime) {
+  const blob = new Blob(['\uFEFF' + content], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+}
+
+document.getElementById('appMain').addEventListener('click', (e) => {
+  if (e.target.closest('#downloadRadarMdBtn')) {
+    const wrongEntries = Object.entries(state.wrongIds).filter(([, v]) => !v.resolved);
+    if (!wrongEntries.length) { showToast('내보낼 미격파 오답이 없습니다.'); return; }
+    const md = ['# 🐗 돌격돼지 5·7급 오답레이더 (' + getTodayKey() + ')', ''].concat(
+      wrongEntries.map(([id, meta]) => {
+        const q = QUESTIONS.find(x => x.id === id);
+        if (!q) return '';
+        return `## [${getSafeBadge(q)}] ${q.id} (오답 ${meta.count}회)\n- **발문**: ${q.stem}\n- **정답**: ${getChoiceMark(q.answer)} ${(q.choices && q.choices[q.answer]) || ''}\n- **해설**: ${(q.explanation || '').replace(/\n/g, ' ')}\n`;
+      })
+    ).join('\n');
+    triggerTextDownload(`돌격돼지_오답레이더_${getTodayKey()}.md`, md, 'text/markdown;charset=utf-8');
+    showToast('📥 오답레이더 MD 파일 저장 완료!');
+    return;
+  }
+  if (e.target.closest('#downloadRadarCsvBtn')) {
+    const wrongEntries = Object.entries(state.wrongIds).filter(([, v]) => !v.resolved);
+    if (!wrongEntries.length) { showToast('내보낼 미격파 오답이 없습니다.'); return; }
+    const esc = v => '"' + String(v || '').replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
+    const rows = ['ID,영역,배지,오답횟수,발문,정답,해설'];
+    wrongEntries.forEach(([id, meta]) => {
+      const q = QUESTIONS.find(x => x.id === id);
+      if (!q) return;
+      rows.push([q.id, q.area, getSafeBadge(q), meta.count, q.stem, `${getChoiceMark(q.answer)} ${(q.choices && q.choices[q.answer]) || ''}`, q.explanation || ''].map(esc).join(','));
+    });
+    triggerTextDownload(`돌격돼지_오답레이더_${getTodayKey()}.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+    showToast('📥 오답레이더 CSV 파일 저장 완료!');
+    return;
+  }
+});
+
+// 6) 📦 2분할 DB 로더 (v1.9 questions_core.json + questions_psat.json 병렬 로드 + 구버전 폴백)
 Promise.all([
-  fetch('./db/questions_core.json').then(r => r.ok ? r.json() : []),
-  fetch('./db/questions_psat.json').then(r => r.ok ? r.json() : [])
-]).then(([c, p]) => {
-  const data = [...(Array.isArray(c) ? c : []), ...(Array.isArray(p) ? p : [])];
-  if (data.length > 0) { QUESTIONS = data; render(); showToast('📦 전체 DB ' + data.length.toLocaleString() + '문항 로드 완료!'); }
-}).catch(() => {});
+  fetch('./db/questions_core.json').then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('./db/questions_psat.json').then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([coreData, psatData]) => {
+  const merged = [];
+  if (Array.isArray(coreData)) merged.push(...coreData);
+  if (Array.isArray(psatData)) merged.push(...psatData);
+  if (merged.length > 0) {
+    QUESTIONS = merged;
+    render();
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v2.0)');
+  } else {
+    fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        QUESTIONS = data;
+        render();
+        showToast('📦 전체 DB ' + data.length.toLocaleString() + '문항 로드 완료!');
+      }
+    }).catch(() => {});
+  }
+});
 fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data => {
   if (Array.isArray(data) && data.length > 0) { AL_MNEMONICS = data; render(); }
 }).catch(() => {});
@@ -2685,92 +3282,6 @@ fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data 
 // Init
 loadState();
 render();
-
-// === v1.9 실전 시험지 인쇄 + 누적 오답 영구 보존 새 회독 ===
-(function initDolPrintAndRound() {
-  const modal = document.getElementById('dolPrintModal');
-  const openBtn = document.getElementById('openDolPrintModalBtn');
-  const closeBtn = document.getElementById('closeDolPrintModalBtn');
-
-  function runPrint(modeClasses, label) {
-    if (modal) modal.classList.add('hidden');
-    // Tag parent container of .dol-q-card with .dol-q-grid so 2-col print works cleanly
-    document.querySelectorAll('.dol-q-grid').forEach(el => el.classList.remove('dol-q-grid'));
-    const firstCard = document.querySelector('.dol-q-card');
-    if (firstCard && firstCard.parentElement) {
-      firstCard.parentElement.classList.add('dol-q-grid');
-    }
-    const cardCount = document.querySelectorAll('.dol-q-card').length;
-    const metaEl = document.getElementById('dolPrintMeta');
-    if (metaEl) {
-      const today = new Date().toISOString().slice(0, 10);
-      metaEl.textContent = `${today} | ${label} | 현재 화면 ${cardCount}문항`;
-    }
-    document.body.classList.remove('print-exam', 'print-exam-1col', 'print-exam-2col', 'print-review');
-    modeClasses.forEach(c => document.body.classList.add(c));
-    setTimeout(() => {
-      window.print();
-    }, 80);
-  }
-
-  window.addEventListener('afterprint', () => {
-    document.body.classList.remove('print-exam', 'print-exam-1col', 'print-exam-2col', 'print-review');
-  });
-
-  if (openBtn && modal) {
-    openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
-    closeBtn?.addEventListener('click', () => modal.classList.add('hidden'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
-    document.getElementById('printExam1ColBtn')?.addEventListener('click', () => runPrint(['print-exam', 'print-exam-1col'], '1단 문제지 (손풀이 여백)'));
-    document.getElementById('printExam2ColBtn')?.addEventListener('click', () => runPrint(['print-exam', 'print-exam-2col'], '2단 실전 시험지'));
-    document.getElementById('printReviewBtn')?.addEventListener('click', () => runPrint(['print-review'], '해설 포함 복습지'));
-  }
-
-  document.getElementById('dolNewRoundBtn')?.addEventListener('click', () => {
-    const tabLabels = { psat: 'PSAT', const: '헌법', major: '전공과목' };
-    const area = ['psat', 'const', 'major'].includes(state.tab) ? state.tab : null;
-    if (!area) {
-      showToast('ℹ️ 문제 풀이 탭(PSAT·헌법·전공)에서 눌러주세요.');
-      return;
-    }
-    const targetQs = QUESTIONS.filter(q => q.area === area && (area !== 'psat' || q.sub === state.psatSub) && (area !== 'major' || q.sub === state.majorSub));
-    const solvedIds = targetQs.map(q => q.id).filter(id => state.answers[id] !== undefined);
-    if (solvedIds.length === 0) {
-      showToast('ℹ️ 현재 탭에 비울 마킹이 없습니다. (누적 오답레이더는 영구 보존 중)');
-      return;
-    }
-    if (!confirm(`현재 탭(${tabLabels[area]})의 화면 마킹 ${solvedIds.length}문항만 비워 새 회독을 시작할까요?\n(🛡️ 오답레이더 누적 기록은 절대 삭제되지 않고 영구 보존됩니다)`)) return;
-    solvedIds.forEach(id => { delete state.answers[id]; });
-    Object.keys(state.batchGraded || {}).forEach(k => { if (k.includes(area)) state.batchGraded[k] = false; });
-    saveState();
-    render();
-    showToast(`🔄 새 회독 시작! 오답레이더는 영구 보존하고 마킹 ${solvedIds.length}문항만 비웠습니다.`);
-  });
-})();
-
-
-// === v1.9 PSAT 회차 필터 & 페이지네이션 이벤트 ===
-document.addEventListener('click', (e) => {
-  const pBtn = e.target.closest('.psat-page-btn');
-  if (pBtn && !pBtn.disabled) {
-    state.psatPage = Number(pBtn.dataset.psatpage) || 1;
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    return;
-  }
-  if (e.target.closest('.psat-sub-btn') || e.target.closest('.psat-lv-btn')) {
-    state.psatPage = 1;
-    if (e.target.closest('.psat-sub-btn')) state.psatGroup = 'ALL';
-  }
-});
-document.addEventListener('change', (e) => {
-  if (e.target && e.target.id === 'psatGroupSelect') {
-    state.psatGroup = e.target.value || 'ALL';
-    state.psatPage = 1;
-    render();
-  }
-});
-
 </script>
 </body>
 </html>

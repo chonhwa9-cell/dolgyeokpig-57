@@ -1,0 +1,25 @@
+{
+  "name": "돌격돼지 5·7급 — 통합 스마트 학습 PWA v1.2",
+  "short_name": "돌격돼지 5·7급",
+  "description": "총 10,765문항 · PSAT 300DPI · 행정법 요플·두문자211 · 헌법 2단계 · 전공 5전선",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
