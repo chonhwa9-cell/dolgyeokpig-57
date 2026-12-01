@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="돌격돼지 5·7급" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 통합 v2.0</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 전기기 PWA 설치·경제학 1일차 v2.3</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -112,7 +114,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 transition-opacity"></div>
 
   <!-- PIN Lock Modal -->
-  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="pinModal" class="fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-200">
       <div class="text-4xl mb-2">🐗🔒</div>
       <h2 class="text-lg font-extrabold text-slate-900">돌격돼지 5·7급 보안 잠금</h2>
@@ -149,7 +151,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v2.0 통합</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v2.3 PWA·경제학</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -182,7 +184,7 @@
         </button>
         <button type="button" id="themeCycleBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="화면 테마 전환 (라이트/세피아/다크)">☀️</button>
         <button type="button" id="forceUpdateAppBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition" title="최신 버전 캐시 강제 새로고침 (학습기록 유지)">⚡갱신</button>
-        <button type="button" id="pwaInstallBtn" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold transition">📲 앱 설치</button>
+        <button type="button" id="pwaInstallBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-200 border border-emerald-400/50 text-xs font-extrabold transition">📲 앱 설치</button>
         <button type="button" id="openPinBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1">
           <span>🔒</span><span class="hidden sm:inline">PIN</span>
         </button>
@@ -315,8 +317,42 @@
   </div>
 
   <!-- Footer -->
+
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v2.3) -->
+  <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">PC · 아이패드 · 레노버패드 · 핸드폰 공용</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📲 돌격돼지 5·7급 홈 화면 / 바탕화면 설치</h3>
+        </div>
+        <button type="button" id="closePwaModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">✕</button>
+      </div>
+
+      <div id="pwaInAppWarn" class="hidden bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs text-rose-900 space-y-1">
+        <div class="font-extrabold text-rose-700">🚨 인앱 브라우저(카카오톡·네이버 등)에서는 앱 설치가 차단됩니다!</div>
+        <div>우측 상단 또는 하단의 <strong>⋯ / ⋮ 메뉴 → [Safari로 열기]</strong> 또는 <strong>[Chrome(기본 브라우저)로 열기]</strong>를 먼저 누른 뒤 설치하세요.</div>
+      </div>
+
+      <div id="pwaNativeTriggerWrap" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 text-center space-y-2">
+        <div class="text-xs font-extrabold text-emerald-900">✅ 이 기기에서 원클릭 바로 설치가 가능합니다!</div>
+        <button type="button" id="pwaNativeTriggerBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">📲 지금 바로 앱 설치하기</button>
+      </div>
+
+      <div id="pwaDeviceGuide" class="space-y-2.5 text-xs sm:text-sm"></div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700">🔍 실시간 PWA 설치 요건 자가진단</span>
+          <button type="button" id="rerunPwaDiagBtn" class="text-[11px] font-bold text-indigo-600 hover:underline">다시 점검</button>
+        </div>
+        <div id="pwaDiagResults" class="text-xs text-slate-600 space-y-1">점검 중...</div>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v2.0 (꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v2.3 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -758,7 +794,18 @@ const THEORY_BOOKS = [
     keyPoints: ['7급 행정학 법령형 지문 100% 방어용.']
   },
 
-  // 4. 경제학 이론서 (신경수 미시 1·2 / 거시 1~3 + 국제무역론 + 현대경제학원론 미시·거시 = 8권 100% 완료)
+  // 4. 경제학 이론서 (1일차 핵심 압축 + 신경수 미시 1·2 / 거시 1~3 + 국제무역론 + 현대경제학원론 미시·거시)
+  {
+    id: 'th-ec-d01', subject: '경제학 이론', unit: '🔥 [1일차 핵심 압축] 미시 1장: 수요·공급·탄력성·조세귀착·가격규제', book: '12월 1회독 1일차 이론 (리딩입스 1단계 · 2027 현행화)', status: 'ready',
+    driveUrl: 'https://docs.google.com/document/d/1Ot9i-UvLERdo8zJNoAw01Sk0oSPN6B2EtLYFlbPW1CI/edit',
+    summary: '줄글 배제 · 1초 컷 공식·도식 중심 압축본. 수요·공급 동시 이동 판정, 점/호/소득/교차/공급(절편) 탄력성, 총수입 ΔTR/TR≈(ΔP/P)(1-ε_d), 조세귀착(ε_s:ε_d) 및 DWL=½tΔQ(t² 비례), 가격상한제(기다리는 비용)·가격하한제(수요독점 예외)·2027 최저임금(시급 10,700원 / 월 2,236,300원).',
+    keyPoints: [
+      '직선 공급곡선 절편 1초 컷: 가격축 절편(ε_s>1) · 원점 통과(ε_s=1, 기울기 무관) · 수량축 절편(ε_s<1).',
+      '조세 귀착 역관계: 소비자:생산자 = ε_s:ε_d (비탄력적 주체가 더 부담) · 수요/공급 중 하나라도 수직이면 DWL=0.',
+      '[2027 현행화] 구 특별소비세 → 개별소비세(부가세 10% 중복과세) / 2027 최저임금 시급 10,700원(월 2,236,300원, 209h).',
+      '[7급 킬러 예외] 수요독점(Monopsony) 노동시장에서는 적정 최저임금이 임금과 고용을 동시에 증가시킬 수 있음.'
+    ]
+  },
   {
     id: 'th-ec1', subject: '경제학 이론', unit: '미시경제학 1 (수요·공급·소비자·생산자)', book: '신경수 미시경제학 1 OCR.pdf', status: 'ready',
     driveUrl: 'https://drive.google.com/file/d/1DBOwo0c5kJOp2Ez8tyaPt5HFfszeJPcp/view?usp=drivesdk',
@@ -936,6 +983,10 @@ const state = {
   mnemDivFilter: 'ALL',
   mnemSearch: '',
   yofleOpen: {},
+  econTheoryDay: 1,
+  econTheoryOpen: true,
+  econModOpen: { 'd1-m1': true },
+  econDrillReveal: false,
     theorySub: '헌법 이론',
   theorySelectedId: 'th-c1',
   callCat: '전체',
@@ -2013,6 +2064,211 @@ function renderYofleAccordionPanel() {
   `;
 }
 
+
+// ===================== 경제학 1회독 일차별 이론·공식·SVG 도식 데이터 (v2.2) =====================
+let ECON_THEORY_DAYS = [{"day": 1, "date": "2026-12-01(화)", "week": "1주차 · 리딩입스 1단계", "area": "미시경제학 1장", "title": "수요·공급 · 탄력성 · 조세 귀착(DWL) · 가격규제", "modeBadge": "줄글 배제 · 1초 컷 공식 · SVG 도식 · 2027 현행화", "docUrl": "https://docs.google.com/document/d/1Ot9i-UvLERdo8zJNoAw01Sk0oSPN6B2EtLYFlbPW1CI/edit", "nlmUrl": "https://notebooklm.google.com/notebook/1b784b31-ba47-44a4-b715-2580ba30d185", "nlmPrompt": "[경제학 1일차] 수요·공급 균형 이동, 가격·소득·교차·공급 탄력성, 조세 귀착과 사중손실(DWL), 가격상한제·가격하한제(수요독점 최저임금 포함)의 핵심 공식과 7급 빈출 함정 선지만 표와 불릿으로 압축 정리해 줘.", "quickFormulas": [{"label": "점탄력성 (직선)", "formula": "ε_d = |dQ/dP| × (P/Q) = 아래 선분 ÷ 위 선분", "note": "중점 ε_d=1 · 위쪽 탄력(>1) · 아래쪽 비탄력(<1)"}, {"label": "총수입(TR) 변화", "formula": "ΔTR/TR ≈ (ΔP/P) × (1 - ε_d)", "note": "비탄력(<1): P↑→TR↑ · 탄력(>1): P↑→TR↓ · ε_d=1 극대"}, {"label": "공급탄력성 절편", "formula": "가격축 절편(>1) · 원점(=1) · 수량축 절편(<1)", "note": "원점 통과 직선은 기울기와 무관하게 항상 ε_s = 1"}, {"label": "조세 귀착 비율", "formula": "소비자 부담 : 생산자 부담 = ε_s : ε_d", "note": "비탄력적 주체가 더 부담 · 법적 귀착과 무관하게 동일"}, {"label": "사중손실 (DWL)", "formula": "DWL = 1/2 × t × ΔQ (세율 t²에 비례)", "note": "수요·공급 중 하나라도 수직(완전비탄력)이면 DWL = 0"}, {"label": "2027 최저임금", "formula": "시급 10,700원 / 월 2,236,300원 (209h)", "note": "2026.8.5 고시 (+3.7%) · 수요독점은 임금·고용 동시↑ 가능"}], "modules": [{"id": "d1-m1", "tag": "모듈 1 · 균형 이동", "heading": "수요·공급 이동 및 동시 이동 1초 판정", "bullets": ["가격(P) 변화 → 곡선 '상'의 이동(수요량 변화) / 소득·연관재 가격·기호·기대 변화 → 곡선 '자체' 이동(수요 변화)", "단독 이동: 수요↑ ⇒ P↑·Q↑ (동방향) / 공급↑ ⇒ P↓·Q↑ (역방향)", "동시 이동 같은 방향(수요↑+공급↑): Q↑ 확정, P 불확정 / 반대 방향(수요↑+공급↓): P↑ 확정, Q 불확정"], "traps": ["열등재는 소득 증가 시 수요곡선이 좌측 이동 (정상재와 반대)", "보완재 가격 상승 → 수요곡선 좌측 이동 / 대체재 가격 상승 → 수요곡선 우측 이동"]}, {"id": "d1-m2", "tag": "모듈 2 · 탄력성 4대 공식", "heading": "가격 · 공급 · 소득 · 교차탄력성 완벽 정리", "bullets": ["호탄력성(중점법): [ΔQ / ((Q1+Q2)/2)] ÷ [ΔP / ((P1+P2)/2)] — 기준점 변화 왜곡 방지", "한계수입 연계: MR = P(1 - 1/ε_d) → ε_d = 1에서 MR = 0 (총수입 TR 극대화)", "소득탄력성(ε_m): <0 열등재 / 0~1 필수재 / >1 사치재 (원점 직선 엥겔곡선은 ε_m = 1)", "교차탄력성(ε_xy): >0 대체재(P_y↑→Q_x↑) / <0 보완재(P_y↑→Q_x↓) / =0 독립재"], "traps": ["원점을 지나는 직선 공급곡선은 가파르든 완만하든 기울기와 무관하게 항상 단위탄력(ε_s = 1)", "직선 수요곡선은 기울기가 일정하지만, 점탄력성은 위쪽(∞)에서 아래쪽(0)으로 갈수록 작아짐"]}, {"id": "d1-m3", "tag": "모듈 3 · 조세 귀착 & DWL", "heading": "간접세 전가·귀착 및 사중손실(초과부담) + 2027 현행화", "bullets": ["법적 귀착 vs 경제적 귀착: 종량세를 생산자에게 부과하든 소비자에게 부과하든 최종 가격·거래량·DWL은 동일", "소비자 부담 비율 = ε_s / (ε_d + ε_s), 생산자 부담 비율 = ε_d / (ε_d + ε_s)", "DWL = 1/2 × t × ΔQ: 세율 2배 인상 시 사중손실은 4배(t² 비례) 확대", "DWL 발생 원인 = 상대가격 교란에 따른 '대체효과' (정액세는 대체효과 0 → DWL = 0)"], "traps": ["[2027 현행화] 구판 강의 '특별소비세' → 현행 '개별소비세' 치환! 부가가치세(10%)와 개별소비세는 중복 과세됨", "수요곡선이 완전비탄력(수직)이면 소비자가 세금 100% 부담, 거래량 감소(ΔQ)=0이므로 사중손실(DWL)=0"]}, {"id": "d1-m4", "tag": "모듈 4 · 가격규제 & 2027 최저임금", "heading": "가격상한제·가격하한제 부작용 및 수요독점 킬러 예외", "bullets": ["가격상한제(P_max < P*, 예: 임대료 규제): 초과수요(품귀) 발생 → 암시장·줄서기(기다리는 비용 = 암묵적/비금전적 가격)", "가격상한제 하에서 기다리는 비용을 포함한 실질 총경제적 가격은 시장균형가격(P*)보다 오히려 높아질 수 있음", "가격하한제(P_min > P*, 예: 최저임금제): 초과공급(실업) 발생 → 근로자 총임금소득 증가는 노동수요 비탄력(ε_L < 1)일 때만 성립", "[2027 현행화] 2027년 최저임금: 시급 10,700원(+3.7%), 월 2,236,300원(209시간), 전 업종 동일 적용 (고용노동부 2026.8.5 고시)"], "traps": ["[7급 킬러 예외] 완전경쟁 노동시장에서는 최저임금이 실업을 유발하나, '수요독점(Monopsony)' 노동시장에서는 적정 최저임금이 임금과 고용을 동시에 증가시킬 수 있음!", "가격상한제는 단기보다 장기에 수요·공급이 탄력적이 되어 초과수요(품귀)가 더 심화됨"]}], "miniDrill": [{"q": "수요 P=100-Q, 공급 P=20+3Q, 생산자 종량세 t=20원 → 소비자 가격(P_d)과 DWL은?", "a": "원래 Q=20, P=80 → 과세 후 P=40+3Q → Q=15, P_d=85원, P_s=65원 / DWL = ½×20×5 = 50원"}, {"q": "가격탄력성 |ε_d| = 1.5일 때 기업이 가격을 4% 인상하면 총수입(TR)은?", "a": "ΔTR/TR ≈ 4% × (1 - 1.5) = -2% (탄력 구간이므로 가격 인상 시 총수입 감소)"}, {"q": "직선 공급곡선이 수량축(가로축) 양의 절편을 지날 때 공급의 가격탄력성(ε_s)은?", "a": "ε_s < 1 (비탄력). 가격축 절편이면 >1, 원점 통과면 항상 =1!"}]}];
+
+function renderEconDay1Svgs() {
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mt-3">
+      <!-- SVG 1: 탄력성 (직선 수요 점탄력성 + 공급 절편) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="text-[11px] font-extrabold text-slate-700 mb-1.5">📐 도식 ① 직선 수요 점탄력성 &amp; 공급 절편</div>
+        <svg viewBox="0 0 260 155" class="w-full h-auto bg-white rounded-lg border border-slate-200">
+          <!-- Axes -->
+          <line x1="28" y1="132" x2="245" y2="132" stroke="#334155" stroke-width="1.5"/>
+          <line x1="28" y1="132" x2="28" y2="14" stroke="#334155" stroke-width="1.5"/>
+          <text x="14" y="22" font-size="10" font-weight="bold" fill="#0f172a">P</text>
+          <text x="238" y="146" font-size="10" font-weight="bold" fill="#0f172a">Q</text>
+          <!-- Linear Demand -->
+          <line x1="28" y1="24" x2="148" y2="132" stroke="#2563eb" stroke-width="2.2"/>
+          <circle cx="88" cy="78" r="3.5" fill="#dc2626"/>
+          <text x="52" y="44" font-size="9" font-weight="bold" fill="#1d4ed8">εd &gt; 1</text>
+          <text x="94" y="76" font-size="9" font-weight="bold" fill="#dc2626">중점 εd=1 (TR극대)</text>
+          <text x="112" y="114" font-size="9" font-weight="bold" fill="#1d4ed8">εd &lt; 1</text>
+          <!-- Supply lines -->
+          <line x1="155" y1="132" x2="235" y2="28" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,2"/>
+          <line x1="185" y1="132" x2="242" y2="55" stroke="#d97706" stroke-width="1.8"/>
+          <text x="165" y="24" font-size="8.5" font-weight="bold" fill="#047857">P축절편: εs&gt;1</text>
+          <text x="188" y="126" font-size="8.5" font-weight="bold" fill="#b45309">Q축: εs&lt;1</text>
+        </svg>
+        <div class="text-[10px] text-slate-500 mt-1">원점 통과 직선 공급곡선은 기울기와 무관하게 <strong>항상 εs = 1</strong></div>
+      </div>
+
+      <!-- SVG 2: 종량세 조세 귀착 & DWL -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="text-[11px] font-extrabold text-slate-700 mb-1.5">📐 도식 ② 조세 귀착 &amp; 사중손실(DWL)</div>
+        <svg viewBox="0 0 260 155" class="w-full h-auto bg-white rounded-lg border border-slate-200">
+          <!-- Axes -->
+          <line x1="28" y1="132" x2="245" y2="132" stroke="#334155" stroke-width="1.5"/>
+          <line x1="28" y1="132" x2="28" y2="14" stroke="#334155" stroke-width="1.5"/>
+          <text x="14" y="22" font-size="10" font-weight="bold" fill="#0f172a">P</text>
+          <text x="238" y="146" font-size="10" font-weight="bold" fill="#0f172a">Q</text>
+          <!-- DWL Triangle -->
+          <polygon points="116,56 116,96 156,76" fill="#fecaca" stroke="#ef4444" stroke-width="1.2"/>
+          <!-- Tax Revenue Box -->
+          <rect x="28" y="56" width="88" height="20" fill="#dbeafe" opacity="0.75"/>
+          <rect x="28" y="76" width="88" height="20" fill="#fef3c7" opacity="0.85"/>
+          <!-- Curves -->
+          <line x1="40" y1="18" x2="220" y2="108" stroke="#2563eb" stroke-width="2"/>
+          <line x1="40" y1="134" x2="210" y2="49" stroke="#059669" stroke-width="2"/>
+          <line x1="40" y1="94" x2="180" y2="24" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,2"/>
+          <!-- Guides -->
+          <line x1="116" y1="56" x2="116" y2="132" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+          <line x1="156" y1="76" x2="156" y2="132" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+          <text x="4" y="60" font-size="8.5" font-weight="bold" fill="#1d4ed8">Pd</text>
+          <text x="4" y="79" font-size="8.5" font-weight="bold" fill="#334155">P0</text>
+          <text x="4" y="99" font-size="8.5" font-weight="bold" fill="#b45309">Ps</text>
+          <text x="48" y="69" font-size="8.5" font-weight="bold" fill="#1e40af">소비자부담</text>
+          <text x="48" y="89" font-size="8.5" font-weight="bold" fill="#92400e">생산자부담</text>
+          <text x="122" y="80" font-size="9" font-weight="bold" fill="#dc2626">DWL</text>
+          <text x="110" y="144" font-size="8.5" fill="#334155">Q1</text>
+          <text x="150" y="144" font-size="8.5" fill="#334155">Q0</text>
+        </svg>
+        <div class="text-[10px] text-slate-500 mt-1"><strong>DWL = ½ × t × ΔQ</strong> · 세율 2배 시 DWL <strong>4배</strong></div>
+      </div>
+
+      <!-- SVG 3: 가격상한제 vs 가격하한제 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="text-[11px] font-extrabold text-slate-700 mb-1.5">📐 도식 ③ 가격상한제 vs 가격하한제</div>
+        <svg viewBox="0 0 260 155" class="w-full h-auto bg-white rounded-lg border border-slate-200">
+          <!-- Axes -->
+          <line x1="28" y1="132" x2="245" y2="132" stroke="#334155" stroke-width="1.5"/>
+          <line x1="28" y1="132" x2="28" y2="14" stroke="#334155" stroke-width="1.5"/>
+          <text x="14" y="22" font-size="10" font-weight="bold" fill="#0f172a">P</text>
+          <text x="238" y="146" font-size="10" font-weight="bold" fill="#0f172a">Q</text>
+          <!-- D & S -->
+          <line x1="48" y1="22" x2="218" y2="122" stroke="#2563eb" stroke-width="2"/>
+          <line x1="48" y1="122" x2="218" y2="22" stroke="#059669" stroke-width="2"/>
+          <!-- Floor (Pmin > P*) -->
+          <line x1="28" y1="46" x2="225" y2="46" stroke="#d97706" stroke-width="2"/>
+          <text x="32" y="42" font-size="8.5" font-weight="bold" fill="#b45309">Pmin(하한) → 초과공급(실업)</text>
+          <!-- Ceiling (Pmax < P*) -->
+          <line x1="28" y1="98" x2="225" y2="98" stroke="#dc2626" stroke-width="2"/>
+          <text x="32" y="111" font-size="8.5" font-weight="bold" fill="#dc2626">Pmax(상한) → 초과수요(품귀)</text>
+          <!-- Equilibrium -->
+          <circle cx="133" cy="72" r="3" fill="#0f172a"/>
+          <text x="140" y="75" font-size="9" font-weight="bold" fill="#0f172a">E(P*, Q*)</text>
+        </svg>
+        <div class="text-[10px] text-slate-500 mt-1">상한제: 암시장·기다리는 비용 / 하한제: <strong>수요독점 시 고용↑ 가능</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderEconTheoryPanel() {
+  const curDay = ECON_THEORY_DAYS.find(d => d.day === state.econTheoryDay) || ECON_THEORY_DAYS[0];
+  if (!curDay) return '';
+  const isOpen = state.econTheoryOpen !== false;
+
+  return `
+    <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">🔥 12월 1회독 이론 탑재</span>
+            <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">${curDay.week}</span>
+            <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">2027 현행화</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📈 [${curDay.day}일차 · ${curDay.area}] ${curDay.title}</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">${curDay.modeBadge} · 기준일 ${curDay.date}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="econTheoryToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${isOpen ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-indigo-600 text-white border-indigo-600'}">
+            ${isOpen ? '▲ 이론 접기' : '▼ 1일차 이론 펼치기'}
+          </button>
+          <button type="button" id="econNlmSummonBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white transition">
+            📖 미시 노트북LM 소환 ↗
+          </button>
+          <a href="${curDay.docUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            📄 구글독스 원본 ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Day Selector Bar (Extensible Day 1 ~ Day 20) -->
+      <div class="flex flex-wrap items-center gap-1.5 mt-3">
+        ${ECON_THEORY_DAYS.map(d => `
+          <button type="button" data-econday="${d.day}" class="econ-day-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border transition ${d.day === curDay.day ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+            ${d.day}일차 · ${d.area}
+          </button>
+        `).join('')}
+        <a href="https://docs.google.com/spreadsheets/d/1dzArqEvAMYXsZd_EsL9W4cPQzswmbhxJrHlsMlLltx8/edit" target="_blank" rel="noopener noreferrer" class="ml-auto text-[11px] font-bold text-indigo-600 hover:underline">📅 12월 진도표 ↗</a>
+        <a href="https://docs.google.com/spreadsheets/d/1hRD3SHRlvAQCtk2V736D71iVU_BTT8y9ScPcNL3puJA/edit" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-emerald-700 hover:underline">🔢 1차 숫자특강 ↗</a>
+      </div>
+
+      ${isOpen ? `
+        <!-- 1초 컷 핵심 공식 카드 그리드 -->
+        <div class="mt-4">
+          <div class="text-xs font-extrabold text-indigo-700 mb-2">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화 수치</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            ${curDay.quickFormulas.map(f => `
+              <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-xl p-2.5">
+                <div class="text-[10px] font-extrabold text-indigo-700">${f.label}</div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">${f.formula}</div>
+                <div class="text-[11px] text-slate-600 mt-1">${f.note}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- SVG 도식 3종 -->
+        ${curDay.day === 1 ? renderEconDay1Svgs() : ''}
+
+        <!-- 4대 핵심 모듈 아코디언 -->
+        <div class="mt-4 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">🎯 단원별 핵심 구조 &amp; 빈출 오답 함정 스위치 (클릭하여 펼치기)</div>
+          ${curDay.modules.map(m => {
+            const mOpen = state.econModOpen && state.econModOpen[m.id];
+            return `
+              <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <button type="button" data-econmod="${m.id}" class="econ-mod-btn w-full text-left px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between gap-2 transition">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 text-white">${m.tag}</span>
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900">${m.heading}</span>
+                  </div>
+                  <span class="text-xs font-bold text-slate-500">${mOpen ? '▲' : '▼'}</span>
+                </button>
+                ${mOpen ? `
+                  <div class="p-3.5 bg-white space-y-2.5 border-t border-slate-100">
+                    <ul class="space-y-1.5">
+                      ${m.bullets.map(b => `<li class="flex items-start gap-2 text-xs sm:text-sm text-slate-800"><span class="text-indigo-600 font-bold">▸</span><span>${b}</span></li>`).join('')}
+                    </ul>
+                    <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-2.5 space-y-1">
+                      <div class="text-[11px] font-extrabold text-rose-700">🚨 빈출 오답 함정 스위치</div>
+                      ${m.traps.map(t => `<div class="text-xs text-rose-900">• ${t}</div>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- 1일차 30초 계산 체크 -->
+        ${curDay.miniDrill && curDay.miniDrill.length ? `
+          <div class="mt-4 bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold text-amber-900">🧮 1일차 즉시 계산 체크 (클릭해서 정답 확인)</span>
+              <button type="button" id="econDrillToggleBtn" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition">
+                ${state.econDrillReveal ? '🙈 정답 숨기기' : '👁️ 정답 전체 보기'}
+              </button>
+            </div>
+            <div class="space-y-1.5">
+              ${curDay.miniDrill.map((dr, i) => `
+                <div class="bg-white rounded-lg border border-amber-200/80 px-3 py-2 text-xs">
+                  <div class="font-bold text-slate-900">Q${i+1}. ${dr.q}</div>
+                  ${state.econDrillReveal ? `<div class="text-emerald-700 font-extrabold mt-1">→ ${dr.a}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      ` : ''}
+    </section>
+  `;
+}
+
 function renderMajorTab() {
   const subjects = [
     { id: 'econ', label: '경제학', badge: '신규', desc: '미시·거시·국제 (신경수 OCR + 7급 기출)' },
@@ -2042,6 +2298,7 @@ function renderMajorTab() {
       <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">최신 법령·판례 치환 적용</span>
     </div>
 
+    ${state.majorSub === 'econ' ? renderEconTheoryPanel() : ''}
     ${state.majorSub === 'pub_admin' ? renderPubAdminSummonPanel() : ''}
     ${state.majorSub === 'admin_law_gen' ? renderYofleAccordionPanel() : ''}
 
@@ -2530,6 +2787,47 @@ document.getElementById('appMain').addEventListener('click', (e) => {
     return;
   }
 
+  if (e.target.closest('#econTheoryToggleBtn')) {
+    state.econTheoryOpen = state.econTheoryOpen === false ? true : false;
+    render();
+    return;
+  }
+
+  if (e.target.closest('#econDrillToggleBtn')) {
+    state.econDrillReveal = !state.econDrillReveal;
+    render();
+    return;
+  }
+
+  if (e.target.closest('#econNlmSummonBtn')) {
+    const curDay = ECON_THEORY_DAYS.find(d => d.day === state.econTheoryDay) || ECON_THEORY_DAYS[0];
+    if (curDay) {
+      if (navigator.clipboard && curDay.nlmPrompt) {
+        navigator.clipboard.writeText(curDay.nlmPrompt).catch(() => {});
+      }
+      showToast('📋 1일차 프롬프트 복사 완료! 미시경제학 노트북LM을 엽니다.');
+      window.open(curDay.nlmUrl, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
+
+  const econDayBtn = e.target.closest('.econ-day-btn');
+  if (econDayBtn) {
+    state.econTheoryDay = Number(econDayBtn.dataset.econday);
+    state.econTheoryOpen = true;
+    render();
+    return;
+  }
+
+  const econModBtn = e.target.closest('.econ-mod-btn');
+  if (econModBtn) {
+    const mid = econModBtn.dataset.econmod;
+    state.econModOpen = state.econModOpen || {};
+    state.econModOpen[mid] = !state.econModOpen[mid];
+    render();
+    return;
+  }
+
   const majorSubBtn = e.target.closest('.major-sub-btn');
   if (majorSubBtn) {
     state.majorSub = majorSubBtn.dataset.majorsub;
@@ -2740,7 +3038,8 @@ document.querySelectorAll('.font-btn').forEach(btn => {
   });
 });
 
-// PIN Lock Modal Logic
+// PIN Lock Modal Logic (v2.1 자동 입장 락 + 인증 기기 기억 + 수동 즉시 재잠금)
+const DP_PIN_STORAGE_KEY = 'dolgyeokpig57_pin_token';
 function updatePinDots() {
   const dots = document.querySelectorAll('#pinDots span');
   dots.forEach((d, i) => {
@@ -2750,11 +3049,25 @@ function updatePinDots() {
   });
 }
 
+(function checkAutoPinLock() {
+  try {
+    if (localStorage.getItem(DP_PIN_STORAGE_KEY) === state.pinCode) {
+      document.getElementById('pinModal').classList.add('hidden');
+    } else {
+      document.getElementById('pinModal').classList.remove('hidden');
+    }
+  } catch (e) {
+    document.getElementById('pinModal').classList.remove('hidden');
+  }
+})();
+
 document.getElementById('openPinBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(DP_PIN_STORAGE_KEY); } catch (e) {}
   state.pinInput = '';
   document.getElementById('pinError').textContent = '';
   updatePinDots();
   document.getElementById('pinModal').classList.remove('hidden');
+  showToast('🔒 화면을 잠갔습니다.');
 });
 
 document.querySelectorAll('.pin-key').forEach(btn => {
@@ -2764,6 +3077,7 @@ document.querySelectorAll('.pin-key').forEach(btn => {
     updatePinDots();
     if (state.pinInput.length === 4) {
       if (state.pinInput === state.pinCode) {
+        try { localStorage.setItem(DP_PIN_STORAGE_KEY, state.pinCode); } catch (e) {}
         document.getElementById('pinModal').classList.add('hidden');
         showToast('🔓 보안 잠금 해제 완료!');
       } else {
@@ -2775,6 +3089,18 @@ document.querySelectorAll('.pin-key').forEach(btn => {
       }
     }
   });
+});
+
+// Keyboard support for PIN input on PC
+document.addEventListener('keydown', (e) => {
+  const modal = document.getElementById('pinModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  if (/^[0-9]$/.test(e.key)) {
+    const keyBtn = document.querySelector(`.pin-key[data-pin="${e.key}"]`);
+    if (keyBtn) keyBtn.click();
+  } else if (e.key === 'Backspace') {
+    document.getElementById('pinBackBtn')?.click();
+  }
 });
 
 document.getElementById('pinClearBtn').addEventListener('click', () => {
@@ -2863,16 +3189,146 @@ document.getElementById('appMain').addEventListener('input', (e) => {
 });
 
 let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; const b = document.getElementById('pwaInstallBtn'); if (b) b.classList.remove('hidden'); });
+const isStandaloneMode = () =>
+  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
 const installBtn = document.getElementById('pwaInstallBtn');
-if (installBtn) {
-  installBtn.addEventListener('click', async () => {
-    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; installBtn.classList.add('hidden'); }
-    else showToast('📱 브라우저 메뉴에서 [홈 화면에 추가]를 선택해 주세요.');
-  });
+const pwaModal = document.getElementById('pwaInstallModal');
+const closePwaModalBtn = document.getElementById('closePwaModalBtn');
+const pwaNativeWrap = document.getElementById('pwaNativeTriggerWrap');
+const pwaNativeBtn = document.getElementById('pwaNativeTriggerBtn');
+const pwaInAppWarn = document.getElementById('pwaInAppWarn');
+const pwaDeviceGuide = document.getElementById('pwaDeviceGuide');
+const pwaDiagResults = document.getElementById('pwaDiagResults');
+
+if (installBtn && isStandaloneMode()) {
+  installBtn.classList.add('hidden');
 }
 
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
+function detectEnv() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line|DaumApps/i.test(ua);
+  return { isIOS, isAndroid, isPC: !isIOS && !isAndroid, isInApp };
+}
+
+async function runPwaDiagnostics() {
+  if (!pwaDiagResults) return;
+  const rows = [];
+  const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  rows.push(isHttps ? '✅ HTTPS 보안 주소 확인됨' : '❌ 로컬 파일(file://)로 열림 — 반드시 GitHub Pages(https://) 주소로 접속해야 설치됩니다.');
+  try {
+    const mr = await fetch('./manifest.json', { cache: 'no-store' });
+    rows.push(mr.ok ? '✅ manifest.json 정상 로드 (200 OK)' : '❌ manifest.json 누락 (' + mr.status + ') — 루트에 manifest.json 업로드 필요');
+  } catch (e) {
+    rows.push('❌ manifest.json 확인 실패');
+  }
+  try {
+    const ir = await fetch('./icon-192.png', { cache: 'no-store' });
+    rows.push(ir.ok ? '✅ icon-192.png 정상 로드 (200 OK)' : '❌ icon-192.png 누락 (' + ir.status + ') — 루트에 아이콘 PNG 3종 업로드 필요');
+  } catch (e) {
+    rows.push('❌ icon-192.png 확인 실패');
+  }
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration('./');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v2.3)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+    } catch (e) {
+      rows.push('⚠️ Service Worker 상태 확인 불가');
+    }
+  } else {
+    rows.push('⚠️ 현재 브라우저는 Service Worker 미지원');
+  }
+  pwaDiagResults.innerHTML = rows.map(r => '<div>' + r + '</div>').join('');
+}
+
+function openPwaInstallModal() {
+  if (!pwaModal) return;
+  const env = detectEnv();
+  if (pwaInAppWarn) pwaInAppWarn.classList.toggle('hidden', !env.isInApp);
+  if (pwaNativeWrap) pwaNativeWrap.classList.toggle('hidden', !deferredPrompt);
+
+  const cards = [
+    {
+      active: env.isIOS,
+      title: '🍎 아이패드 · 아이폰 (반드시 Safari 브라우저)',
+      steps: '1) Safari로 이 주소 접속 → 2) 상단/하단 <strong>공유 버튼(□↑)</strong> 터치 → 3) <strong>[홈 화면에 추가]</strong> → 오른쪽 위 <strong>[추가]</strong>'
+    },
+    {
+      active: env.isAndroid,
+      title: '📱 레노버패드 · 안드로이드 폰 (반드시 Chrome 브라우저)',
+      steps: '1) Chrome으로 이 주소 접속 → 2) 우측 상단 <strong>⋮ (점 3개)</strong> 터치 → 3) <strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가] → [설치]</strong>'
+    },
+    {
+      active: env.isPC,
+      title: '💻 컴퓨터 PC (Chrome · Edge)',
+      steps: '1) 주소창 오른쪽 끝 <strong>앱 설치 아이콘(모니터↓ / ⊕)</strong> 클릭 → 2) <strong>[설치]</strong> 클릭 (안 보이면 우측 상단 <strong>⋮ → 저장 및 공유 → 페이지 앱으로 설치</strong>)'
+    }
+  ];
+  cards.sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0));
+
+  if (pwaDeviceGuide) {
+    pwaDeviceGuide.innerHTML = cards.map(c => `
+      <div class="rounded-xl p-3 border ${c.active ? 'bg-indigo-50/80 border-indigo-300' : 'bg-white border-slate-200'}">
+        <div class="font-extrabold text-slate-900 mb-1">${c.active ? '👉 [현재 기기] ' : ''}${c.title}</div>
+        <div class="text-slate-700 leading-relaxed">${c.steps}</div>
+      </div>
+    `).join('');
+  }
+  pwaModal.classList.remove('hidden');
+  runPwaDiagnostics();
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBtn && !isStandaloneMode()) {
+    installBtn.classList.remove('hidden');
+    installBtn.textContent = '📲 바로 설치!';
+    installBtn.classList.add('ring-2', 'ring-emerald-400');
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  if (installBtn) installBtn.classList.add('hidden');
+  if (pwaModal) pwaModal.classList.add('hidden');
+  showToast('🎉 돌격돼지 5·7급 앱 설치 완료!');
+});
+
+async function triggerNativeInstall() {
+  if (!deferredPrompt) return false;
+  deferredPrompt.prompt();
+  const choice = await deferredPrompt.userChoice;
+  if (choice && choice.outcome === 'accepted') {
+    deferredPrompt = null;
+    if (pwaModal) pwaModal.classList.add('hidden');
+    showToast('🎉 설치를 시작합니다!');
+  }
+  return true;
+}
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      await triggerNativeInstall();
+    } else {
+      openPwaInstallModal();
+    }
+  });
+}
+if (pwaNativeBtn) pwaNativeBtn.addEventListener('click', triggerNativeInstall);
+if (closePwaModalBtn && pwaModal) closePwaModalBtn.addEventListener('click', () => pwaModal.classList.add('hidden'));
+if (pwaModal) pwaModal.addEventListener('click', (e) => { if (e.target === pwaModal) pwaModal.classList.add('hidden'); });
+const rerunDiagBtn = document.getElementById('rerunPwaDiagBtn');
+if (rerunDiagBtn) rerunDiagBtn.addEventListener('click', runPwaDiagnostics);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+}
 // ===================== v2.0 꼬꼬돼지 v7.10 풀형식 엔진 모듈 =====================
 // 1) ✏️ 패드·애플펜슬 직접 필기 엔진 (정규화 벡터 저장)
 const INK_PEN_PRESETS = {
@@ -3275,6 +3731,14 @@ Promise.all([
     }).catch(() => {});
   }
 });
+fetch('./db/econ_theory_days.json').then(r => r.ok ? r.json() : null).then(data => {
+  if (Array.isArray(data) && data.length > 0) {
+    const byDay = new Map(ECON_THEORY_DAYS.map(d => [d.day, d]));
+    data.forEach(d => byDay.set(d.day, d));
+    ECON_THEORY_DAYS = Array.from(byDay.values()).sort((a, b) => a.day - b.day);
+    render();
+  }
+}).catch(() => {});
 fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data => {
   if (Array.isArray(data) && data.length > 0) { AL_MNEMONICS = data; render(); }
 }).catch(() => {});
