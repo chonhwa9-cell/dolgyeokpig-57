@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 전기기 PWA 설치·경제학 1일차 v2.3</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 이론인쇄·경제학 자동그래프 v2.4</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -151,7 +151,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v2.3 PWA·경제학</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v2.4 이론인쇄·그래프</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -352,7 +352,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v2.3 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v2.4 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -987,6 +987,7 @@ const state = {
   econTheoryOpen: true,
   econModOpen: { 'd1-m1': true },
   econDrillReveal: false,
+  econAutoGraph: true,
     theorySub: '헌법 이론',
   theorySelectedId: 'th-c1',
   callCat: '전체',
@@ -1529,6 +1530,7 @@ function renderQuestionCard(q, scopeKey) {
         <canvas class="q-ink-canvas" data-ink-canvas="${q.id}"></canvas>
         <h3 class="font-bold text-slate-900 q-text">${q.stem}</h3>
         ${renderUnifiedStimulus(q)}
+        ${renderEconAutoGraph(q)}
         ${hintOpen && q.hint ? `<div class="bg-amber-50 border-l-4 border-amber-400 px-4 py-3 rounded-r-xl text-sm text-amber-950"><strong>💡 접근 힌트:</strong> ${q.hint}</div>` : ''}
         <div class="space-y-2.5">${choicesHtml}</div>
       </div>
@@ -2174,6 +2176,12 @@ function renderEconTheoryPanel() {
           <p class="text-[11px] text-slate-500 mt-0.5">${curDay.modeBadge} · 기준일 ${curDay.date}</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="econTheoryPrintBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+            🖨️ 이론 인쇄/PDF
+          </button>
+          <button type="button" id="econAutoGraphToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${state.econAutoGraph ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-300'}">
+            📐 문제 그래프 ${state.econAutoGraph ? 'ON' : 'OFF'}
+          </button>
           <button type="button" id="econTheoryToggleBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${isOpen ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-indigo-600 text-white border-indigo-600'}">
             ${isOpen ? '▲ 이론 접기' : '▼ 1일차 이론 펼치기'}
           </button>
@@ -2266,6 +2274,287 @@ function renderEconTheoryPanel() {
         ` : ''}
       ` : ''}
     </section>
+  `;
+}
+
+
+function printEconTheoryDay() {
+  const curDay = ECON_THEORY_DAYS.find(d => d.day === state.econTheoryDay) || ECON_THEORY_DAYS[0];
+  if (!curDay) return;
+  let sheet = document.getElementById('dpPrintSheet');
+  if (!sheet) {
+    sheet = document.createElement('div');
+    sheet.id = 'dpPrintSheet';
+    sheet.style.display = 'none';
+    document.body.appendChild(sheet);
+  }
+  const formulasHtml = (curDay.quickFormulas || []).map(f => `
+    <div style="border:1px solid #94a3b8;border-radius:6px;padding:6px 8px;break-inside:avoid;">
+      <div style="font-size:8pt;font-weight:800;color:#3730a3;">${f.label}</div>
+      <div style="font-size:9.5pt;font-weight:900;color:#0f172a;margin:2px 0;">${f.formula}</div>
+      <div style="font-size:8pt;color:#475569;">${f.note}</div>
+    </div>
+  `).join('');
+
+  const modulesHtml = (curDay.modules || []).map(m => `
+    <div style="border:1px solid #cbd5e1;border-radius:7px;padding:8px 10px;margin-bottom:8px;break-inside:avoid;">
+      <div style="font-size:9.5pt;font-weight:900;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:3px;margin-bottom:5px;">
+        [${m.tag}] ${m.heading}
+      </div>
+      <ul style="margin:0 0 6px 14px;padding:0;font-size:9pt;line-height:1.55;">
+        ${(m.bullets || []).map(b => `<li style="margin-bottom:2px;">${b}</li>`).join('')}
+      </ul>
+      <div style="background:#fff1f2;border:1px solid #fda4af;border-radius:5px;padding:5px 7px;font-size:8.5pt;color:#881337;">
+        <strong>🚨 빈출 오답 함정:</strong> ${(m.traps || []).join(' / ')}
+      </div>
+    </div>
+  `).join('');
+
+  const drillHtml = (curDay.miniDrill || []).map((dr, i) => `
+    <div style="font-size:8.8pt;margin-bottom:4px;break-inside:avoid;">
+      <strong>Q${i + 1}.</strong> ${dr.q}<br/>
+      <span style="color:#047857;font-weight:700;">→ ${dr.a}</span>
+    </div>
+  `).join('');
+
+  sheet.innerHTML = `
+    <div class="dpp-head">
+      <div>
+        <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
+        <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
+      </div>
+      <div class="dpp-meta">돌격돼지 5·7급 v2.4 (A4 인쇄용)</div>
+    </div>
+
+    <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">
+      ${formulasHtml}
+    </div>
+
+    ${curDay.day === 1 ? `
+      <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">📐 핵심 도식 그래프 3종</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;break-inside:avoid;">
+        <div style="border:1px solid #94a3b8;border-radius:6px;padding:5px;">
+          <div style="font-size:8pt;font-weight:800;margin-bottom:3px;">① 직선 수요 점탄력성 &amp; 공급 절편</div>
+          <svg viewBox="0 0 260 155" style="width:100%;height:auto;display:block;">
+            <line x1="28" y1="132" x2="245" y2="132" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="28" y1="132" x2="28" y2="14" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="14" y="22" font-size="10" font-weight="bold">P</text><text x="238" y="146" font-size="10" font-weight="bold">Q</text>
+            <line x1="28" y1="24" x2="148" y2="132" stroke="#1d4ed8" stroke-width="2.2"/>
+            <circle cx="88" cy="78" r="3.5" fill="#dc2626"/>
+            <text x="52" y="44" font-size="9" font-weight="bold" fill="#1d4ed8">εd&gt;1</text>
+            <text x="94" y="76" font-size="9" font-weight="bold" fill="#dc2626">중점 εd=1</text>
+            <text x="112" y="114" font-size="9" font-weight="bold" fill="#1d4ed8">εd&lt;1</text>
+            <line x1="155" y1="132" x2="235" y2="28" stroke="#047857" stroke-width="1.8" stroke-dasharray="3,2"/>
+            <line x1="185" y1="132" x2="242" y2="55" stroke="#b45309" stroke-width="1.8"/>
+            <text x="165" y="24" font-size="8.5" font-weight="bold" fill="#047857">P축:εs&gt;1</text>
+            <text x="188" y="126" font-size="8.5" font-weight="bold" fill="#b45309">Q축:εs&lt;1</text>
+          </svg>
+        </div>
+        <div style="border:1px solid #94a3b8;border-radius:6px;padding:5px;">
+          <div style="font-size:8pt;font-weight:800;margin-bottom:3px;">② 조세 귀착 &amp; 사중손실(DWL)</div>
+          <svg viewBox="0 0 260 155" style="width:100%;height:auto;display:block;">
+            <line x1="28" y1="132" x2="245" y2="132" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="28" y1="132" x2="28" y2="14" stroke="#0f172a" stroke-width="1.5"/>
+            <polygon points="116,56 116,96 156,76" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/>
+            <rect x="28" y="56" width="88" height="20" fill="#dbeafe"/>
+            <rect x="28" y="76" width="88" height="20" fill="#fef3c7"/>
+            <line x1="40" y1="18" x2="220" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+            <line x1="40" y1="134" x2="210" y2="49" stroke="#047857" stroke-width="2"/>
+            <line x1="40" y1="94" x2="180" y2="24" stroke="#047857" stroke-width="1.5" stroke-dasharray="4,2"/>
+            <text x="46" y="69" font-size="8.5" font-weight="bold">소비자부담</text>
+            <text x="46" y="89" font-size="8.5" font-weight="bold">생산자부담</text>
+            <text x="121" y="80" font-size="9" font-weight="bold" fill="#dc2626">DWL</text>
+          </svg>
+        </div>
+        <div style="border:1px solid #94a3b8;border-radius:6px;padding:5px;">
+          <div style="font-size:8pt;font-weight:800;margin-bottom:3px;">③ 가격상한제 vs 가격하한제</div>
+          <svg viewBox="0 0 260 155" style="width:100%;height:auto;display:block;">
+            <line x1="28" y1="132" x2="245" y2="132" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="28" y1="132" x2="28" y2="14" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="48" y1="22" x2="218" y2="122" stroke="#1d4ed8" stroke-width="2"/>
+            <line x1="48" y1="122" x2="218" y2="22" stroke="#047857" stroke-width="2"/>
+            <line x1="28" y1="46" x2="225" y2="46" stroke="#b45309" stroke-width="2"/>
+            <text x="32" y="42" font-size="8.5" font-weight="bold" fill="#b45309">Pmin(하한) → 초과공급</text>
+            <line x1="28" y1="98" x2="225" y2="98" stroke="#dc2626" stroke-width="2"/>
+            <text x="32" y="111" font-size="8.5" font-weight="bold" fill="#dc2626">Pmax(상한) → 초과수요</text>
+            <circle cx="133" cy="72" r="3" fill="#0f172a"/>
+          </svg>
+        </div>
+      </div>
+    ` : ''}
+
+    <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">🎯 단원별 핵심 정리 &amp; 빈출 함정 스위치</div>
+    ${modulesHtml}
+
+    <div style="border:1px solid #d97706;background:#fffbeb;border-radius:7px;padding:7px 10px;break-inside:avoid;">
+      <div style="font-size:9pt;font-weight:900;color:#92400e;margin-bottom:4px;">🧮 ${curDay.day}일차 30초 계산 체크</div>
+      ${drillHtml}
+    </div>
+  `;
+  setTimeout(() => window.print(), 120);
+}
+
+function renderEconAutoGraph(q) {
+  if (!state.econAutoGraph) return '';
+  if (!q || q.area !== 'major' || q.sub !== 'econ') return '';
+  if (q.chartImg) return '';
+  const text = `${q.pattern || ''} ${q.stem || ''} ${q.passage || ''}`;
+
+  let title = '';
+  let svg = '';
+  let caption = '';
+
+  if (/종량세|조세|귀착|사중손실|초과부담|DWL|부가가치세|개별소비세/.test(text)) {
+    title = '📐 참고 도식 · 조세 귀착 & 사중손실(DWL)';
+    caption = '소비자:생산자 부담 = εs : εd · DWL = ½ × t × ΔQ (수직 곡선 시 DWL=0)';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="15" y="22" font-size="10" font-weight="bold">P</text><text x="256" y="146" font-size="10" font-weight="bold">Q</text>
+      <polygon points="122,56 122,96 164,76" fill="#fecaca" stroke="#ef4444" stroke-width="1.3"/>
+      <rect x="30" y="56" width="92" height="20" fill="#dbeafe" opacity="0.8"/>
+      <rect x="30" y="76" width="92" height="20" fill="#fef3c7" opacity="0.85"/>
+      <line x1="42" y1="18" x2="232" y2="108" stroke="#2563eb" stroke-width="2"/>
+      <line x1="42" y1="134" x2="218" y2="49" stroke="#059669" stroke-width="2"/>
+      <line x1="42" y1="94" x2="188" y2="24" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,2"/>
+      <text x="52" y="69" font-size="8.5" font-weight="bold" fill="#1e40af">소비자부담</text>
+      <text x="52" y="89" font-size="8.5" font-weight="bold" fill="#92400e">생산자부담</text>
+      <text x="128" y="80" font-size="9" font-weight="bold" fill="#dc2626">DWL</text>
+      <text x="195" y="42" font-size="8.5" font-weight="bold" fill="#047857">S+t</text>
+      <text x="222" y="58" font-size="8.5" font-weight="bold" fill="#047857">S</text>
+      <text x="234" y="112" font-size="8.5" font-weight="bold" fill="#1d4ed8">D</text>
+    </svg>`;
+  } else if (/가격상한|가격하한|최저임금|임대료|수요독점/.test(text)) {
+    title = '📐 참고 도식 · 가격상한제(초과수요) vs 가격하한제(초과공급)';
+    caption = '상한제(Pmax<P*): 초과수요·암시장 / 하한제(Pmin>P*): 초과공급·실업(단, 수요독점은 고용↑ 가능)';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="15" y="22" font-size="10" font-weight="bold">P</text><text x="256" y="146" font-size="10" font-weight="bold">Q</text>
+      <line x1="52" y1="22" x2="228" y2="122" stroke="#2563eb" stroke-width="2"/>
+      <line x1="52" y1="122" x2="228" y2="22" stroke="#059669" stroke-width="2"/>
+      <line x1="30" y1="46" x2="236" y2="46" stroke="#d97706" stroke-width="2"/>
+      <text x="36" y="41" font-size="8.5" font-weight="bold" fill="#b45309">Pmin(가격하한·최저임금) → 초과공급</text>
+      <line x1="30" y1="98" x2="236" y2="98" stroke="#dc2626" stroke-width="2"/>
+      <text x="36" y="112" font-size="8.5" font-weight="bold" fill="#dc2626">Pmax(가격상한·임대료) → 초과수요</text>
+      <circle cx="140" cy="72" r="3" fill="#0f172a"/><text x="148" y="75" font-size="9" font-weight="bold">E(P*,Q*)</text>
+    </svg>`;
+  } else if (/무차별|예산선|효용|MRS|슬러츠키|기펜|열등재|대체효과|소득효과|콥-더글라스|완전대체|완전보완/.test(text)) {
+    title = '📐 참고 도식 · 소비자 최적선택 (MRS = Px/Py) & 슬러츠키 분해';
+    caption = '내부해: MRS = Px/Py · 대체효과는 항상 음(-) · 기펜재는 |소득효과| > |대체효과|';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="32" y1="132" x2="260" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="32" y1="132" x2="32" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="15" y="22" font-size="10" font-weight="bold">Y</text><text x="254" y="146" font-size="10" font-weight="bold">X</text>
+      <line x1="32" y1="28" x2="178" y2="132" stroke="#dc2626" stroke-width="2"/>
+      <line x1="32" y1="28" x2="240" y2="132" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4,2"/>
+      <path d="M 60 22 Q 82 95 190 112" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M 92 18 Q 124 88 232 98" fill="none" stroke="#059669" stroke-width="2"/>
+      <circle cx="105" cy="80" r="3.5" fill="#0f172a"/>
+      <text x="112" y="78" font-size="8.5" font-weight="bold">E*(MRS=Px/Py)</text>
+      <text x="192" y="114" font-size="8.5" font-weight="bold" fill="#1d4ed8">U0</text>
+      <text x="234" y="100" font-size="8.5" font-weight="bold" fill="#047857">U1</text>
+    </svg>`;
+  } else if (/독점|러너|자연독점|완전경쟁|비용곡선|MC|MR|한계비용|평균비용|과점|쿠르노/.test(text)) {
+    title = '📐 참고 도식 · 독점 균형 (MR = MC) & 러너지수';
+    caption = '독점: MR=MC에서 Qm 결정 후 수요곡선에서 Pm 결정 · L = (P-MC)/P = 1/|εd|';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="15" y="22" font-size="10" font-weight="bold">P</text><text x="256" y="146" font-size="10" font-weight="bold">Q</text>
+      <polygon points="110,56 110,94 148,75" fill="#fecaca" stroke="#ef4444" stroke-width="1.2"/>
+      <line x1="30" y1="18" x2="245" y2="125" stroke="#2563eb" stroke-width="2"/>
+      <line x1="30" y1="18" x2="145" y2="132" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4,2"/>
+      <path d="M 45 112 Q 120 96 220 34" fill="none" stroke="#059669" stroke-width="2"/>
+      <line x1="110" y1="56" x2="110" y2="132" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+      <line x1="30" y1="56" x2="110" y2="56" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2"/>
+      <text x="6" y="59" font-size="8.5" font-weight="bold" fill="#1d4ed8">Pm</text>
+      <text x="103" y="144" font-size="8.5" font-weight="bold">Qm</text>
+      <text x="222" y="34" font-size="8.5" font-weight="bold" fill="#047857">MC</text>
+      <text x="240" y="122" font-size="8.5" font-weight="bold" fill="#1d4ed8">D</text>
+      <text x="142" y="128" font-size="8.5" font-weight="bold" fill="#4f46e5">MR</text>
+      <text x="115" y="79" font-size="8.5" font-weight="bold" fill="#dc2626">DWL</text>
+    </svg>`;
+  } else if (/IS-LM|구축효과|유동성|통화정책|기준금리|화폐|통화승수|본원통화/.test(text)) {
+    title = '📐 참고 도식 · IS-LM 모형 & 구축효과';
+    caption = '재정확대(IS 우측) → Y↑·r↑(부분구축) · 유동성함정(LM 수평): 재정 극대화 / 고전파(LM 수직): 완전구축';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="16" y="22" font-size="10" font-weight="bold">r</text><text x="256" y="146" font-size="10" font-weight="bold">Y</text>
+      <line x1="52" y1="24" x2="188" y2="122" stroke="#2563eb" stroke-width="2"/>
+      <line x1="92" y1="24" x2="228" y2="122" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,2"/>
+      <path d="M 46 116 L 105 116 Q 170 112 225 26" fill="none" stroke="#059669" stroke-width="2.2"/>
+      <text x="52" y="110" font-size="8" font-weight="bold" fill="#047857">유동성함정</text>
+      <text x="225" y="26" font-size="8.5" font-weight="bold" fill="#047857">LM</text>
+      <text x="178" y="128" font-size="8.5" font-weight="bold" fill="#1d4ed8">IS</text>
+      <text x="222" y="128" font-size="8.5" font-weight="bold" fill="#1d4ed8">IS'</text>
+    </svg>`;
+  } else if (/AD-AS|필립스|자연실업률|인플레이션|물가|GDP|GNI|기대인플레/.test(text)) {
+    title = '📐 참고 도식 · AD-AS 모형 (단기 SRAS vs 장기 LRAS)';
+    caption = '장기 LRAS(수직): 화폐중립성·자연산출량(Yn) 고정 · 기대인플레 상승 시 SRAS 좌상방 이동';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="15" y="22" font-size="10" font-weight="bold">P</text><text x="256" y="146" font-size="10" font-weight="bold">Y</text>
+      <line x1="142" y1="18" x2="142" y2="132" stroke="#dc2626" stroke-width="2"/>
+      <line x1="58" y1="26" x2="226" y2="120" stroke="#2563eb" stroke-width="2"/>
+      <line x1="58" y1="118" x2="226" y2="30" stroke="#059669" stroke-width="2"/>
+      <text x="146" y="24" font-size="8.5" font-weight="bold" fill="#dc2626">LRAS(Yn)</text>
+      <text x="224" y="34" font-size="8.5" font-weight="bold" fill="#047857">SRAS</text>
+      <text x="224" y="124" font-size="8.5" font-weight="bold" fill="#1d4ed8">AD</text>
+    </svg>`;
+  } else if (/솔로우|황금률|균제상태|성장/.test(text)) {
+    title = '📐 참고 도식 · 솔로우 성장모형 (균제상태 & 황금률)';
+    caption = '균제상태: sf(k*) = (n+δ)k* · 황금률(소비 극대화): MPK = n + δ';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <text x="14" y="22" font-size="10" font-weight="bold">y</text><text x="256" y="146" font-size="10" font-weight="bold">k</text>
+      <path d="M 30 132 Q 110 38 242 26" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M 30 132 Q 110 82 242 74" fill="none" stroke="#059669" stroke-width="2"/>
+      <line x1="30" y1="132" x2="236" y2="36" stroke="#dc2626" stroke-width="1.8"/>
+      <text x="218" y="24" font-size="8.5" font-weight="bold" fill="#1d4ed8">f(k)</text>
+      <text x="208" y="42" font-size="8.5" font-weight="bold" fill="#dc2626">(n+δ)k</text>
+      <text x="220" y="84" font-size="8.5" font-weight="bold" fill="#047857">sf(k)</text>
+    </svg>`;
+  } else if (/로렌츠|지니계수|소득분배/.test(text)) {
+    title = '📐 참고 도식 · 로렌츠곡선 & 지니계수';
+    caption = '지니계수 G = A / (A+B) (0~1) · 로렌츠 교차 시 곡선 비교 불가, 지니계수는 기수적 비교 가능';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <rect x="65" y="18" width="114" height="114" fill="none" stroke="#334155" stroke-width="1.5"/>
+      <line x1="65" y1="132" x2="179" y2="18" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <path d="M 65 132 Q 148 122 179 18" fill="#dbeafe" fill-opacity="0.6" stroke="#2563eb" stroke-width="2"/>
+      <text x="115" y="85" font-size="10" font-weight="bold" fill="#1d4ed8">A</text>
+      <text x="150" y="118" font-size="10" font-weight="bold" fill="#475569">B</text>
+      <text x="186" y="42" font-size="8.5" font-weight="bold">G = A/(A+B)</text>
+    </svg>`;
+  } else if (/수요|공급|탄력|잉여|균형/.test(text)) {
+    title = '📐 참고 도식 · 시장균형 & 소비자·생산자 잉여';
+    caption = 'CS = ½×(수요 P절편 - P*)×Q* · PS = ½×(P* - 공급 P절편)×Q*';
+    svg = `<svg viewBox="0 0 280 155" class="w-full max-w-[300px] h-auto mx-auto bg-white rounded-lg border border-slate-200">
+      <line x1="30" y1="132" x2="262" y2="132" stroke="#334155" stroke-width="1.5"/>
+      <line x1="30" y1="132" x2="30" y2="14" stroke="#334155" stroke-width="1.5"/>
+      <polygon points="30,24 140,74 30,74" fill="#dbeafe" opacity="0.8"/>
+      <polygon points="30,74 140,74 30,124" fill="#dcfce7" opacity="0.85"/>
+      <line x1="30" y1="24" x2="236" y2="118" stroke="#2563eb" stroke-width="2"/>
+      <line x1="30" y1="124" x2="236" y2="30" stroke="#059669" stroke-width="2"/>
+      <circle cx="140" cy="74" r="3.5" fill="#0f172a"/>
+      <text x="58" y="62" font-size="9.5" font-weight="bold" fill="#1e40af">CS(소비자잉여)</text>
+      <text x="58" y="96" font-size="9.5" font-weight="bold" fill="#166534">PS(생산자잉여)</text>
+      <text x="148" y="77" font-size="8.5" font-weight="bold">E(P*,Q*)</text>
+    </svg>`;
+  } else {
+    return '';
+  }
+
+  return `
+    <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-3 my-2">
+      <div class="text-[11px] font-extrabold text-slate-700 mb-1.5">${title}</div>
+      ${svg}
+      <div class="text-[10.5px] text-slate-500 mt-1.5 text-center">${caption}</div>
+    </div>
   `;
 }
 
@@ -2783,6 +3072,17 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   if (yofleAccBtn) {
     const tid = yofleAccBtn.dataset.yofleacc;
     state.yofleOpen[tid] = !state.yofleOpen[tid];
+    render();
+    return;
+  }
+
+  if (e.target.closest('#econTheoryPrintBtn')) {
+    printEconTheoryDay();
+    return;
+  }
+
+  if (e.target.closest('#econAutoGraphToggleBtn')) {
+    state.econAutoGraph = !state.econAutoGraph;
     render();
     return;
   }
