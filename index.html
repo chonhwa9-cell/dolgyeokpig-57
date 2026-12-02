@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 이론인쇄·경제학 자동그래프 v2.4</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.0 (하단탭·TTS·경제학)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -105,10 +105,44 @@
       .dpp-grid-2col .dpp-choices { font-size: 8.7pt; }
       .dpp-grid-2col .dpp-scratch { display: none; }
     }
+
+    /* === v3.0 네이티브 앱 UX 스타일 (세이프에어리어 · 하단탭바 · 풀투리프레시 방지 · 스플래시) === */
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header.sticky {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #bottomAppNav {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);
+    }
+    @media (max-width: 1023px) {
+      body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+      #toast { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important; left: 12px !important; text-align: center; }
+    }
+    #appSplash {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #appSplash.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @media print {
+      #bottomAppNav, #appDrawer, #ttsFloatingBar, #appSplash { display: none !important; }
+    }
   </style>
 
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- v3.0 네이티브 앱 실행 스플래시 -->
+  <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
+    <div class="text-6xl animate-bounce">🐗</div>
+    <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.0 Native App · 13,360제</div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 transition-opacity"></div>
@@ -151,14 +185,25 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v2.4 이론인쇄·그래프</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.0 앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
       </div>
 
-      <!-- Global Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Mobile/Tablet Compact App Bar Controls (< lg) -->
+      <div class="flex lg:hidden items-center gap-1.5">
+        <button type="button" id="mobileDailyBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-emerald-200 flex items-center gap-1 active:scale-95 transition">
+          <span>📅</span><span id="mobileDailyBadge">0제</span>
+        </button>
+        <button type="button" id="mobileInstallQuickBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-extrabold text-amber-200 active:scale-95 transition">📲</button>
+        <button type="button" id="openAppDrawerBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-white flex items-center gap-1 active:scale-95 transition">
+          <span>⚙️</span><span>설정</span>
+        </button>
+      </div>
+
+      <!-- Desktop Global Controls (lg+) -->
+      <div class="hidden lg:flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <!-- Answer Mode Toggle -->
         <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700" role="group" aria-label="해답 보기 방식">
           <button type="button" id="modeInstantBtn" class="px-2.5 py-1 rounded-md text-xs font-bold transition bg-emerald-500 text-slate-950">⚡ 즉시 해답</button>
@@ -191,8 +236,8 @@
       </div>
     </div>
 
-    <!-- Main 6 Navigation Tabs -->
-    <nav class="bg-slate-800/90 border-t border-slate-700/80">
+    <!-- Main Navigation Tabs (Desktop lg+) -->
+    <nav class="hidden lg:block bg-slate-800/90 border-t border-slate-700/80">
       <div class="max-w-6xl mx-auto px-2 sm:px-5 flex gap-1 overflow-x-auto tab-scroll py-1.5" id="mainNav">
         <button type="button" data-tab="psat" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">🎯 PSAT 통합</button>
         <button type="button" data-tab="const" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">⚖️ 헌법 (2단계)</button>
@@ -351,8 +396,112 @@
     </div>
   </div>
 
+
+  <!-- v3.0 TTS 재생 중 플로팅 정지 바 -->
+  <div id="ttsFloatingBar" class="hidden fixed z-[70] bottom-20 lg:bottom-6 right-4 bg-slate-900 text-white border border-amber-400/50 rounded-full px-3.5 py-2 shadow-2xl flex items-center gap-2.5 text-xs font-extrabold">
+    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+    <span id="ttsStatusLabel">🔊 읽는 중 (1.2x)</span>
+    <button type="button" id="ttsStopFloatBtn" class="px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold">⏹ 정지</button>
+  </div>
+
+  <!-- v3.0 모바일·태블릿 하단 고정 네이티브 앱 탭바 (< lg) -->
+  <nav id="bottomAppNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-700/80 text-slate-300 shadow-2xl">
+    <div class="grid grid-cols-6 max-w-2xl mx-auto px-1 pt-1.5">
+      <button type="button" data-btab="psat" class="bottom-tab flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition active:scale-95">
+        <span class="text-lg leading-none mb-0.5">🎯</span><span>PSAT</span>
+      </button>
+      <button type="button" data-btab="const" class="bottom-tab flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition active:scale-95">
+        <span class="text-lg leading-none mb-0.5">⚖️</span><span>헌법</span>
+      </button>
+      <button type="button" data-btab="major" class="bottom-tab flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition active:scale-95">
+        <span class="text-lg leading-none mb-0.5">🏛️</span><span>전공</span>
+      </button>
+      <button type="button" data-btab="theory" class="bottom-tab flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition active:scale-95">
+        <span class="text-lg leading-none mb-0.5">📚</span><span>이론</span>
+      </button>
+      <button type="button" data-btab="radar" class="bottom-tab relative flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition active:scale-95">
+        <span class="text-lg leading-none mb-0.5">📡</span><span>레이더</span>
+        <span id="bottomRadarBadge" class="hidden absolute top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+      </button>
+      <button type="button" id="bottomMoreBtn" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300 hover:text-white transition active:scale-95">
+        <span class="text-lg leading-none mb-0.5">☰</span><span>더보기</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- v3.0 네이티브 앱 설정 · 더보기 슬라이드 서랍 -->
+  <div id="appDrawer" class="hidden fixed inset-0 z-[90] bg-slate-950/70 backdrop-blur-sm flex justify-end">
+    <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.0</div>
+          <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
+        </div>
+        <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4 text-xs flex-1">
+        <!-- 추가 전선 바로가기 -->
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-2">추가 메뉴 바로가기</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-dtab="oracle" class="drawer-tab-btn p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-extrabold text-left">🔮 오라클<div class="text-[10px] font-normal text-indigo-600 mt-0.5">예상테마 관제</div></button>
+            <button type="button" data-dtab="callpage" class="drawer-tab-btn p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-extrabold text-left">📞 콜페이지<div class="text-[10px] font-normal text-emerald-600 mt-0.5">노트북LM 소환</div></button>
+          </div>
+        </div>
+
+        <!-- 채점 방식 -->
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-1.5">채점 방식</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="drawerInstantBtn" class="py-2.5 rounded-xl font-extrabold border transition">⚡ 즉시 해답</button>
+            <button type="button" id="drawerBatchBtn" class="py-2.5 rounded-xl font-extrabold border transition">📝 다 풀고 채점</button>
+          </div>
+        </div>
+
+        <!-- 글자 크기 & 화면 테마 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-1.5">글자 크기</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-dfont="sm" class="drawer-font-btn py-2 rounded-lg font-extrabold border">가</button>
+              <button type="button" data-dfont="md" class="drawer-font-btn py-2 rounded-lg font-extrabold border">가+</button>
+              <button type="button" data-dfont="lg" class="drawer-font-btn py-2 rounded-lg font-extrabold border">가++</button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-1.5">화면 테마</div>
+            <button type="button" id="drawerThemeBtn" class="w-full py-2 rounded-lg font-extrabold bg-slate-100 hover:bg-slate-200 border border-slate-300">☀️ 테마 전환</button>
+          </div>
+        </div>
+
+        <!-- TTS 읽기 속도 (리딩입스 1단계 대응) -->
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-1.5">🔊 TTS 음성 읽기 속도 (리딩입스용)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-ttsrate="1.0" class="drawer-tts-btn py-2 rounded-lg font-extrabold border">1.0x 보통</button>
+            <button type="button" data-ttsrate="1.2" class="drawer-tts-btn py-2 rounded-lg font-extrabold border">1.2x 권장</button>
+            <button type="button" data-ttsrate="1.5" class="drawer-tts-btn py-2 rounded-lg font-extrabold border">1.5x 속청</button>
+          </div>
+        </div>
+
+        <!-- 실전 유틸리티 -->
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-1.5">앱 도구 &amp; 관리</div>
+          <div class="space-y-1.5">
+            <button type="button" id="drawerPrintBtn" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 font-extrabold text-sky-900">🖨️ 3모드 A4 시험지 인쇄</button>
+            <button type="button" id="drawerResetBtn" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 font-extrabold text-indigo-900">🔄 새 회독 시작 (오답 영구보존)</button>
+            <button type="button" id="drawerInstallBtn" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900">📲 앱 설치 · 자가진단</button>
+            <button type="button" id="drawerForceUpdateBtn" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-extrabold text-slate-800">⚡ 최신 버전 강제 갱신</button>
+            <button type="button" id="drawerPinBtn" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 font-extrabold text-amber-900">🔒 PIN 즉시 잠금</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v2.4 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v3.0 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -988,6 +1137,7 @@ const state = {
   econModOpen: { 'd1-m1': true },
   econDrillReveal: false,
   econAutoGraph: true,
+  ttsRate: 1.2,
     theorySub: '헌법 이론',
   theorySelectedId: 'th-c1',
   callCat: '전체',
@@ -1504,6 +1654,7 @@ function renderQuestionCard(q, scopeKey) {
           <span class="text-xs font-semibold text-slate-500">${q.pattern && q.pattern !== safeBadge ? q.pattern : ''}</span>
         </div>
         <div class="flex items-center gap-1.5">
+          <button type="button" data-tts-qid="${q.id}" class="tts-q-btn px-2 py-1 rounded-lg text-xs font-bold border transition bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100" title="지문 음성 읽기(TTS)">🔊</button>
           <button type="button" data-ink-toggle="${q.id}" class="ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100">✏️ 필기</button>
           ${q.hint ? `<button type="button" data-hint="${q.id}" class="hint-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">💡 힌트 ${hintOpen ? '닫기' : '보기'}</button>` : ''}
         </div>
@@ -2176,6 +2327,9 @@ function renderEconTheoryPanel() {
           <p class="text-[11px] text-slate-500 mt-0.5">${curDay.modeBadge} · 기준일 ${curDay.date}</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="econTheoryTtsBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 hover:bg-violet-500 text-white transition">
+            🔊 이론 듣기
+          </button>
           <button type="button" id="econTheoryPrintBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
             🖨️ 이론 인쇄/PDF
           </button>
@@ -2323,7 +2477,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v2.4 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v3.0 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2896,6 +3050,7 @@ function render() {
   });
 
   updateRadarBadge();
+  if (typeof syncAppShellUi === 'function') syncAppShellUi();
 
   const main = document.getElementById('appMain');
   if (state.tab === 'psat') main.innerHTML = renderPsatTab();
@@ -4042,6 +4197,204 @@ fetch('./db/econ_theory_days.json').then(r => r.ok ? r.json() : null).then(data 
 fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data => {
   if (Array.isArray(data) && data.length > 0) { AL_MNEMONICS = data; render(); }
 }).catch(() => {});
+
+
+// ===================== v3.0 네이티브 앱 UI/UX · TTS · 스와이프 엔진 =====================
+let currentTtsId = null;
+
+function stopTts() {
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  currentTtsId = null;
+  const bar = document.getElementById('ttsFloatingBar');
+  if (bar) bar.classList.add('hidden');
+}
+
+function speakText(text, keyId) {
+  if (!('speechSynthesis' in window)) {
+    showToast('⚠️ 이 기기 브라우저는 내장 음성 읽기(TTS)를 지원하지 않습니다.');
+    return;
+  }
+  if (currentTtsId === keyId && window.speechSynthesis.speaking) {
+    stopTts();
+    return;
+  }
+  stopTts();
+  const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'ko-KR';
+  utter.rate = Number(state.ttsRate) || 1.2;
+  utter.onend = () => stopTts();
+  utter.onerror = () => stopTts();
+  currentTtsId = keyId;
+  const bar = document.getElementById('ttsFloatingBar');
+  const lbl = document.getElementById('ttsStatusLabel');
+  if (lbl) lbl.textContent = `🔊 읽는 중 (${utter.rate.toFixed(1)}x)`;
+  if (bar) bar.classList.remove('hidden');
+  window.speechSynthesis.speak(utter);
+}
+
+function syncAppShellUi() {
+  // Bottom Tab Bar active state
+  document.querySelectorAll('.bottom-tab').forEach(btn => {
+    const active = btn.dataset.btab === state.tab;
+    btn.classList.toggle('text-amber-400', active);
+    btn.classList.toggle('bg-slate-800/90', active);
+    btn.classList.toggle('text-slate-400', !active);
+  });
+
+  // Sync radar count to bottom badge
+  const topRadar = document.getElementById('radarBadge');
+  const botRadar = document.getElementById('bottomRadarBadge');
+  if (topRadar && botRadar) {
+    const cnt = Number(topRadar.textContent || 0);
+    botRadar.textContent = cnt > 99 ? '99+' : String(cnt);
+    botRadar.classList.toggle('hidden', cnt <= 0);
+  }
+
+  // Sync daily count to mobile compact badge
+  const hDaily = document.getElementById('headerDailyBadge');
+  const mDaily = document.getElementById('mobileDailyBadge');
+  if (hDaily && mDaily) {
+    mDaily.textContent = hDaily.textContent.replace('오늘 ', '');
+  }
+
+  // Sync drawer controls
+  const dInst = document.getElementById('drawerInstantBtn');
+  const dBat = document.getElementById('drawerBatchBtn');
+  if (dInst && dBat) {
+    dInst.className = `py-2.5 rounded-xl font-extrabold border transition ${state.answerMode === 'instant' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200'}`;
+    dBat.className = `py-2.5 rounded-xl font-extrabold border transition ${state.answerMode === 'batch' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-700 border-slate-200'}`;
+  }
+  document.querySelectorAll('.drawer-font-btn').forEach(b => {
+    const active = b.dataset.dfont === state.fontSize;
+    b.className = `drawer-font-btn py-2 rounded-lg font-extrabold border ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'}`;
+  });
+  document.querySelectorAll('.drawer-tts-btn').forEach(b => {
+    const active = Number(b.dataset.ttsrate) === Number(state.ttsRate || 1.2);
+    b.className = `drawer-tts-btn py-2 rounded-lg font-extrabold border ${active ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-700 border-slate-200'}`;
+  });
+}
+
+function openAppDrawer() {
+  const d = document.getElementById('appDrawer');
+  if (d) { syncAppShellUi(); d.classList.remove('hidden'); }
+}
+function closeAppDrawer() {
+  const d = document.getElementById('appDrawer');
+  if (d) d.classList.add('hidden');
+}
+
+// Hide splash cleanly after initial paint
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const sp = document.getElementById('appSplash');
+    if (sp) sp.classList.add('splash-hide');
+  }, 380);
+});
+
+// Bottom nav & drawer listeners
+const bNav = document.getElementById('bottomAppNav');
+if (bNav) {
+  bNav.addEventListener('click', (e) => {
+    const bTab = e.target.closest('.bottom-tab');
+    if (bTab) {
+      state.tab = bTab.dataset.btab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+      return;
+    }
+    if (e.target.closest('#bottomMoreBtn')) {
+      openAppDrawer();
+    }
+  });
+}
+
+const openDrawerBtn = document.getElementById('openAppDrawerBtn');
+if (openDrawerBtn) openDrawerBtn.addEventListener('click', openAppDrawer);
+const closeDrawerBtn = document.getElementById('closeAppDrawerBtn');
+if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeAppDrawer);
+const appDrawerEl = document.getElementById('appDrawer');
+if (appDrawerEl) {
+  appDrawerEl.addEventListener('click', (e) => {
+    if (e.target === appDrawerEl) { closeAppDrawer(); return; }
+    const dTab = e.target.closest('.drawer-tab-btn');
+    if (dTab) { state.tab = dTab.dataset.dtab; closeAppDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); render(); return; }
+    const dFont = e.target.closest('.drawer-font-btn');
+    if (dFont) { state.fontSize = dFont.dataset.dfont; saveState(); render(); return; }
+    const dTts = e.target.closest('.drawer-tts-btn');
+    if (dTts) { state.ttsRate = Number(dTts.dataset.ttsrate); saveState(); syncAppShellUi(); showToast(`🔊 TTS 속도 ${state.ttsRate.toFixed(1)}배속 설정`); return; }
+  });
+}
+
+const bindProxy = (id, targetId) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => { closeAppDrawer(); const t = document.getElementById(targetId); if (t) t.click(); });
+};
+bindProxy('mobileDailyBtn', 'openDailyLogBtn');
+bindProxy('mobileInstallQuickBtn', 'pwaInstallBtn');
+bindProxy('drawerInstantBtn', 'modeInstantBtn');
+bindProxy('drawerBatchBtn', 'modeBatchBtn');
+bindProxy('drawerThemeBtn', 'themeCycleBtn');
+bindProxy('drawerPrintBtn', 'openDpPrintModalBtn');
+bindProxy('drawerResetBtn', 'openQuickResetModalBtn');
+bindProxy('drawerInstallBtn', 'pwaInstallBtn');
+bindProxy('drawerForceUpdateBtn', 'forceUpdateAppBtn');
+bindProxy('drawerPinBtn', 'openPinBtn');
+
+const ttsStopBtn = document.getElementById('ttsStopFloatBtn');
+if (ttsStopBtn) ttsStopBtn.addEventListener('click', stopTts);
+
+// Global delegated TTS clicks (Econ Theory + Question Cards)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#econTheoryTtsBtn')) {
+    const curDay = ECON_THEORY_DAYS.find(d => d.day === state.econTheoryDay) || ECON_THEORY_DAYS[0];
+    if (curDay) {
+      const script = [
+        `경제학 ${curDay.day}일차, ${curDay.area}, ${curDay.title}.`,
+        '핵심 공식입니다.',
+        ...(curDay.quickFormulas || []).map(f => `${f.label}. ${f.note}.`),
+        ...(curDay.modules || []).map(m => `${m.heading}. ${(m.bullets || []).join(' ')} 함정 주의: ${(m.traps || []).join(' ')}`)
+      ].join(' ');
+      speakText(script, 'econ_day_' + curDay.day);
+    }
+    return;
+  }
+  const qTtsBtn = e.target.closest('.tts-q-btn');
+  if (qTtsBtn) {
+    const qid = qTtsBtn.dataset.ttsQid;
+    const q = QUESTIONS.find(x => x.id === qid);
+    if (q) {
+      const choicesTxt = (q.choices || []).map((c, i) => `${i + 1}번, ${c}`).join('. ');
+      speakText(`${q.stem || ''}. ${q.passage || ''}. ${choicesTxt}`, 'q_' + qid);
+    }
+  }
+});
+
+// Touch Swipe Left/Right for Page/Flashcard Navigation (disabled while Ink Drawing is active)
+let swipeStartX = 0, swipeStartY = 0;
+const appMainEl = document.getElementById('appMain');
+if (appMainEl) {
+  appMainEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    if (document.querySelector('.q-ink-canvas.active')) return;
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+  }, { passive: true });
+  appMainEl.addEventListener('touchend', (e) => {
+    if (!swipeStartX || document.querySelector('.q-ink-canvas.active')) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    swipeStartX = 0; swipeStartY = 0;
+    if (Math.abs(dx) < 85 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const nextBtn = document.querySelector('.flash-next-btn, .pg-next-btn');
+    const prevBtn = document.querySelector('.flash-prev-btn, .pg-prev-btn');
+    if (dx < 0 && nextBtn && !nextBtn.disabled) nextBtn.click();
+    else if (dx > 0 && prevBtn && !prevBtn.disabled) prevBtn.click();
+  }, { passive: true });
+}
 
 // Init
 loadState();
