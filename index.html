@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.1 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.2 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -82,11 +82,10 @@
     }
     .q-ink-wrap.ink-active .q-ink-canvas {
       pointer-events: auto;
-      touch-action: pan-y;
+      touch-action: none !important;
+      -webkit-user-select: none;
+      user-select: none;
       cursor: crosshair;
-    }
-    .q-ink-wrap.ink-active.ink-touch-draw .q-ink-canvas {
-      touch-action: none;
     }
 
     /* 3모드 A4 시험지 인쇄 전용 */
@@ -159,7 +158,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.1 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.2 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -203,7 +202,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.1 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.2 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -4073,7 +4072,7 @@ function bindAllInkCanvases() {
       };
     });
 
-    let drawing = false, curStroke = null, activePointerId = null;
+    let drawing = false, curStroke = null, activePointerId = null, lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0;
     function getNormPt(ev) {
       const rect = canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
@@ -4110,6 +4109,15 @@ function bindAllInkCanvases() {
     }
     canvas.onpointerdown = (ev) => {
       if (!wrap.classList.contains('ink-active')) return;
+      if (inkPenOnly && ev.pointerType === 'touch') {
+        const isPalm = (ev.width > 28 || ev.height > 28);
+        if (!drawing && !isPalm && (Date.now() - lastPenUpTs > 400)) {
+          fingerScrollId = ev.pointerId;
+          fingerScrollLastY = ev.clientY;
+        }
+        return;
+      }
+      fingerScrollId = null;
       startInkStroke(ev);
     };
     if (!wrap.dataset.inkBound) {
@@ -4120,16 +4128,14 @@ function bindAllInkCanvases() {
           startInkStroke(ev);
         }
       });
-      // iPad Safari에서 애플펜슬 드래그 시 화면 스크롤/텍스트 선택 차단 (손가락은 펜전용 ON일 때 스크롤 유지)
+      // iPad Safari에서 X·V·체크 등 상하/대각선 펜 필기 시 화면 스크롤 원천 차단
       const guardStylusTouch = (ev) => {
         const touches = ev.touches || [];
         let hasStylus = false;
         for (let i = 0; i < touches.length; i++) {
           if (touches[i].touchType === 'stylus') { hasStylus = true; break; }
         }
-        if (hasStylus) {
-          ev.preventDefault();
-        } else if (wrap.classList.contains('ink-active') && !inkPenOnly) {
+        if (hasStylus || wrap.classList.contains('ink-active')) {
           ev.preventDefault();
         }
       };
@@ -4137,9 +4143,16 @@ function bindAllInkCanvases() {
       wrap.addEventListener('touchmove', guardStylusTouch, { passive: false });
     }
     canvas.onpointermove = (ev) => {
+      if (inkPenOnly && ev.pointerType === 'touch') {
+        if (fingerScrollId === ev.pointerId && !drawing && (Date.now() - lastPenUpTs > 400)) {
+          const dy = fingerScrollLastY - ev.clientY;
+          fingerScrollLastY = ev.clientY;
+          if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
+        }
+        return;
+      }
       if (!drawing) return;
       if (activePointerId !== null && ev.pointerId !== activePointerId) return;
-      if (inkPenOnly && ev.pointerType === 'touch') return;
       ev.preventDefault();
       const pt = getNormPt(ev);
       if (activeInkPen === 'eraser') {
@@ -4151,8 +4164,13 @@ function bindAllInkCanvases() {
       redrawInkCanvas(canvas, strokes);
     };
     function endDraw(ev) {
+      if (fingerScrollId === ev.pointerId) {
+        fingerScrollId = null;
+        return;
+      }
       if (!drawing) return;
       if (activePointerId !== null && ev.pointerId !== activePointerId) return;
+      if (ev.pointerType === 'pen') lastPenUpTs = Date.now();
       drawing = false; curStroke = null; activePointerId = null;
       try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
       const m = loadInkMap();
