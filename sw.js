@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dolgyeokpig-57-v3.4.3';
+const CACHE_NAME = 'dolgyeokpig-57-v3.4.4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME)
-      .then(c => Promise.allSettled(CORE_ASSETS.map(url => c.add(url))))
+      .then(c => Promise.allSettled(CORE_ASSETS.map(url => c.add(new Request(url, { cache: 'reload' })))))
       .then(() => self.skipWaiting())
   );
 });
@@ -26,8 +26,11 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const req = e.request.mode === 'navigate'
+    ? new Request(e.request.url, { cache: 'no-cache' })
+    : e.request;
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(req).then(res => {
       if (res && res.status === 200 && res.type === 'basic') {
         const clone = res.clone();
         caches.open(CACHE_NAME).then(c => c.put(e.request, clone)).catch(() => {});

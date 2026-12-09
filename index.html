@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.3 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.4 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -79,9 +79,11 @@
     .q-ink-wrap.ink-active {
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none !important;
     }
     .q-ink-wrap.ink-active .q-ink-canvas {
-      pointer-events: auto;
+      pointer-events: auto !important;
       touch-action: none !important;
       -webkit-user-select: none;
       user-select: none;
@@ -158,7 +160,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.3 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.4 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -202,7 +204,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.3 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.4 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -1683,12 +1685,12 @@ function renderQuestionCard(q, scopeKey) {
 
       <!-- 필기 오버레이 영역 -->
       <div class="q-ink-wrap space-y-3.5" data-ink-wrap="${q.id}">
-        <canvas class="q-ink-canvas" data-ink-canvas="${q.id}"></canvas>
         <h3 class="font-bold text-slate-900 q-text">${q.stem}</h3>
         ${renderUnifiedStimulus(q)}
         ${renderEconAutoGraph(q)}
         ${hintOpen && q.hint ? `<div class="bg-amber-50 border-l-4 border-amber-400 px-4 py-3 rounded-r-xl text-sm text-amber-950"><strong>💡 접근 힌트:</strong> ${q.hint}</div>` : ''}
         <div class="space-y-2.5">${choicesHtml}</div>
+        <canvas class="q-ink-canvas" data-ink-canvas="${q.id}"></canvas>
       </div>
 
       ${showResult ? `
@@ -2373,7 +2375,6 @@ function renderEconTheoryPanel() {
       ${isOpen ? `
         ${renderInkToolbarHtml('econ_theory_d' + curDay.day)}
         <div class="q-ink-wrap" data-ink-wrap="econ_theory_d${curDay.day}">
-          <canvas class="q-ink-canvas" data-ink-canvas="econ_theory_d${curDay.day}"></canvas>
         <!-- 1초 컷 핵심 공식 카드 그리드 -->
         <div class="mt-4">
           <div class="text-xs font-extrabold text-indigo-700 mb-2">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화 수치</div>
@@ -2414,6 +2415,7 @@ function renderEconTheoryPanel() {
                       <div class="text-[11px] font-extrabold text-rose-700">🚨 빈출 오답 함정 스위치</div>
                       ${m.traps.map(t => `<div class="text-xs text-rose-900">• ${t}</div>`).join('')}
                     </div>
+          <canvas class="q-ink-canvas" data-ink-canvas="econ_theory_d${curDay.day}"></canvas>
                   </div>
                 ` : ''}
               </div>
@@ -2836,7 +2838,6 @@ function renderTheoryTab() {
 
         ${renderInkToolbarHtml('theory_' + selected.id)}
         <div class="q-ink-wrap space-y-5" data-ink-wrap="theory_${selected.id}">
-          <canvas class="q-ink-canvas" data-ink-canvas="theory_${selected.id}"></canvas>
         <div>
           <h3 class="text-xs font-extrabold text-slate-400 uppercase mb-2">단원 핵심 범위</h3>
           <p class="text-sm sm:text-base text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">${selected.summary}</p>
@@ -2848,6 +2849,7 @@ function renderTheoryTab() {
             ${selected.keyPoints.map(pt => `<li class="flex items-start gap-2 text-sm text-slate-800 bg-amber-50/70 border border-amber-200/80 px-3.5 py-2.5 rounded-xl"><span class="text-amber-600 font-bold">▸</span><span>${pt}</span></li>`).join('')}
           </ul>
         </div>
+          <canvas class="q-ink-canvas" data-ink-canvas="theory_${selected.id}"></canvas>
         </div>
       </div>
       ` : ''}
@@ -3910,8 +3912,16 @@ const rerunDiagBtn = document.getElementById('rerunPwaDiagBtn');
 if (rerunDiagBtn) rerunDiagBtn.addEventListener('click', runPwaDiagnostics);
 
 if ('serviceWorker' in navigator) {
+  let _swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (_swReloaded) return;
+    _swReloaded = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then(reg => { try { reg.update(); } catch (e) {} })
+      .catch(() => {});
   });
 }
 // ===================== v2.0 꼬꼬돼지 v7.10 풀형식 엔진 모듈 =====================
@@ -4072,11 +4082,13 @@ function bindAllInkCanvases() {
       };
     });
 
-    let drawing = false, curStroke = null, activePointerId = null, lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0;
-    function getNormPt(ev) {
+    let drawing = false, curStroke = null, activePointerId = null, activeTouchId = null, activeInputMode = null;
+    let lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0;
+
+    function getNormPtXY(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-      const y = Math.max(0, Math.min(1, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+      const x = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const y = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
       return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
     }
     function eraseNear(pt) {
@@ -4090,13 +4102,9 @@ function bindAllInkCanvases() {
         redrawInkCanvas(canvas, strokes);
       }
     }
-    function startInkStroke(ev) {
-      if (inkPenOnly && ev.pointerType === 'touch') return;
-      ev.preventDefault();
-      activePointerId = ev.pointerId;
-      try { wrap.setPointerCapture(ev.pointerId); } catch (e) {}
+    function beginStrokeAt(clientX, clientY) {
       drawing = true;
-      const pt = getNormPt(ev);
+      const pt = getNormPtXY(clientX, clientY);
       if (activeInkPen === 'eraser') {
         curStroke = null;
         eraseNear(pt);
@@ -4107,77 +4115,168 @@ function bindAllInkCanvases() {
       strokes.push(curStroke);
       redrawInkCanvas(canvas, strokes);
     }
-    function endDraw(ev) {
-      if (fingerScrollId === ev.pointerId) {
-        fingerScrollId = null;
+    function extendStrokeAt(clientX, clientY) {
+      const pt = getNormPtXY(clientX, clientY);
+      if (activeInkPen === 'eraser') {
+        eraseNear(pt);
         return;
       }
-      if (!drawing) return;
-      if (activePointerId !== null && ev.pointerId !== activePointerId) return;
-      if (ev.pointerType === 'pen') lastPenUpTs = Date.now();
-      drawing = false; curStroke = null; activePointerId = null;
-      try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
+      if (!curStroke) return;
+      curStroke.pts.push(pt);
+      redrawInkCanvas(canvas, strokes);
+    }
+    function commitStroke(wasPen) {
+      if (wasPen) lastPenUpTs = Date.now();
+      drawing = false;
+      curStroke = null;
+      activePointerId = null;
+      activeTouchId = null;
+      activeInputMode = null;
       const m = loadInkMap();
       if (strokes.length > 0) m[qid] = strokes; else delete m[qid];
       saveInkMap(m);
     }
+
+    function startPointerStroke(ev, captureTarget) {
+      if (inkPenOnly && ev.pointerType === 'touch') return;
+      if (drawing && activeInputMode === 'touch') return;
+      ev.preventDefault();
+      activeInputMode = 'pointer';
+      activePointerId = ev.pointerId;
+      try { (captureTarget || canvas).setPointerCapture(ev.pointerId); } catch (e) {}
+      beginStrokeAt(ev.clientX, ev.clientY);
+    }
+    function endPointerDraw(ev) {
+      if (fingerScrollId === ev.pointerId) {
+        fingerScrollId = null;
+        return;
+      }
+      if (!drawing || activeInputMode !== 'pointer') return;
+      if (activePointerId !== null && ev.pointerId !== activePointerId) return;
+      try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+      try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
+      commitStroke(ev.pointerType === 'pen');
+    }
+
+    // 1) canvas 직접 포인터 이벤트 (꼬꼬돼지 v7.12.8과 100% 동일 구조)
+    canvas.addEventListener('pointerdown', (ev) => {
+      if (!wrap.classList.contains('ink-active')) return;
+      if (inkPenOnly && ev.pointerType === 'touch') {
+        const isPalm = (ev.width > 28 || ev.height > 28);
+        if (!drawing && !isPalm && (Date.now() - lastPenUpTs > 400)) {
+          fingerScrollId = ev.pointerId;
+          fingerScrollLastY = ev.clientY;
+        }
+        return;
+      }
+      fingerScrollId = null;
+      startPointerStroke(ev, canvas);
+    });
+    canvas.addEventListener('pointermove', (ev) => {
+      if (inkPenOnly && ev.pointerType === 'touch') {
+        if (fingerScrollId === ev.pointerId && !drawing && (Date.now() - lastPenUpTs > 400)) {
+          const dy = fingerScrollLastY - ev.clientY;
+          fingerScrollLastY = ev.clientY;
+          if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
+        }
+        return;
+      }
+      if (!drawing || activeInputMode !== 'pointer') return;
+      if (activePointerId !== null && ev.pointerId !== activePointerId) return;
+      ev.preventDefault();
+      extendStrokeAt(ev.clientX, ev.clientY);
+    });
+    canvas.addEventListener('pointerup', endPointerDraw);
+    canvas.addEventListener('pointercancel', endPointerDraw);
+
     if (!wrap.dataset.inkBound) {
       wrap.dataset.inkBound = '1';
+      // 2) 필기 버튼 안 누르고 애플펜슬 대자마자 즉시 활성화 + 첫 획 연속 드로잉
       wrap.addEventListener('pointerdown', (ev) => {
         if (ev.pointerType === 'pen' && !wrap.classList.contains('ink-active')) {
           setInkActive(true);
           fingerScrollId = null;
-          startInkStroke(ev);
-          return;
+          startPointerStroke(ev, wrap);
         }
-        if (!wrap.classList.contains('ink-active')) return;
-        if (inkPenOnly && ev.pointerType === 'touch') {
-          const isPalm = (ev.width > 28 || ev.height > 28);
-          if (!drawing && !isPalm && (Date.now() - lastPenUpTs > 400)) {
-            fingerScrollId = ev.pointerId;
-            fingerScrollLastY = ev.clientY;
-          }
-          return;
-        }
-        fingerScrollId = null;
-        startInkStroke(ev);
       });
       wrap.addEventListener('pointermove', (ev) => {
-        if (inkPenOnly && ev.pointerType === 'touch') {
-          if (fingerScrollId === ev.pointerId && !drawing && (Date.now() - lastPenUpTs > 400)) {
-            const dy = fingerScrollLastY - ev.clientY;
-            fingerScrollLastY = ev.clientY;
-            if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
+        if (!drawing || activeInputMode !== 'pointer') return;
+        if (ev.target === canvas) return;
+        if (activePointerId !== null && ev.pointerId !== activePointerId) return;
+        ev.preventDefault();
+        extendStrokeAt(ev.clientX, ev.clientY);
+      });
+      wrap.addEventListener('pointerup', (ev) => {
+        if (ev.target === canvas) return;
+        endPointerDraw(ev);
+      });
+      wrap.addEventListener('pointercancel', (ev) => {
+        if (ev.target === canvas) return;
+        endPointerDraw(ev);
+      });
+
+      // 3) 필기 활성 중 또는 펜 필기 직후(450ms) 선지 클릭으로 화면이 리렌더되는 현상 차단
+      wrap.addEventListener('click', (ev) => {
+        if (wrap.classList.contains('ink-active') || (Date.now() - lastPenUpTs < 450)) {
+          ev.stopPropagation();
+          ev.preventDefault();
+        }
+      }, true);
+
+      // 4) iPad Safari X·V·체크 스크롤 원천 차단 + PointerEvent 누락 시 Stylus TouchEvent 자동 폴백
+      const findStylusTouch = (list) => {
+        for (let i = 0; i < (list ? list.length : 0); i++) {
+          if (list[i].touchType === 'stylus') return list[i];
+        }
+        return null;
+      };
+      wrap.addEventListener('touchstart', (ev) => {
+        const st = findStylusTouch(ev.touches);
+        if (st) {
+          ev.preventDefault();
+          if (!wrap.classList.contains('ink-active')) setInkActive(true);
+          if (!drawing) {
+            activeInputMode = 'touch';
+            activeTouchId = st.identifier;
+            beginStrokeAt(st.clientX, st.clientY);
           }
           return;
         }
-        if (!drawing) return;
-        if (activePointerId !== null && ev.pointerId !== activePointerId) return;
-        ev.preventDefault();
-        const pt = getNormPt(ev);
-        if (activeInkPen === 'eraser') {
-          eraseNear(pt);
-          return;
+        if (wrap.classList.contains('ink-active')) {
+          ev.preventDefault();
+          if (!inkPenOnly && !drawing && ev.touches && ev.touches.length === 1) {
+            const t = ev.touches[0];
+            activeInputMode = 'touch';
+            activeTouchId = t.identifier;
+            beginStrokeAt(t.clientX, t.clientY);
+          }
         }
-        if (!curStroke) return;
-        curStroke.pts.push(pt);
-        redrawInkCanvas(canvas, strokes);
-      });
-      wrap.addEventListener('pointerup', endDraw);
-      wrap.addEventListener('pointercancel', endDraw);
-      // iPad Safari에서 X·V·체크 등 상하/대각선 펜 필기 시 화면 스크롤 원천 차단
-      const guardStylusTouch = (ev) => {
-        const touches = ev.touches || [];
-        let hasStylus = false;
-        for (let i = 0; i < touches.length; i++) {
-          if (touches[i].touchType === 'stylus') { hasStylus = true; break; }
-        }
-        if (hasStylus || wrap.classList.contains('ink-active')) {
+      }, { passive: false });
+      wrap.addEventListener('touchmove', (ev) => {
+        const st = findStylusTouch(ev.touches);
+        if (st || wrap.classList.contains('ink-active')) {
           ev.preventDefault();
         }
+        if (drawing && activeInputMode === 'touch') {
+          let t = null;
+          for (let i = 0; i < ev.touches.length; i++) {
+            if (ev.touches[i].identifier === activeTouchId) { t = ev.touches[i]; break; }
+          }
+          if (!t) t = st;
+          if (t) extendStrokeAt(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+      const endTouchDraw = (ev) => {
+        if (!drawing || activeInputMode !== 'touch') return;
+        for (let i = 0; i < (ev.changedTouches ? ev.changedTouches.length : 0); i++) {
+          if (ev.changedTouches[i].identifier === activeTouchId) {
+            commitStroke(ev.changedTouches[i].touchType === 'stylus');
+            return;
+          }
+        }
       };
-      wrap.addEventListener('touchstart', guardStylusTouch, { passive: false });
-      wrap.addEventListener('touchmove', guardStylusTouch, { passive: false });
+      wrap.addEventListener('touchend', endTouchDraw, { passive: true });
+      wrap.addEventListener('touchcancel', endTouchDraw, { passive: true });
     }
   });
 }
