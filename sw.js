@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dolgyeokpig-57-v3.2';
+const CACHE_NAME = 'dolgyeokpig-57-v3.4';
 const CORE_ASSETS = [
   './',
   './index.html',

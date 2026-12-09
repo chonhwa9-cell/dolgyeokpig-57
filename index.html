@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="돌격돼지 5·7급" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.2 (전 화면 필기·팜리젝션)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -71,10 +71,22 @@
       outline-offset: 2px;
       border-radius: 1rem;
     }
+    .q-ink-wrap {
+      -webkit-touch-callout: none;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .q-ink-wrap.ink-active {
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .q-ink-wrap.ink-active .q-ink-canvas {
       pointer-events: auto;
-      touch-action: none;
+      touch-action: pan-y;
       cursor: crosshair;
+    }
+    .q-ink-wrap.ink-active.ink-touch-draw .q-ink-canvas {
+      touch-action: none;
     }
 
     /* 3모드 A4 시험지 인쇄 전용 */
@@ -108,11 +120,17 @@
 
     /* === v3.0 네이티브 앱 UX 스타일 (세이프에어리어 · 하단탭바 · 풀투리프레시 방지 · 스플래시) === */
     html, body {
+      max-width: 100%;
+      overflow-x: clip;
       overscroll-behavior-y: none;
       -webkit-tap-highlight-color: transparent;
     }
-    header.sticky {
-      padding-top: env(safe-area-inset-top, 0px);
+    header, main, section {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .q-text, .passage-box {
+      overflow-wrap: anywhere;
     }
     #bottomAppNav {
       padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);
@@ -141,7 +159,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.2 Native App · 13,360제</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -178,14 +196,14 @@
   </div>
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md border-b border-slate-800">
+  <header class="relative z-30 bg-slate-900 text-white shadow-md border-b border-slate-800" style="padding-top: max(env(safe-area-inset-top, 0px), 36px);">
     <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="text-2xl">🐗</span>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.2 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -434,7 +452,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.2</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.3</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -501,7 +519,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v3.2 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v3.3 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -543,6 +561,7 @@ const PSAT_PATTERNS = {
   ]
 };
 
+let PA_ORACLE_QUESTIONS = [];
 let QUESTIONS = [
   // PSAT 자료해석
   {
@@ -1143,6 +1162,7 @@ const state = {
   callCat: '전체',
   callSearch: '',
   oracleFilter: '전체',
+  paOracleDay: 0,
   oracleThemes: JSON.parse(JSON.stringify(DEFAULT_ORACLE_THEMES)),
   radarFilter: '전체',
   // User progress
@@ -2473,7 +2493,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v3.2 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v3.3 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2738,6 +2758,16 @@ function renderMajorTab() {
     </div>
 
     ${state.majorSub === 'econ' ? renderEconTheoryPanel() : ''}
+    ${state.majorSub === 'pub_admin' ? `
+      <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.3 · 행정학 오라클 v2.1 탑재</span>
+          <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (26/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
+          <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
+        </div>
+        <button type="button" id="jumpPaOracleBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shrink-0">🔮 오라클 780제 훈련장 →</button>
+      </div>
+    ` : ''}
     ${state.majorSub === 'pub_admin' ? renderPubAdminSummonPanel() : ''}
     ${state.majorSub === 'admin_law_gen' ? renderYofleAccordionPanel() : ''}
 
@@ -2843,6 +2873,80 @@ function renderOracleTab() {
           격파율: ${doneCount} / ${list.length} (${list.length ? Math.round(doneCount / list.length * 100) : 0}%)
         </div>
       </div>
+    </section>
+
+    <!-- v3.3 행정학 오라클 v2.1 (26/30 테마 · 780제) 실전 훈련장 -->
+    <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.3 실전 훈련장 · 26/30 테마 탑재</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (780제) 바로 풀기</h3>
+          <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          ${(() => {
+            const solvedTotal = PA_ORACLE_QUESTIONS.filter(q => state.answers[q.id] !== undefined).length;
+            return `<span class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">풀이: ${solvedTotal.toLocaleString()} / ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제</span>`;
+          })()}
+          ${PA_ORACLE_QUESTIONS.length > 0 ? `<button type="button" data-paorcday="${state.paOracleDay === 'ALL' ? 0 : 'ALL'}" class="pa-orc-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.paOracleDay === 'ALL' ? 'bg-slate-900 text-white' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${state.paOracleDay === 'ALL' ? '✕ 전체 닫기' : '🔥 780제 전체 풀기'}</button>` : ''}
+        </div>
+      </div>
+
+      ${PA_ORACLE_QUESTIONS.length === 0 ? `
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
+          📦 <strong>db/pa_oracle_v21_780.json</strong>을 불러오는 중이거나 아직 <code>db/</code> 폴더에 업로드되지 않았습니다. (GitHub <code>db/</code> 폴더에 함께 업로드하면 780제가 자동 활성화됩니다.)
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          ${(() => {
+            const dayMap = new Map();
+            PA_ORACLE_QUESTIONS.forEach(q => {
+              const d = Number(q.oracleDay || 0);
+              if (!dayMap.has(d)) dayMap.set(d, { day: d, grade: q.oracleGrade || 'A', chapter: q.stdChapter || '', theme: q.stdTheme || ('Day ' + d), items: [] });
+              dayMap.get(d).items.push(q);
+            });
+            return Array.from(dayMap.values()).sort((a, b) => a.day - b.day).map(g => {
+              const solved = g.items.filter(q => state.answers[q.id] !== undefined).length;
+              const active = state.paOracleDay === g.day;
+              const badgeCls = g.grade === 'S' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950';
+              return `<button type="button" data-paorcday="${active ? 0 : g.day}" class="pa-orc-day-btn text-left p-3 rounded-xl border transition ${active ? 'bg-indigo-950 text-white border-indigo-950 shadow-md ring-2 ring-amber-400' : 'bg-slate-50 hover:bg-indigo-50/60 text-slate-800 border-slate-200'}">
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${badgeCls}">${g.grade}급</span>
+                    <span class="text-[11px] font-extrabold ${active ? 'text-amber-300' : 'text-indigo-700'}">Day ${String(g.day).padStart(2, '0')}</span>
+                  </div>
+                  <span class="text-[10px] font-bold ${active ? 'text-emerald-300' : (solved === g.items.length ? 'text-emerald-700' : 'text-slate-500')}">${solved}/${g.items.length}</span>
+                </div>
+                <div class="text-xs font-extrabold line-clamp-1">${g.theme}</div>
+                <div class="text-[10px] mt-0.5 ${active ? 'text-slate-300' : 'text-slate-500'}">${g.chapter}</div>
+              </button>`;
+            }).join('');
+          })()}
+        </div>
+
+        ${state.paOracleDay ? (() => {
+          const activeList = state.paOracleDay === 'ALL'
+            ? PA_ORACLE_QUESTIONS
+            : PA_ORACLE_QUESTIONS.filter(q => Number(q.oracleDay) === Number(state.paOracleDay));
+          const activeTitle = state.paOracleDay === 'ALL'
+            ? '행정학 오라클 v2.1 전체 (780제)'
+            : `Day ${String(state.paOracleDay).padStart(2, '0')} · ${(activeList[0] && activeList[0].stdTheme) || ''} (${activeList.length}제)`;
+          const scopeKey = `pa_oracle_day_${state.paOracleDay}`;
+          const fp = filterAndPaginate(activeList, scopeKey);
+          return `
+            <div class="pt-3 border-t border-slate-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2.5">
+                <div class="text-xs sm:text-sm font-extrabold text-indigo-950">🔥 현재 훈련 중: ${activeTitle}</div>
+                <button type="button" data-paorcday="0" class="pa-orc-day-btn px-3 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold">✕ 풀이창 닫기</button>
+              </div>
+              ${fp.filterBarHtml}
+              ${fp.pageItems.length ? `<div class="${fp.gridWrapClass}">${fp.pageItems.map(q => renderQuestionCard(q, fp.themeScopeKey)).join('')}</div>` : '<div class="bg-slate-50 rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">조건에 해당하는 문항이 없습니다.</div>'}
+              ${fp.pagerHtml}
+              ${renderBatchActionBar(fp.themeScopeKey, fp.filtered, activeTitle)}
+            </div>
+          `;
+        })() : ''}
+      `}
     </section>
 
     <!-- Add New Oracle Theme Form -->
@@ -3313,6 +3417,22 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   const thUnitBtn = e.target.closest('.th-unit-btn');
   if (thUnitBtn) {
     state.theorySelectedId = thUnitBtn.dataset.thid;
+    render();
+    return;
+  }
+
+  if (e.target.closest('#jumpPaOracleBtn')) {
+    state.tab = 'oracle';
+    if (!state.paOracleDay) state.paOracleDay = 1;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const paOrcDayBtn = e.target.closest('.pa-orc-day-btn');
+  if (paOrcDayBtn) {
+    const raw = paOrcDayBtn.dataset.paorcday;
+    state.paOracleDay = raw === 'ALL' ? 'ALL' : Number(raw || 0);
     render();
     return;
   }
@@ -3803,20 +3923,20 @@ const INK_PEN_PRESETS = {
   black: { color: '#0f172a', width: 2.1, alpha: 0.95 },
   hl:    { color: '#facc15', width: 15,  alpha: 0.38 }
 };
-let activeInkPen = 'red';
-let inkPenOnly = false;
+let activeInkPen = 'black';
+let inkPenOnly = true;
 
 function renderInkToolbarHtml(inkKey) {
   return `
       <div data-ink-bar="${inkKey}" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs mt-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="font-extrabold text-amber-900">✏️ 펜:</span>
-          <button type="button" data-ink-pen="red" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm">빨강</button>
-          <button type="button" data-ink-pen="blue" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200">파랑</button>
-          <button type="button" data-ink-pen="black" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300">검정</button>
-          <button type="button" data-ink-pen="hl" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300">형광펜</button>
-          <button type="button" data-ink-pen="eraser" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300">🧹 지우개</button>
-          <button type="button" class="ink-palm-btn px-2 py-1 rounded-lg font-bold border bg-white text-slate-700 border-slate-300" title="켜면 애플펜슬·레노버펜만 그려지고 손바닥 터치는 무시됩니다">🖐️ 펜전용 OFF</button>
+          <button type="button" data-ink-pen="black" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-900 text-white shadow-sm">⚫ 검정</button>
+          <button type="button" data-ink-pen="red" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200">🔴 빨강</button>
+          <button type="button" data-ink-pen="blue" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200">🔵 파랑</button>
+          <button type="button" data-ink-pen="hl" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300">🟡 형광펜</button>
+          <button type="button" data-ink-pen="eraser" class="ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300">🧽 지우개</button>
+          <button type="button" class="ink-palm-btn px-2 py-1 rounded-lg font-extrabold border bg-emerald-600 text-white border-emerald-700 shadow-sm" title="ON이면 애플펜슬·스타일러스만 필기되고 손바닥·손가락은 스크롤됩니다">🖐️ 펜전용 ON</button>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" data-ink-undo="${inkKey}" class="px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">↩ 되돌리기</button>
@@ -3882,6 +4002,7 @@ function bindAllInkCanvases() {
     function setInkActive(on) {
       if (on) {
         wrap.classList.add('ink-active');
+        wrap.classList.toggle('ink-touch-draw', !inkPenOnly);
         bar.classList.remove('hidden');
         toggleBtn.textContent = '✏️ 필기 중';
         toggleBtn.className = 'ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border transition bg-amber-600 text-white border-amber-700 shadow-sm';
@@ -3918,7 +4039,7 @@ function bindAllInkCanvases() {
     };
     bar.querySelectorAll('.ink-pen-btn').forEach(pb => {
       pb.onclick = () => {
-        activeInkPen = pb.getAttribute('data-ink-pen') || 'red';
+        activeInkPen = pb.getAttribute('data-ink-pen') || 'black';
         document.querySelectorAll('.ink-pen-btn').forEach(other => {
           const k = other.getAttribute('data-ink-pen');
           const sel = k === activeInkPen;
@@ -3938,6 +4059,9 @@ function bindAllInkCanvases() {
         b.className = inkPenOnly
           ? 'ink-palm-btn px-2 py-1 rounded-lg font-extrabold border bg-emerald-600 text-white border-emerald-700 shadow-sm'
           : 'ink-palm-btn px-2 py-1 rounded-lg font-bold border bg-white text-slate-700 border-slate-300';
+      });
+      document.querySelectorAll('.q-ink-wrap.ink-active').forEach(w => {
+        w.classList.toggle('ink-touch-draw', !inkPenOnly);
       });
     };
     syncPalmBtns();
@@ -3967,8 +4091,7 @@ function bindAllInkCanvases() {
         redrawInkCanvas(canvas, strokes);
       }
     }
-    canvas.onpointerdown = (ev) => {
-      if (!wrap.classList.contains('ink-active')) return;
+    function startInkStroke(ev) {
       if (inkPenOnly && ev.pointerType === 'touch') return;
       ev.preventDefault();
       try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -3979,11 +4102,21 @@ function bindAllInkCanvases() {
         eraseNear(pt);
         return;
       }
-      const preset = INK_PEN_PRESETS[activeInkPen] || INK_PEN_PRESETS.red;
+      const preset = INK_PEN_PRESETS[activeInkPen] || INK_PEN_PRESETS.black;
       curStroke = { color: preset.color, width: preset.width, alpha: preset.alpha, pts: [pt] };
       strokes.push(curStroke);
       redrawInkCanvas(canvas, strokes);
+    }
+    canvas.onpointerdown = (ev) => {
+      if (!wrap.classList.contains('ink-active')) return;
+      startInkStroke(ev);
     };
+    wrap.addEventListener('pointerdown', (ev) => {
+      if (ev.pointerType === 'pen' && !wrap.classList.contains('ink-active')) {
+        setInkActive(true);
+        startInkStroke(ev);
+      }
+    });
     canvas.onpointermove = (ev) => {
       if (!drawing) return;
       if (inkPenOnly && ev.pointerType === 'touch') return;
@@ -4250,6 +4383,10 @@ Promise.all([
   if (Array.isArray(coreData)) merged.push(...coreData);
   if (Array.isArray(psatData)) merged.push(...psatData);
   if (merged.length > 0) {
+    if (PA_ORACLE_QUESTIONS.length > 0) {
+      const mIds = new Set(merged.map(q => q.id));
+      PA_ORACLE_QUESTIONS.forEach(q => { if (!mIds.has(q.id)) merged.push(q); });
+    }
     QUESTIONS = merged;
     render();
     showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v2.0)');
@@ -4273,6 +4410,16 @@ fetch('./db/econ_theory_days.json').then(r => r.ok ? r.json() : null).then(data 
 }).catch(() => {});
 fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data => {
   if (Array.isArray(data) && data.length > 0) { AL_MNEMONICS = data; render(); }
+}).catch(() => {});
+fetch('./db/pa_oracle_v21_780.json').then(r => r.ok ? r.json() : null).then(data => {
+  if (Array.isArray(data) && data.length > 0) {
+    PA_ORACLE_QUESTIONS = data;
+    const existingIds = new Set(QUESTIONS.map(q => q.id));
+    const additions = data.filter(q => !existingIds.has(q.id));
+    if (additions.length > 0) QUESTIONS = QUESTIONS.concat(additions);
+    render();
+    showToast('🔮 행정학 오라클 v2.1 ' + data.length.toLocaleString() + '제(26테마) 로드 완료!');
+  }
 }).catch(() => {});
 
 
