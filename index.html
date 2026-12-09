@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.6 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.5 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -161,7 +161,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.6 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.5 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -205,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.6 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.5 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -2416,6 +2416,7 @@ function renderEconTheoryPanel() {
                       <div class="text-[11px] font-extrabold text-rose-700">🚨 빈출 오답 함정 스위치</div>
                       ${m.traps.map(t => `<div class="text-xs text-rose-900">• ${t}</div>`).join('')}
                     </div>
+          <canvas class="q-ink-canvas" data-ink-canvas="econ_theory_d${curDay.day}"></canvas>
                   </div>
                 ` : ''}
               </div>
@@ -2442,7 +2443,6 @@ function renderEconTheoryPanel() {
             </div>
           </div>
         ` : ''}
-        <canvas class="q-ink-canvas" data-ink-canvas="econ_theory_d${curDay.day}"></canvas>
         </div>
       ` : ''}
     </section>
@@ -3962,7 +3962,7 @@ function loadInkMap() {
 function saveInkMap(map) {
   try { localStorage.setItem('dolgyeokpig57_v2_ink', JSON.stringify(map)); } catch (e) {}
 }
-function redrawInkCanvas(canvas, strokes) {
+function syncInkCanvasSize(canvas) {
   const rect = canvas.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width));
   const h = Math.max(1, Math.round(rect.height));
@@ -3973,25 +3973,71 @@ function redrawInkCanvas(canvas, strokes) {
   }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h, rect };
+}
+function redrawInkCanvas(canvas, strokes) {
+  const { ctx, w, h } = syncInkCanvasSize(canvas);
   ctx.clearRect(0, 0, w, h);
   (strokes || []).forEach(st => {
     if (!st.pts || st.pts.length === 0) return;
     ctx.save();
     ctx.strokeStyle = st.color || '#e11d48';
-    ctx.lineWidth = st.width || 2.2;
+    ctx.fillStyle = st.color || '#e11d48';
+    ctx.lineWidth = st.width || 2.0;
     ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.beginPath();
-    st.pts.forEach((pt, idx) => {
-      const x = pt[0] * w, y = pt[1] * h;
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * w + 0.5, st.pts[0][1] * h + 0.5);
-    ctx.stroke();
+    const pts = st.pts;
+    if (pts.length === 1) {
+      ctx.beginPath();
+      ctx.arc(pts[0][0] * w, pts[0][1] * h, Math.max(0.8, (st.width || 2.0) / 2), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (pts.length === 2) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+      ctx.lineTo(pts[1][0] * w, pts[1][1] * h);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) * 0.5 * w;
+        const my = (pts[i][1] + pts[i + 1][1]) * 0.5 * h;
+        ctx.quadraticCurveTo(pts[i][0] * w, pts[i][1] * h, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0] * w, last[1] * h);
+      ctx.stroke();
+    }
     ctx.restore();
   });
+}
+function drawInkDot(canvas, st, pt) {
+  const { ctx, w, h } = syncInkCanvasSize(canvas);
+  ctx.save();
+  ctx.fillStyle = st.color || '#e11d48';
+  ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
+  ctx.beginPath();
+  ctx.arc(pt[0] * w, pt[1] * h, Math.max(0.8, (st.width || 2.0) / 2), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+function drawInkSeg(canvas, st, p1, p2, rect) {
+  const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.save();
+  ctx.strokeStyle = st.color || '#e11d48';
+  ctx.lineWidth = st.width || 2.0;
+  ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(p1[0] * w, p1[1] * h);
+  ctx.lineTo(p2[0] * w, p2[1] * h);
+  ctx.stroke();
+  ctx.restore();
 }
 function findInkParts(canvas) {
   const qid = canvas.getAttribute('data-ink-canvas') || '';
@@ -4018,23 +4064,8 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     }
     requestAnimationFrame(() => redrawInkCanvas(canvas, strokes));
 
-    function syncPenBtns() {
-      document.querySelectorAll('.ink-pen-btn').forEach(other => {
-        const k = other.getAttribute('data-ink-pen');
-        const sel = k === activeInkPen;
-        if (k === 'red') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200';
-        if (k === 'blue') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200';
-        if (k === 'black') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-900 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300';
-        if (k === 'hl') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-amber-400 text-slate-900 shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300';
-        if (k === 'eraser') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-pink-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300';
-      });
-    }
-    syncPenBtns();
-
     function setInkActive(on) {
       if (on) {
-        if (activeInkPen === 'eraser') activeInkPen = 'black';
-        syncPenBtns();
         wrap.classList.add('ink-active');
         wrap.classList.toggle('ink-touch-draw', !inkPenOnly);
         bar.classList.remove('hidden');
@@ -4076,7 +4107,15 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     bar.querySelectorAll('.ink-pen-btn').forEach(pb => {
       pb.onclick = () => {
         activeInkPen = pb.getAttribute('data-ink-pen') || 'black';
-        syncPenBtns();
+        document.querySelectorAll('.ink-pen-btn').forEach(other => {
+          const k = other.getAttribute('data-ink-pen');
+          const sel = k === activeInkPen;
+          if (k === 'red') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200';
+          if (k === 'blue') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200';
+          if (k === 'black') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-900 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300';
+          if (k === 'hl') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-amber-400 text-slate-900 shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300';
+          if (k === 'eraser') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-800 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300';
+        });
       };
     });
 
@@ -4104,38 +4143,17 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     let drawing = false, curStroke = null, activePointerId = null, activeTouchId = null, activeInputMode = null;
     let lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0;
 
-    function getNormPtXY(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
+    let cachedInkRect = null;
+    function getNormPtXY(clientX, clientY, rectOverride) {
+      const rect = rectOverride || canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
       const y = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
-      return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
-    }
-    function ptToSegDistPx(px, py, x1, y1, x2, y2) {
-      const dx = x2 - x1, dy = y2 - y1;
-      const len2 = dx * dx + dy * dy;
-      if (len2 <= 0.0001) return Math.hypot(px - x1, py - y1);
-      let t = ((px - x1) * dx + (py - y1) * dy) / len2;
-      t = Math.max(0, Math.min(1, t));
-      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      return [Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000];
     }
     function eraseNear(pt) {
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(1, rect.width);
-      const h = Math.max(1, rect.height);
-      const px = pt[0] * w, py = pt[1] * h;
-      const threshPx = 24;
+      const thresh = 0.032;
       const before = strokes.length;
-      strokes = strokes.filter(st => {
-        const pts = st.pts || [];
-        if (pts.length === 0) return false;
-        if (pts.length === 1) return Math.hypot(pts[0][0] * w - px, pts[0][1] * h - py) >= threshPx;
-        for (let i = 0; i < pts.length - 1; i++) {
-          if (ptToSegDistPx(px, py, pts[i][0] * w, pts[i][1] * h, pts[i + 1][0] * w, pts[i + 1][1] * h) < threshPx) {
-            return false;
-          }
-        }
-        return true;
-      });
+      strokes = strokes.filter(st => !(st.pts || []).some(p => Math.hypot(p[0] - pt[0], p[1] - pt[1]) < thresh));
       if (strokes.length !== before) {
         const m = loadInkMap();
         if (strokes.length > 0) m[qid] = strokes; else delete m[qid];
@@ -4145,7 +4163,8 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     }
     function beginStrokeAt(clientX, clientY) {
       drawing = true;
-      const pt = getNormPtXY(clientX, clientY);
+      cachedInkRect = syncInkCanvasSize(canvas).rect;
+      const pt = getNormPtXY(clientX, clientY, cachedInkRect);
       if (activeInkPen === 'eraser') {
         curStroke = null;
         eraseNear(pt);
@@ -4154,25 +4173,30 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       const preset = INK_PEN_PRESETS[activeInkPen] || INK_PEN_PRESETS.black;
       curStroke = { color: preset.color, width: preset.width, alpha: preset.alpha, pts: [pt] };
       strokes.push(curStroke);
-      redrawInkCanvas(canvas, strokes);
+      drawInkDot(canvas, curStroke, pt);
     }
     function extendStrokeAt(clientX, clientY) {
-      const pt = getNormPtXY(clientX, clientY);
+      const r = cachedInkRect || (cachedInkRect = canvas.getBoundingClientRect());
+      const pt = getNormPtXY(clientX, clientY, r);
       if (activeInkPen === 'eraser') {
         eraseNear(pt);
         return;
       }
       if (!curStroke) return;
+      const prev = curStroke.pts[curStroke.pts.length - 1];
+      if (Math.hypot((pt[0] - prev[0]) * r.width, (pt[1] - prev[1]) * r.height) < 2.2) return;
       curStroke.pts.push(pt);
-      redrawInkCanvas(canvas, strokes);
+      drawInkSeg(canvas, curStroke, prev, pt, r);
     }
     function commitStroke(wasPen) {
       if (wasPen) lastPenUpTs = Date.now();
       drawing = false;
       curStroke = null;
+      cachedInkRect = null;
       activePointerId = null;
       activeTouchId = null;
       activeInputMode = null;
+      redrawInkCanvas(canvas, strokes);
       const m = loadInkMap();
       if (strokes.length > 0) m[qid] = strokes; else delete m[qid];
       saveInkMap(m);
