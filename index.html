@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.4 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.5 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -62,6 +62,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      margin: 0 !important;
       border-radius: 1rem;
       pointer-events: none;
       z-index: 30;
@@ -160,7 +161,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.4 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.5 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -204,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.4 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.5 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -3240,9 +3241,9 @@ function render() {
   if (state.themeMode === 'dark') document.body.classList.add('theme-dark');
   const tcBtn = document.getElementById('themeCycleBtn');
   if (tcBtn) tcBtn.textContent = state.themeMode === 'dark' ? '🌙' : (state.themeMode === 'sepia' ? '📜' : '☀️');
-  updateHeaderDailyBadge();
-  renderPendingCharts();
-  bindAllInkCanvases();
+  try { updateHeaderDailyBadge(); } catch (e) { console.error(e); }
+  try { renderPendingCharts(); } catch (e) { console.error(e); }
+  try { bindAllInkCanvases(); } catch (e) { console.error(e); }
 }
 
 // Event Delegation for App Main
@@ -3992,14 +3993,23 @@ function redrawInkCanvas(canvas, strokes) {
     ctx.restore();
   });
 }
-function bindAllInkCanvases() {
-  const inkMap = loadInkMap();
-  document.querySelectorAll('canvas[data-ink-canvas]').forEach(canvas => {
-    const qid = canvas.getAttribute('data-ink-canvas');
-    const wrap = document.querySelector(`[data-ink-wrap="${qid}"]`);
-    const bar = document.querySelector(`[data-ink-bar="${qid}"]`);
-    const toggleBtn = document.querySelector(`[data-ink-toggle="${qid}"]`);
-    if (!wrap || !bar || !toggleBtn) return;
+function findInkParts(canvas) {
+  const qid = canvas.getAttribute('data-ink-canvas') || '';
+  const wrap = canvas.closest('.q-ink-wrap') || canvas.parentElement;
+  const card = (wrap && (wrap.closest('article') || wrap.closest('section') || wrap.parentElement)) || document;
+  const bar = Array.from(card.querySelectorAll('[data-ink-bar]')).find(el => el.getAttribute('data-ink-bar') === qid)
+    || card.querySelector('[data-ink-bar]');
+  const toggleBtn = Array.from(card.querySelectorAll('[data-ink-toggle]')).find(el => el.getAttribute('data-ink-toggle') === qid)
+    || card.querySelector('[data-ink-toggle]');
+  return { qid, wrap, bar, toggleBtn };
+}
+
+function bindSingleInkCanvas(canvas, sharedInkMap) {
+  if (!canvas || canvas.dataset.inkReady === '1') return;
+  const { qid, wrap, bar, toggleBtn } = findInkParts(canvas);
+  if (!wrap || !bar || !toggleBtn) return;
+  canvas.dataset.inkReady = '1';
+  const inkMap = sharedInkMap || loadInkMap();
 
     let strokes = Array.isArray(inkMap[qid]) ? inkMap[qid] : [];
     if (strokes.length > 0) {
@@ -4026,10 +4036,12 @@ function bindAllInkCanvases() {
       }
     }
 
-    toggleBtn.onclick = () => setInkActive(!wrap.classList.contains('ink-active'));
-    const doneBtn = bar.querySelector(`[data-ink-done="${qid}"]`);
+    canvas._setInkActive = setInkActive;
+    toggleBtn._inkToggleFn = () => setInkActive(!wrap.classList.contains('ink-active'));
+    toggleBtn.onclick = (ev) => { ev.stopPropagation(); toggleBtn._inkToggleFn(); };
+    const doneBtn = bar.querySelector('[data-ink-done]');
     if (doneBtn) doneBtn.onclick = () => setInkActive(false);
-    const undoBtn = bar.querySelector(`[data-ink-undo="${qid}"]`);
+    const undoBtn = bar.querySelector('[data-ink-undo]');
     if (undoBtn) undoBtn.onclick = () => {
       if (strokes.length === 0) return;
       strokes.pop();
@@ -4038,7 +4050,7 @@ function bindAllInkCanvases() {
       saveInkMap(m);
       redrawInkCanvas(canvas, strokes);
     };
-    const clearBtn = bar.querySelector(`[data-ink-clear="${qid}"]`);
+    const clearBtn = bar.querySelector('[data-ink-clear]');
     if (clearBtn) clearBtn.onclick = () => {
       strokes = [];
       const m = loadInkMap();
@@ -4278,7 +4290,33 @@ function bindAllInkCanvases() {
       wrap.addEventListener('touchend', endTouchDraw, { passive: true });
       wrap.addEventListener('touchcancel', endTouchDraw, { passive: true });
     }
+}
+
+function bindAllInkCanvases() {
+  const inkMap = loadInkMap();
+  document.querySelectorAll('canvas[data-ink-canvas]').forEach(canvas => {
+    try { bindSingleInkCanvas(canvas, inkMap); } catch (e) { console.error('ink bind error:', e); }
   });
+}
+
+// 전역 안전망: 어떤 이유로든 [✏️ 필기] 버튼 바인딩이 누락되어도 즉시 바인딩 후 필기 모드 전환
+if (!window._dpInkDelegated) {
+  window._dpInkDelegated = true;
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-ink-toggle]') : null;
+    if (!btn || typeof btn._inkToggleFn === 'function') return;
+    const card = btn.closest('article, section') || btn.parentElement?.parentElement?.parentElement || document;
+    const qid = btn.getAttribute('data-ink-toggle') || '';
+    const canvas = Array.from(card.querySelectorAll('canvas[data-ink-canvas]')).find(c => c.getAttribute('data-ink-canvas') === qid)
+      || card.querySelector('canvas[data-ink-canvas]');
+    if (canvas) {
+      bindSingleInkCanvas(canvas);
+      if (typeof btn._inkToggleFn === 'function') {
+        ev.stopPropagation();
+        btn._inkToggleFn();
+      }
+    }
+  }, true);
 }
 
 // 2) 🖨️ 3모드 A4 시험지 인쇄 모달
