@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.0 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.1 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -161,7 +161,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.0 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.1 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -205,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.0 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.1 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -383,7 +383,7 @@
 
   <!-- Footer -->
 
-  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v2.3) -->
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v3.5.1) -->
   <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -454,7 +454,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.3</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.5.1</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -521,7 +521,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v3.3 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v3.5.1 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -2498,7 +2498,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v3.3 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v3.5.1 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2766,7 +2766,7 @@ function renderMajorTab() {
     ${state.majorSub === 'pub_admin' ? `
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.3 · 행정학 오라클 v2.1 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.5.1 · 행정학 오라클 v2.1 탑재</span>
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (26/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
@@ -2880,11 +2880,11 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v3.3 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
+    <!-- v3.5.1 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.3 실전 훈련장 · 26/30 테마 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.5.1 실전 훈련장 · 26/30 테마 탑재</span>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (870제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
@@ -3835,7 +3835,7 @@ async function runPwaDiagnostics() {
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.getRegistration('./');
-      rows.push(reg ? '✅ Service Worker 등록 완료 (v2.3)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v3.5.1)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
     } catch (e) {
       rows.push('⚠️ Service Worker 상태 확인 불가');
     }
@@ -4615,28 +4615,43 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   }
 });
 
-// 6) 📦 2분할 DB 로더 (v1.9 questions_core.json + questions_psat.json 병렬 로드 + 구버전 폴백)
+// 6) 📦 v3.5.1 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
+function mergeQuestionsSafely(baseList, extraList) {
+  const byId = new Map();
+  (baseList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
+  (extraList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
+  return Array.from(byId.values());
+}
+let EXTRA_PATCH_QUESTIONS = [];
+
 Promise.all([
   fetch('./db/questions_core.json').then(r => r.ok ? r.json() : null).catch(() => null),
   fetch('./db/questions_psat.json').then(r => r.ok ? r.json() : null).catch(() => null)
 ]).then(([coreData, psatData]) => {
-  const merged = [];
-  if (Array.isArray(coreData)) merged.push(...coreData);
-  if (Array.isArray(psatData)) merged.push(...psatData);
-  if (merged.length > 0) {
-    if (PA_ORACLE_QUESTIONS.length > 0) {
-      const mIds = new Set(merged.map(q => q.id));
-      PA_ORACLE_QUESTIONS.forEach(q => { if (!mIds.has(q.id)) merged.push(q); });
-    }
+  const hasCore = Array.isArray(coreData) && coreData.length > 0;
+  const hasPsat = Array.isArray(psatData) && psatData.length > 0;
+  if (hasCore) {
+    let merged = hasPsat ? coreData.concat(psatData) : coreData.slice();
+    if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
+    if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
     QUESTIONS = merged;
     render();
-    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v2.0)');
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.1)');
   } else {
     fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
       if (Array.isArray(data) && data.length > 0) {
-        QUESTIONS = data;
+        let merged = hasPsat ? data.filter(q => q.area !== 'psat').concat(psatData) : data.slice();
+        if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
+        if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
+        QUESTIONS = merged;
         render();
-        showToast('📦 전체 DB ' + data.length.toLocaleString() + '문항 로드 완료!');
+        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.1)');
+      } else if (hasPsat) {
+        let merged = psatData.slice();
+        if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
+        if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
+        QUESTIONS = merged;
+        render();
       }
     }).catch(() => {});
   }
@@ -4655,9 +4670,7 @@ fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data 
 fetch('./db/pa_oracle_v21_870.json').then(r => r.ok ? r.json() : fetch('./db/pa_oracle_v21_780.json').then(r2 => r2.ok ? r2.json() : null)).then(data => {
   if (Array.isArray(data) && data.length > 0) {
     PA_ORACLE_QUESTIONS = data;
-    const existingIds = new Set(QUESTIONS.map(q => q.id));
-    const additions = data.filter(q => !existingIds.has(q.id));
-    if (additions.length > 0) QUESTIONS = QUESTIONS.concat(additions);
+    QUESTIONS = mergeQuestionsSafely(QUESTIONS, data);
     render();
     showToast('🔮 행정학 오라클 v2.1 ' + data.length.toLocaleString() + '제(29테마) 로드 완료!');
   }
@@ -4670,9 +4683,8 @@ Promise.all([
   if (Array.isArray(c5Data)) patchList.push(...c5Data);
   if (Array.isArray(econData)) patchList.push(...econData);
   if (patchList.length > 0) {
-    const byId = new Map(QUESTIONS.map(q => [q.id, q]));
-    patchList.forEach(q => byId.set(q.id, q));
-    QUESTIONS = Array.from(byId.values());
+    EXTRA_PATCH_QUESTIONS = patchList;
+    QUESTIONS = mergeQuestionsSafely(QUESTIONS, patchList);
     render();
   }
 }).catch(() => {});
