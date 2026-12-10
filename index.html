@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.4.5 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.0 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -161,7 +161,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.4.5 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.0 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -205,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.4.5 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.0 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -2335,6 +2335,9 @@ function renderEconTheoryPanel() {
           <p class="text-[11px] text-slate-500 mt-0.5">${curDay.modeBadge} · 기준일 ${curDay.date}</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="econToggleAllModsBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200">
+            📂 모듈 전체 펼치기/접기
+          </button>
           <button type="button" data-ink-toggle="econ_theory_d${curDay.day}" class="ink-toggle-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100">
             ✏️ 이론 필기
           </button>
@@ -2416,7 +2419,6 @@ function renderEconTheoryPanel() {
                       <div class="text-[11px] font-extrabold text-rose-700">🚨 빈출 오답 함정 스위치</div>
                       ${m.traps.map(t => `<div class="text-xs text-rose-900">• ${t}</div>`).join('')}
                     </div>
-          <canvas class="q-ink-canvas" data-ink-canvas="econ_theory_d${curDay.day}"></canvas>
                   </div>
                 ` : ''}
               </div>
@@ -2443,6 +2445,7 @@ function renderEconTheoryPanel() {
             </div>
           </div>
         ` : ''}
+        <canvas class="q-ink-canvas" data-ink-canvas="econ_theory_d${curDay.day}"></canvas>
         </div>
       ` : ''}
     </section>
@@ -2767,7 +2770,7 @@ function renderMajorTab() {
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (26/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
-        <button type="button" id="jumpPaOracleBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shrink-0">🔮 오라클 780제 훈련장 →</button>
+        <button type="button" id="jumpPaOracleBtn" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition shrink-0">🔮 오라클 870제 훈련장 →</button>
       </div>
     ` : ''}
     ${state.majorSub === 'pub_admin' ? renderPubAdminSummonPanel() : ''}
@@ -2877,12 +2880,12 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v3.3 행정학 오라클 v2.1 (26/30 테마 · 780제) 실전 훈련장 -->
+    <!-- v3.3 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.3 실전 훈련장 · 26/30 테마 탑재</span>
-          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (780제) 바로 풀기</h3>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (870제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -2890,13 +2893,13 @@ function renderOracleTab() {
             const solvedTotal = PA_ORACLE_QUESTIONS.filter(q => state.answers[q.id] !== undefined).length;
             return `<span class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">풀이: ${solvedTotal.toLocaleString()} / ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제</span>`;
           })()}
-          ${PA_ORACLE_QUESTIONS.length > 0 ? `<button type="button" data-paorcday="${state.paOracleDay === 'ALL' ? 0 : 'ALL'}" class="pa-orc-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.paOracleDay === 'ALL' ? 'bg-slate-900 text-white' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${state.paOracleDay === 'ALL' ? '✕ 전체 닫기' : '🔥 780제 전체 풀기'}</button>` : ''}
+          ${PA_ORACLE_QUESTIONS.length > 0 ? `<button type="button" data-paorcday="${state.paOracleDay === 'ALL' ? 0 : 'ALL'}" class="pa-orc-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${state.paOracleDay === 'ALL' ? 'bg-slate-900 text-white' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${state.paOracleDay === 'ALL' ? '✕ 전체 닫기' : '🔥 870제 전체 풀기'}</button>` : ''}
         </div>
       </div>
 
       ${PA_ORACLE_QUESTIONS.length === 0 ? `
         <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
-          📦 <strong>db/pa_oracle_v21_780.json</strong>을 불러오는 중이거나 아직 <code>db/</code> 폴더에 업로드되지 않았습니다. (GitHub <code>db/</code> 폴더에 함께 업로드하면 780제가 자동 활성화됩니다.)
+          📦 <strong>db/pa_oracle_v21_780.json</strong>을 불러오는 중이거나 아직 <code>db/</code> 폴더에 업로드되지 않았습니다. (GitHub <code>db/</code> 폴더에 함께 업로드하면 870제가 자동 활성화됩니다.)
         </div>
       ` : `
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -2931,7 +2934,7 @@ function renderOracleTab() {
             ? PA_ORACLE_QUESTIONS
             : PA_ORACLE_QUESTIONS.filter(q => Number(q.oracleDay) === Number(state.paOracleDay));
           const activeTitle = state.paOracleDay === 'ALL'
-            ? '행정학 오라클 v2.1 전체 (780제)'
+            ? '행정학 오라클 v2.1 전체 (870제)'
             : `Day ${String(state.paOracleDay).padStart(2, '0')} · ${(activeList[0] && activeList[0].stdTheme) || ''} (${activeList.length}제)`;
           const scopeKey = `pa_oracle_day_${state.paOracleDay}`;
           const fp = filterAndPaginate(activeList, scopeKey);
@@ -3391,6 +3394,17 @@ document.getElementById('appMain').addEventListener('click', (e) => {
     return;
   }
 
+  if (e.target.closest('#econToggleAllModsBtn')) {
+    const curDay = ECON_THEORY_DAYS.find(d => d.day === state.econTheoryDay) || ECON_THEORY_DAYS[0];
+    if (curDay) {
+      if (!state.econModOpen) state.econModOpen = {};
+      const allOpen = curDay.modules.every(m => state.econModOpen[m.id]);
+      curDay.modules.forEach(m => { state.econModOpen[m.id] = !allOpen; });
+      saveState();
+      render();
+    }
+    return;
+  }
   const econModBtn = e.target.closest('.econ-mod-btn');
   if (econModBtn) {
     const mid = econModBtn.dataset.econmod;
@@ -3935,6 +3949,7 @@ const INK_PEN_PRESETS = {
 };
 let activeInkPen = 'black';
 let inkPenOnly = true;
+const activeInkKeys = new Set();
 
 function renderInkToolbarHtml(inkKey) {
   return `
@@ -3962,7 +3977,7 @@ function loadInkMap() {
 function saveInkMap(map) {
   try { localStorage.setItem('dolgyeokpig57_v2_ink', JSON.stringify(map)); } catch (e) {}
 }
-function syncInkCanvasSize(canvas) {
+function redrawInkCanvas(canvas, strokes) {
   const rect = canvas.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width));
   const h = Math.max(1, Math.round(rect.height));
@@ -3973,71 +3988,25 @@ function syncInkCanvasSize(canvas) {
   }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w, h, rect };
-}
-function redrawInkCanvas(canvas, strokes) {
-  const { ctx, w, h } = syncInkCanvasSize(canvas);
   ctx.clearRect(0, 0, w, h);
   (strokes || []).forEach(st => {
     if (!st.pts || st.pts.length === 0) return;
     ctx.save();
     ctx.strokeStyle = st.color || '#e11d48';
-    ctx.fillStyle = st.color || '#e11d48';
-    ctx.lineWidth = st.width || 2.0;
+    ctx.lineWidth = st.width || 2.2;
     ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const pts = st.pts;
-    if (pts.length === 1) {
-      ctx.beginPath();
-      ctx.arc(pts[0][0] * w, pts[0][1] * h, Math.max(0.8, (st.width || 2.0) / 2), 0, Math.PI * 2);
-      ctx.fill();
-    } else if (pts.length === 2) {
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
-      ctx.lineTo(pts[1][0] * w, pts[1][1] * h);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) * 0.5 * w;
-        const my = (pts[i][1] + pts[i + 1][1]) * 0.5 * h;
-        ctx.quadraticCurveTo(pts[i][0] * w, pts[i][1] * h, mx, my);
-      }
-      const last = pts[pts.length - 1];
-      ctx.lineTo(last[0] * w, last[1] * h);
-      ctx.stroke();
-    }
+    ctx.beginPath();
+    st.pts.forEach((pt, idx) => {
+      const x = pt[0] * w, y = pt[1] * h;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] * w + 0.5, st.pts[0][1] * h + 0.5);
+    ctx.stroke();
     ctx.restore();
   });
-}
-function drawInkDot(canvas, st, pt) {
-  const { ctx, w, h } = syncInkCanvasSize(canvas);
-  ctx.save();
-  ctx.fillStyle = st.color || '#e11d48';
-  ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
-  ctx.beginPath();
-  ctx.arc(pt[0] * w, pt[1] * h, Math.max(0.8, (st.width || 2.0) / 2), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-function drawInkSeg(canvas, st, p1, p2, rect) {
-  const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.save();
-  ctx.strokeStyle = st.color || '#e11d48';
-  ctx.lineWidth = st.width || 2.0;
-  ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(p1[0] * w, p1[1] * h);
-  ctx.lineTo(p2[0] * w, p2[1] * h);
-  ctx.stroke();
-  ctx.restore();
 }
 function findInkParts(canvas) {
   const qid = canvas.getAttribute('data-ink-canvas') || '';
@@ -4064,8 +4033,24 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     }
     requestAnimationFrame(() => redrawInkCanvas(canvas, strokes));
 
+    function syncPenBtns() {
+      document.querySelectorAll('.ink-pen-btn').forEach(other => {
+        const k = other.getAttribute('data-ink-pen');
+        const sel = k === activeInkPen;
+        if (k === 'red') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200';
+        if (k === 'blue') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200';
+        if (k === 'black') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-900 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300';
+        if (k === 'hl') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-amber-400 text-slate-900 shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300';
+        if (k === 'eraser') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-pink-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300';
+      });
+    }
+    syncPenBtns();
+
     function setInkActive(on) {
       if (on) {
+        activeInkKeys.add(qid);
+        if (activeInkPen === 'eraser') activeInkPen = 'black';
+        syncPenBtns();
         wrap.classList.add('ink-active');
         wrap.classList.toggle('ink-touch-draw', !inkPenOnly);
         bar.classList.remove('hidden');
@@ -4073,6 +4058,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
         toggleBtn.className = 'ink-toggle-btn px-2.5 py-1 rounded-lg text-xs font-extrabold border transition bg-amber-600 text-white border-amber-700 shadow-sm';
         redrawInkCanvas(canvas, strokes);
       } else {
+        activeInkKeys.delete(qid);
         wrap.classList.remove('ink-active');
         bar.classList.add('hidden');
         toggleBtn.textContent = strokes.length > 0 ? '✏️ 필기있음' : '✏️ 필기';
@@ -4083,6 +4069,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     }
 
     canvas._setInkActive = setInkActive;
+    if (activeInkKeys.has(qid)) setInkActive(true);
     toggleBtn._inkToggleFn = () => setInkActive(!wrap.classList.contains('ink-active'));
     toggleBtn.onclick = (ev) => { ev.stopPropagation(); toggleBtn._inkToggleFn(); };
     const doneBtn = bar.querySelector('[data-ink-done]');
@@ -4107,15 +4094,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     bar.querySelectorAll('.ink-pen-btn').forEach(pb => {
       pb.onclick = () => {
         activeInkPen = pb.getAttribute('data-ink-pen') || 'black';
-        document.querySelectorAll('.ink-pen-btn').forEach(other => {
-          const k = other.getAttribute('data-ink-pen');
-          const sel = k === activeInkPen;
-          if (k === 'red') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-rose-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200';
-          if (k === 'blue') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-blue-600 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-blue-700 border border-blue-200';
-          if (k === 'black') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-900 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-800 border border-slate-300';
-          if (k === 'hl') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-amber-400 text-slate-900 shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-amber-700 border border-amber-300';
-          if (k === 'eraser') other.className = sel ? 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-slate-800 text-white shadow-sm' : 'ink-pen-btn px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300';
-        });
+        syncPenBtns();
       };
     });
 
@@ -4141,19 +4120,40 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     });
 
     let drawing = false, curStroke = null, activePointerId = null, activeTouchId = null, activeInputMode = null;
-    let lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0;
+    let lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0, fingerTapStartX = 0, fingerTapStartY = 0, fingerTapStartTs = 0, fingerMoved = false;
 
-    let cachedInkRect = null;
-    function getNormPtXY(clientX, clientY, rectOverride) {
-      const rect = rectOverride || canvas.getBoundingClientRect();
+    function getNormPtXY(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
       const y = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
-      return [Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000];
+      return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
+    }
+    function ptToSegDistPx(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 <= 0.0001) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / len2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
     }
     function eraseNear(pt) {
-      const thresh = 0.032;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      const px = pt[0] * w, py = pt[1] * h;
+      const threshPx = 24;
       const before = strokes.length;
-      strokes = strokes.filter(st => !(st.pts || []).some(p => Math.hypot(p[0] - pt[0], p[1] - pt[1]) < thresh));
+      strokes = strokes.filter(st => {
+        const pts = st.pts || [];
+        if (pts.length === 0) return false;
+        if (pts.length === 1) return Math.hypot(pts[0][0] * w - px, pts[0][1] * h - py) >= threshPx;
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (ptToSegDistPx(px, py, pts[i][0] * w, pts[i][1] * h, pts[i + 1][0] * w, pts[i + 1][1] * h) < threshPx) {
+            return false;
+          }
+        }
+        return true;
+      });
       if (strokes.length !== before) {
         const m = loadInkMap();
         if (strokes.length > 0) m[qid] = strokes; else delete m[qid];
@@ -4163,8 +4163,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     }
     function beginStrokeAt(clientX, clientY) {
       drawing = true;
-      cachedInkRect = syncInkCanvasSize(canvas).rect;
-      const pt = getNormPtXY(clientX, clientY, cachedInkRect);
+      const pt = getNormPtXY(clientX, clientY);
       if (activeInkPen === 'eraser') {
         curStroke = null;
         eraseNear(pt);
@@ -4173,30 +4172,25 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       const preset = INK_PEN_PRESETS[activeInkPen] || INK_PEN_PRESETS.black;
       curStroke = { color: preset.color, width: preset.width, alpha: preset.alpha, pts: [pt] };
       strokes.push(curStroke);
-      drawInkDot(canvas, curStroke, pt);
+      redrawInkCanvas(canvas, strokes);
     }
     function extendStrokeAt(clientX, clientY) {
-      const r = cachedInkRect || (cachedInkRect = canvas.getBoundingClientRect());
-      const pt = getNormPtXY(clientX, clientY, r);
+      const pt = getNormPtXY(clientX, clientY);
       if (activeInkPen === 'eraser') {
         eraseNear(pt);
         return;
       }
       if (!curStroke) return;
-      const prev = curStroke.pts[curStroke.pts.length - 1];
-      if (Math.hypot((pt[0] - prev[0]) * r.width, (pt[1] - prev[1]) * r.height) < 2.2) return;
       curStroke.pts.push(pt);
-      drawInkSeg(canvas, curStroke, prev, pt, r);
+      redrawInkCanvas(canvas, strokes);
     }
     function commitStroke(wasPen) {
       if (wasPen) lastPenUpTs = Date.now();
       drawing = false;
       curStroke = null;
-      cachedInkRect = null;
       activePointerId = null;
       activeTouchId = null;
       activeInputMode = null;
-      redrawInkCanvas(canvas, strokes);
       const m = loadInkMap();
       if (strokes.length > 0) m[qid] = strokes; else delete m[qid];
       saveInkMap(m);
@@ -4211,9 +4205,21 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       try { (captureTarget || canvas).setPointerCapture(ev.pointerId); } catch (e) {}
       beginStrokeAt(ev.clientX, ev.clientY);
     }
+    let allowPassthroughClick = false;
     function endPointerDraw(ev) {
       if (fingerScrollId === ev.pointerId) {
         fingerScrollId = null;
+        // 펜 전용 모드에서 손가락으로 짧게 탭하면 캔버스 아래 버튼(모듈 펼치기·선지·정답보기 등)을 그대로 클릭!
+        if (inkPenOnly && ev.type === 'pointerup' && !fingerMoved && (Date.now() - fingerTapStartTs < 420)) {
+          canvas.style.setProperty('pointer-events', 'none', 'important');
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          canvas.style.removeProperty('pointer-events');
+          const clickable = under && under.closest ? under.closest('button, a, label, summary, input, [role="button"]') : null;
+          if (clickable && wrap.contains(clickable)) {
+            allowPassthroughClick = true;
+            try { clickable.click(); } finally { allowPassthroughClick = false; }
+          }
+        }
         return;
       }
       if (!drawing || activeInputMode !== 'pointer') return;
@@ -4223,14 +4229,18 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       commitStroke(ev.pointerType === 'pen');
     }
 
-    // 1) canvas 직접 포인터 이벤트 (꼬꼬돼지 v7.12.8과 100% 동일 구조)
+    // 1) canvas 직접 포인터 이벤트 (꼬꼬돼지 v7.12.8 + 펜전용 모드 손가락 탭 투과)
     canvas.addEventListener('pointerdown', (ev) => {
       if (!wrap.classList.contains('ink-active')) return;
       if (inkPenOnly && ev.pointerType === 'touch') {
         const isPalm = (ev.width > 28 || ev.height > 28);
-        if (!drawing && !isPalm && (Date.now() - lastPenUpTs > 400)) {
+        if (!drawing && !isPalm && (Date.now() - lastPenUpTs > 350)) {
           fingerScrollId = ev.pointerId;
           fingerScrollLastY = ev.clientY;
+          fingerTapStartX = ev.clientX;
+          fingerTapStartY = ev.clientY;
+          fingerTapStartTs = Date.now();
+          fingerMoved = false;
         }
         return;
       }
@@ -4239,7 +4249,8 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     });
     canvas.addEventListener('pointermove', (ev) => {
       if (inkPenOnly && ev.pointerType === 'touch') {
-        if (fingerScrollId === ev.pointerId && !drawing && (Date.now() - lastPenUpTs > 400)) {
+        if (fingerScrollId === ev.pointerId && !drawing && (Date.now() - lastPenUpTs > 350)) {
+          if (Math.hypot(ev.clientX - fingerTapStartX, ev.clientY - fingerTapStartY) > 10) fingerMoved = true;
           const dy = fingerScrollLastY - ev.clientY;
           fingerScrollLastY = ev.clientY;
           if (Math.abs(dy) > 0.5) window.scrollBy(0, dy);
@@ -4280,8 +4291,9 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
         endPointerDraw(ev);
       });
 
-      // 3) 필기 활성 중 또는 펜 필기 직후(450ms) 선지 클릭으로 화면이 리렌더되는 현상 차단
+      // 3) 펜 필기 직후 오클릭은 차단하되, 펜전용 모드의 손가락 탭 투과 클릭은 허용
       wrap.addEventListener('click', (ev) => {
+        if (allowPassthroughClick) return;
         if (wrap.classList.contains('ink-active') || (Date.now() - lastPenUpTs < 450)) {
           ev.stopPropagation();
           ev.preventDefault();
@@ -4640,14 +4652,28 @@ fetch('./db/econ_theory_days.json').then(r => r.ok ? r.json() : null).then(data 
 fetch('./db/al_mnemonics_211.json').then(r => r.ok ? r.json() : null).then(data => {
   if (Array.isArray(data) && data.length > 0) { AL_MNEMONICS = data; render(); }
 }).catch(() => {});
-fetch('./db/pa_oracle_v21_780.json').then(r => r.ok ? r.json() : null).then(data => {
+fetch('./db/pa_oracle_v21_870.json').then(r => r.ok ? r.json() : fetch('./db/pa_oracle_v21_780.json').then(r2 => r2.ok ? r2.json() : null)).then(data => {
   if (Array.isArray(data) && data.length > 0) {
     PA_ORACLE_QUESTIONS = data;
     const existingIds = new Set(QUESTIONS.map(q => q.id));
     const additions = data.filter(q => !existingIds.has(q.id));
     if (additions.length > 0) QUESTIONS = QUESTIONS.concat(additions);
     render();
-    showToast('🔮 행정학 오라클 v2.1 ' + data.length.toLocaleString() + '제(26테마) 로드 완료!');
+    showToast('🔮 행정학 오라클 v2.1 ' + data.length.toLocaleString() + '제(29테마) 로드 완료!');
+  }
+}).catch(() => {});
+Promise.all([
+  fetch('./db/const5_2021_25.json').then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('./db/econ_sks_53.json').then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([c5Data, econData]) => {
+  const patchList = [];
+  if (Array.isArray(c5Data)) patchList.push(...c5Data);
+  if (Array.isArray(econData)) patchList.push(...econData);
+  if (patchList.length > 0) {
+    const byId = new Map(QUESTIONS.map(q => [q.id, q]));
+    patchList.forEach(q => byId.set(q.id, q));
+    QUESTIONS = Array.from(byId.values());
+    render();
   }
 }).catch(() => {});
 

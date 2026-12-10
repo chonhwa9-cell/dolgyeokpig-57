@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dolgyeokpig-57-v3.4.6';
+const CACHE_NAME = 'dolgyeokpig-57-v3.5.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,13 +29,15 @@ self.addEventListener('fetch', (e) => {
   const req = e.request.mode === 'navigate'
     ? new Request(e.request.url, { cache: 'no-cache' })
     : e.request;
+  const networkPromise = fetch(req).then(res => {
+    if (res && res.status === 200 && res.type === 'basic') {
+      const clone = res.clone();
+      caches.open(CACHE_NAME).then(c => c.put(e.request, clone)).catch(() => {});
+    }
+    return res;
+  });
+  e.waitUntil(networkPromise.catch(() => {}));
   e.respondWith(
-    fetch(req).then(res => {
-      if (res && res.status === 200 && res.type === 'basic') {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put(e.request, clone)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match(e.request))
+    networkPromise.catch(() => caches.match(e.request))
   );
 });
