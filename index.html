@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.4 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.5 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -161,7 +161,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.4 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.5 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -205,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.4 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.5 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -249,6 +249,7 @@
         </button>
         <button type="button" id="themeCycleBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition" title="화면 테마 전환 (라이트/세피아/다크)">☀️</button>
         <button type="button" id="forceUpdateAppBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 transition" title="최신 버전 캐시 강제 새로고침 (학습기록 유지)">⚡갱신</button>
+        <button type="button" id="openDriveSyncBtn" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition" title="구글 드라이브 오늘의 할일·음성·슬라이드 자동 연동">☁️ 연동</button>
         <button type="button" id="pwaInstallBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-200 border border-emerald-400/50 text-xs font-extrabold transition">📲 앱 설치</button>
         <button type="button" id="openPinBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1">
           <span>🔒</span><span class="hidden sm:inline">PIN</span>
@@ -264,6 +265,7 @@
         <button type="button" data-tab="major" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">🏛️ 전공 5전선</button>
         <button type="button" data-tab="theory" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📚 단원별 이론서</button>
         <button type="button" data-tab="oracle" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">🔮 오라클 (예상테마)</button>
+        <button type="button" data-tab="today" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📅 오늘의 할일</button>
         <button type="button" data-tab="callpage" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📞 노트북LM 콜페이지</button>
         <button type="button" data-tab="radar" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
           <span>📡 오답레이더</span>
@@ -383,7 +385,7 @@
 
   <!-- Footer -->
 
-  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v3.5.4) -->
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v3.5.5) -->
   <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -425,6 +427,26 @@
   </div>
 
   <!-- v3.0 모바일·태블릿 하단 고정 네이티브 앱 탭바 (< lg) -->
+  <!-- ☁️ 구글 드라이브 오늘의 할일 자동 연동 모달 -->
+  <div id="driveSyncModal" class="hidden fixed inset-0 z-[9998] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 text-slate-900">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold flex items-center gap-1.5">☁️ 돌격돼지 드라이브 자동 연동</h3>
+        <button type="button" id="closeDriveSyncBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600">닫기</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">
+        돌격돼지 전용 Apps Script 웹앱 URL을 1회만 등록해 두면, 드라이브에 올린 <b>오늘의 할일 · 음성 강의 · 슬라이드 자료</b>가 <b>⚡갱신</b> 버튼만으로 즉시 반영됩니다.
+      </p>
+      <label class="block text-xs font-bold text-slate-700 mb-1" for="driveSyncUrlInput">Apps Script 웹앱 URL</label>
+      <input type="url" id="driveSyncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 mb-2.5" />
+      <div id="driveSyncStatusText" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-3 leading-relaxed"></div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" id="clearDriveSyncBtn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-700">연동 해제</button>
+        <button type="button" id="saveDriveSyncBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-xs font-extrabold text-slate-950 shadow-sm">저장 &amp; 즉시 동기화</button>
+      </div>
+    </div>
+  </div>
+
   <nav id="bottomAppNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-700/80 text-slate-300 shadow-2xl">
     <div class="grid grid-cols-6 max-w-2xl mx-auto px-1 pt-1.5">
       <button type="button" data-btab="psat" class="bottom-tab flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold transition active:scale-95">
@@ -454,7 +476,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.5.4</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.5.5</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -465,6 +487,7 @@
         <div>
           <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-2">추가 메뉴 바로가기</div>
           <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-dtab="today" class="drawer-tab-btn col-span-2 p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-left">📅 오늘의 할일<div class="text-[10px] font-normal text-amber-700 mt-0.5">음성 강의 · 슬라이드 · 체크리스트</div></button>
             <button type="button" data-dtab="oracle" class="drawer-tab-btn p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-extrabold text-left">🔮 오라클<div class="text-[10px] font-normal text-indigo-600 mt-0.5">예상테마 관제</div></button>
             <button type="button" data-dtab="callpage" class="drawer-tab-btn p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-extrabold text-left">📞 콜페이지<div class="text-[10px] font-normal text-emerald-600 mt-0.5">노트북LM 소환</div></button>
           </div>
@@ -521,7 +544,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v3.5.4 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v3.5.5 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -2498,7 +2521,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v3.5.4 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v3.5.5 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2766,7 +2789,7 @@ function renderMajorTab() {
     ${state.majorSub === 'pub_admin' ? `
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.5.4 · 행정학 오라클 v2.1 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.5.5 · 행정학 오라클 v2.1 탑재</span>
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (29/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
@@ -2880,11 +2903,11 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v3.5.4 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
+    <!-- v3.5.5 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.5.4 실전 훈련장 · 29/30 테마 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.5.5 실전 훈련장 · 29/30 테마 탑재</span>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (870제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
@@ -3009,6 +3032,251 @@ function renderOracleTab() {
         `;
       }).join('')}
     </div>
+  `;
+}
+
+
+const TODAY_DRIVE_URL_KEY = 'dolgyeokpig_drive_sync_url_v1';
+const TODAY_PACK_STORAGE_KEY = 'dolgyeokpig_today_pack_v1';
+const TODAY_TODOS_STATE_KEY = 'dolgyeokpig_today_todos_v1';
+let TODAY_LOCAL_AUDIO_URL = '';
+let TODAY_LOCAL_AUDIO_NAME = '';
+let TODAY_LOCAL_SLIDE_URL = '';
+let TODAY_LOCAL_SLIDE_NAME = '';
+let TODAY_SLIDE_IDX = 0;
+let TODAY_SLIDE_FRAME_H = 520;
+
+function getTodayDriveUrl() {
+  try { return (localStorage.getItem(TODAY_DRIVE_URL_KEY) || '').trim(); } catch(e) { return ''; }
+}
+function getTodayPack() {
+  try {
+    const raw = localStorage.getItem(TODAY_PACK_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    date: getTodayKey(),
+    title: '오늘의 집중 학습 (드라이브 연동 대기)',
+    summary: '전용 드라이브 폴더를 연결하거나 아래 [로컬 파일 바로 열기]로 NotebookLM 음성·슬라이드 파일을 바로 불러올 수 있습니다.',
+    audioUrl: '',
+    audioName: '',
+    slidePreviewUrl: '',
+    slideName: '',
+    slides: [
+      {
+        title: '1. 아키텍처 & 슬라이드 카드 사용법',
+        bullets: [
+          '구글 드라이브 연동 후 ⚡갱신을 누르면 최신 PDF 슬라이드와 음성 강의가 자동으로 들어옵니다.',
+          '텍스트 기반 아키텍처 카드가 함께 올라온 경우 좌우 버튼과 🔊 음성 읽기로 바로 복습할 수 있습니다.'
+        ],
+        note: '팁: 연동 전에도 아래 파일 선택 버튼으로 아이패드에 저장된 음성(.mp3/.wav/.m4a)과 슬라이드(.pdf)를 바로 재생할 수 있습니다.'
+      }
+    ],
+    todos: [
+      { id: 'sample-1', tag: '음성', text: '오늘의 아키텍처 음성 강의 1회 정주행' },
+      { id: 'sample-2', tag: '슬라이드', text: '핵심 슬라이드 자료 정독 및 쟁점 체크' },
+      { id: 'sample-3', tag: '문제', text: '연계 기출·OX 30제 풀고 오답레이더 등록' }
+    ]
+  };
+}
+function saveTodayPack(pack) {
+  try { localStorage.setItem(TODAY_PACK_STORAGE_KEY, JSON.stringify(pack)); } catch(e) {}
+}
+function getTodayTodosState() {
+  try { return JSON.parse(localStorage.getItem(TODAY_TODOS_STATE_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveTodayTodosState(obj) {
+  try { localStorage.setItem(TODAY_TODOS_STATE_KEY, JSON.stringify(obj)); } catch(e) {}
+}
+function updateDolgyeokDriveBadge() {
+  const btn = document.getElementById('openDriveSyncBtn');
+  if (!btn) return;
+  const active = !!getTodayDriveUrl();
+  btn.textContent = active ? '☁️ 연동ON' : '☁️ 연동';
+  btn.className = active
+    ? 'px-2 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 border border-cyan-400 text-xs font-bold text-white transition'
+    : 'px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition';
+}
+function renderDolgyeokDriveStatus() {
+  const el = document.getElementById('driveSyncStatusText');
+  if (!el) return;
+  const url = getTodayDriveUrl();
+  const pack = getTodayPack();
+  if (!url) {
+    el.innerHTML = '현재 <b>드라이브 미연동</b> 상태입니다. (로컬 파일 열기 및 자체 할일 관리는 즉시 사용 가능)';
+  } else {
+    el.innerHTML = `✅ <b>드라이브 연동 활성</b><br/>현재 적용: <b>${escapeHtml(pack.title || '오늘의 할일')}</b> (${escapeHtml(pack.date || '')})`;
+  }
+}
+async function fetchDolgyeokDriveSync(url) {
+  const sep = url.includes('?') ? '&' : '?';
+  const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (!data || data.ok === false) throw new Error((data && data.error) || 'Invalid Drive response');
+  if (data.dailyPack && typeof data.dailyPack === 'object') {
+    saveTodayPack(data.dailyPack);
+    TODAY_SLIDE_IDX = 0;
+  }
+  if (Array.isArray(data.extraQuestions) && data.extraQuestions.length) {
+    EXTRA_PATCH_QUESTIONS = data.extraQuestions;
+    QUESTIONS = mergeQuestionsSafely(QUESTIONS, EXTRA_PATCH_QUESTIONS);
+  }
+  return data;
+}
+
+function renderTodayTab() {
+  const pack = getTodayPack();
+  const todoState = getTodayTodosState();
+  const customTodos = Array.isArray(todoState._custom) ? todoState._custom : [];
+  const allTodos = (Array.isArray(pack.todos) ? pack.todos : []).concat(customTodos);
+  const doneCount = allTodos.filter(t => !!todoState[t.id]).length;
+  const pct = allTodos.length ? Math.round((doneCount / allTodos.length) * 100) : 0;
+
+  const activeAudioUrl = TODAY_LOCAL_AUDIO_URL || pack.audioUrl || '';
+  const activeAudioName = TODAY_LOCAL_AUDIO_NAME || pack.audioName || '연결된 음성 파일 없음';
+  const activeSlideUrl = TODAY_LOCAL_SLIDE_URL || pack.slidePreviewUrl || '';
+  const activeSlideName = TODAY_LOCAL_SLIDE_NAME || pack.slideName || '';
+  const slides = Array.isArray(pack.slides) ? pack.slides : [];
+  const safeIdx = slides.length ? Math.max(0, Math.min(TODAY_SLIDE_IDX, slides.length - 1)) : 0;
+  const curSlide = slides[safeIdx] || null;
+
+  return `
+  <div class="space-y-4">
+    <!-- 상단 배너 -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white rounded-2xl p-4 sm:p-5 border border-amber-500/30 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">📅 오늘의 할일</span>
+            <span class="text-xs text-amber-200 font-bold">${escapeHtml(pack.date || getTodayKey())}</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold">${escapeHtml(pack.title || '오늘의 집중 학습')}</h2>
+          ${pack.summary ? `<p class="text-xs text-slate-300 mt-1 leading-relaxed">${escapeHtml(pack.summary)}</p>` : ''}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="todaySyncNowBtn" class="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold shadow-sm">☁️ 드라이브 새로고침</button>
+          <label class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">
+            🎵 음성 열기
+            <input type="file" id="todayLocalAudioInput" accept="audio/*" class="hidden" />
+          </label>
+          <label class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">
+            📊 슬라이드(PDF) 열기
+            <input type="file" id="todayLocalSlideInput" accept="application/pdf,image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🎧 음성 강의 플레이어 -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🎧</span>
+          <h3 class="text-sm font-extrabold text-slate-900">음성 강의 플레이어</h3>
+          <span class="text-xs font-semibold text-slate-500">${escapeHtml(activeAudioName)}</span>
+        </div>
+        ${activeAudioUrl && !activeAudioUrl.startsWith('blob:') ? `<a href="${escapeHtml(activeAudioUrl)}" target="_blank" rel="noopener" class="text-xs font-bold text-cyan-700 hover:underline">드라이브 원본 열기 ↗</a>` : ''}
+      </div>
+      ${activeAudioUrl ? `
+        <audio id="todayAudioPlayer" controls preload="metadata" src="${escapeHtml(activeAudioUrl)}" class="w-full mb-2.5"></audio>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-aseek="-15" class="today-audio-seek px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">⏪ -15초</button>
+          <button type="button" data-aseek="15" class="today-audio-seek px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">+15초 ⏩</button>
+          <span class="text-[11px] text-slate-400 mx-1">|</span>
+          ${[0.8, 1.0, 1.25, 1.5, 2.0].map(sp => `<button type="button" data-aspeed="${sp}" class="today-audio-speed px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900">${sp}x</button>`).join('')}
+        </div>
+      ` : `
+        <div class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
+          아직 연결된 음성 강의가 없습니다. 상단 <b>[🎵 음성 열기]</b>로 파일을 바로 불러오거나 드라이브를 연동하세요.
+        </div>
+      `}
+    </div>
+
+    <!-- 📊 슬라이드 자료 & 아키텍처 카드 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">📊</span>
+            <h3 class="text-sm font-extrabold text-slate-900">슬라이드 자료</h3>
+            ${activeSlideName ? `<span class="text-xs text-slate-500 font-semibold">${escapeHtml(activeSlideName)}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="todaySlideHeightToggle" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">↕️ 높이 전환</button>
+            ${activeSlideUrl && !activeSlideUrl.startsWith('blob:') ? `<a href="${escapeHtml(activeSlideUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-cyan-700">새 창 ↗</a>` : ''}
+          </div>
+        </div>
+        ${activeSlideUrl ? `
+          <iframe src="${escapeHtml(activeSlideUrl)}" class="w-full rounded-xl border border-slate-200 bg-slate-50" style="height:${TODAY_SLIDE_FRAME_H}px" allow="autoplay"></iframe>
+        ` : `
+          <div class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500 flex-1 flex items-center justify-center">
+            연결된 슬라이드 PDF가 없습니다. 상단 <b>[📊 슬라이드(PDF) 열기]</b>로 바로 열거나 드라이브를 연동하세요.
+          </div>
+        `}
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🧩</span>
+            <h3 class="text-sm font-extrabold text-slate-900">아키텍처 요약 카드</h3>
+            <span class="text-xs font-bold text-amber-700">${slides.length ? `${safeIdx + 1} / ${slides.length}` : '0 / 0'}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="todaySlidePrevBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">◀</button>
+            <button type="button" id="todaySlideNextBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">▶</button>
+            <button type="button" id="todaySlideSpeakBtn" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-xs font-bold text-emerald-800">🔊 듣기</button>
+          </div>
+        </div>
+        ${curSlide ? `
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200 p-4 flex-1">
+            <div class="text-sm font-extrabold text-slate-900 mb-2">${escapeHtml(curSlide.title || '')}</div>
+            <ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4 leading-relaxed">
+              ${(curSlide.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+            </ul>
+            ${curSlide.note ? `<div class="mt-3 p-2.5 rounded-lg bg-white border border-amber-200 text-[11px] text-slate-600 leading-relaxed">💡 ${escapeHtml(curSlide.note)}</div>` : ''}
+          </div>
+        ` : `<div class="text-xs text-slate-500 p-4">등록된 아키텍처 카드가 없습니다.</div>`}
+      </div>
+    </div>
+
+    <!-- ✅ 오늘의 할일 체크리스트 -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">✅</span>
+          <h3 class="text-sm font-extrabold text-slate-900">오늘의 할일 체크리스트</h3>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${doneCount} / ${allTodos.length} 완료 (${pct}%)</span>
+        </div>
+        <div class="w-full sm:w-48 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
+        </div>
+      </div>
+
+      <div class="space-y-2 mb-3">
+        ${allTodos.map(t => {
+          const checked = !!todoState[t.id];
+          const isCustom = String(t.id).startsWith('custom-');
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+              <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                <input type="checkbox" data-todoid="${escapeHtml(t.id)}" class="today-todo-chk w-4 h-4 accent-emerald-600 rounded" ${checked ? 'checked' : ''} />
+                ${t.tag ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0">${escapeHtml(t.tag)}</span>` : ''}
+                <span class="text-xs font-semibold ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.text)}</span>
+              </label>
+              ${isCustom ? `<button type="button" data-deltodo="${escapeHtml(t.id)}" class="today-todo-del px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50">삭제</button>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <form id="todayTodoAddForm" class="flex gap-2">
+        <input type="text" id="todayTodoInput" placeholder="직접 오늘 할일 추가 (예: 행정법 기출 20제 복습)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">+ 추가</button>
+      </form>
+    </div>
+  </div>
   `;
 }
 
@@ -3172,6 +3440,7 @@ function render() {
   else if (state.tab === 'major') main.innerHTML = renderMajorTab();
   else if (state.tab === 'theory') main.innerHTML = renderTheoryTab();
   else if (state.tab === 'oracle') main.innerHTML = renderOracleTab();
+  else if (state.tab === 'today') main.innerHTML = renderTodayTab();
   else if (state.tab === 'callpage') main.innerHTML = renderCallPageTab();
   else if (state.tab === 'radar') main.innerHTML = renderRadarTab();
 
@@ -3835,7 +4104,7 @@ async function runPwaDiagnostics() {
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.getRegistration('./');
-      rows.push(reg ? '✅ Service Worker 등록 완료 (v3.5.4)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v3.5.5)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
     } catch (e) {
       rows.push('⚠️ Service Worker 상태 확인 불가');
     }
@@ -4708,7 +4977,175 @@ document.getElementById('themeCycleBtn')?.addEventListener('click', () => {
   render();
 });
 
+updateDolgyeokDriveBadge();
+document.getElementById('openDriveSyncBtn')?.addEventListener('click', () => {
+  const inp = document.getElementById('driveSyncUrlInput');
+  if (inp) inp.value = getTodayDriveUrl();
+  renderDolgyeokDriveStatus();
+  document.getElementById('driveSyncModal')?.classList.remove('hidden');
+});
+document.getElementById('closeDriveSyncBtn')?.addEventListener('click', () => {
+  document.getElementById('driveSyncModal')?.classList.add('hidden');
+});
+document.getElementById('clearDriveSyncBtn')?.addEventListener('click', () => {
+  try { localStorage.removeItem(TODAY_DRIVE_URL_KEY); } catch(e) {}
+  const inp = document.getElementById('driveSyncUrlInput');
+  if (inp) inp.value = '';
+  updateDolgyeokDriveBadge();
+  renderDolgyeokDriveStatus();
+  showToast('☁️ 드라이브 연동을 해제했습니다.');
+});
+document.getElementById('saveDriveSyncBtn')?.addEventListener('click', async () => {
+  const val = (document.getElementById('driveSyncUrlInput')?.value || '').trim();
+  if (!val || !/^https:\/\/script\.google\.com\//.test(val)) {
+    showToast('⚠️ https://script.google.com/... 형식의 웹앱 URL을 입력해 주세요.');
+    return;
+  }
+  try { localStorage.setItem(TODAY_DRIVE_URL_KEY, val); } catch(e) {}
+  updateDolgyeokDriveBadge();
+  showToast('☁️ 드라이브에서 오늘의 할일을 가져오는 중...');
+  try {
+    await fetchDolgyeokDriveSync(val);
+    renderDolgyeokDriveStatus();
+    render();
+    showToast('✅ 오늘의 할일 & 자료 동기화 완료!');
+  } catch(err) {
+    renderDolgyeokDriveStatus();
+    showToast('⚠️ 동기화 실패: ' + (err && err.message ? err.message : 'URL/권한 확인'));
+  }
+});
+
+document.getElementById('appMain').addEventListener('click', async (e) => {
+  if (e.target.closest('#todaySyncNowBtn')) {
+    const url = getTodayDriveUrl();
+    if (!url) {
+      document.getElementById('openDriveSyncBtn')?.click();
+      return;
+    }
+    showToast('☁️ 드라이브 오늘의 할일 동기화 중...');
+    try {
+      await fetchDolgyeokDriveSync(url);
+      render();
+      showToast('✅ 오늘의 할일 최신화 완료!');
+    } catch(err) {
+      showToast('⚠️ 동기화 실패: 네트워크 또는 URL을 확인해 주세요.');
+    }
+    return;
+  }
+  const seekBtn = e.target.closest('.today-audio-seek');
+  if (seekBtn) {
+    const aud = document.getElementById('todayAudioPlayer');
+    if (aud) aud.currentTime = Math.max(0, (aud.currentTime || 0) + Number(seekBtn.dataset.aseek || 0));
+    return;
+  }
+  const spBtn = e.target.closest('.today-audio-speed');
+  if (spBtn) {
+    const aud = document.getElementById('todayAudioPlayer');
+    if (aud) {
+      aud.playbackRate = Number(spBtn.dataset.aspeed || 1);
+      showToast('🎧 재생 속도 ' + aud.playbackRate + 'x');
+    }
+    return;
+  }
+  if (e.target.closest('#todaySlideHeightToggle')) {
+    TODAY_SLIDE_FRAME_H = TODAY_SLIDE_FRAME_H === 520 ? 760 : 520;
+    render();
+    return;
+  }
+  if (e.target.closest('#todaySlidePrevBtn')) {
+    const slides = getTodayPack().slides || [];
+    if (slides.length) { TODAY_SLIDE_IDX = (TODAY_SLIDE_IDX - 1 + slides.length) % slides.length; render(); }
+    return;
+  }
+  if (e.target.closest('#todaySlideNextBtn')) {
+    const slides = getTodayPack().slides || [];
+    if (slides.length) { TODAY_SLIDE_IDX = (TODAY_SLIDE_IDX + 1) % slides.length; render(); }
+    return;
+  }
+  if (e.target.closest('#todaySlideSpeakBtn')) {
+    const slides = getTodayPack().slides || [];
+    const cur = slides[TODAY_SLIDE_IDX];
+    if (cur && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const text = [cur.title || ''].concat(cur.bullets || []).concat(cur.note ? [cur.note] : []).join('. ');
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+      showToast('🔊 아키텍처 카드 음성 읽기 시작');
+    }
+    return;
+  }
+  const delBtn = e.target.closest('.today-todo-del');
+  if (delBtn) {
+    const id = delBtn.dataset.deltodo;
+    const st = getTodayTodosState();
+    st._custom = (st._custom || []).filter(x => x.id !== id);
+    delete st[id];
+    saveTodayTodosState(st);
+    render();
+    return;
+  }
+});
+
+document.getElementById('appMain').addEventListener('change', (e) => {
+  if (e.target && e.target.classList.contains('today-todo-chk')) {
+    const st = getTodayTodosState();
+    st[e.target.dataset.todoid] = e.target.checked;
+    saveTodayTodosState(st);
+    render();
+    return;
+  }
+  if (e.target && e.target.id === 'todayLocalAudioInput') {
+    const file = e.target.files && e.target.files[0];
+    if (file) {
+      if (TODAY_LOCAL_AUDIO_URL) URL.revokeObjectURL(TODAY_LOCAL_AUDIO_URL);
+      TODAY_LOCAL_AUDIO_URL = URL.createObjectURL(file);
+      TODAY_LOCAL_AUDIO_NAME = file.name;
+      render();
+      showToast('🎵 음성 파일 연결 완료: ' + file.name);
+    }
+    return;
+  }
+  if (e.target && e.target.id === 'todayLocalSlideInput') {
+    const file = e.target.files && e.target.files[0];
+    if (file) {
+      if (TODAY_LOCAL_SLIDE_URL) URL.revokeObjectURL(TODAY_LOCAL_SLIDE_URL);
+      TODAY_LOCAL_SLIDE_URL = URL.createObjectURL(file);
+      TODAY_LOCAL_SLIDE_NAME = file.name;
+      render();
+      showToast('📊 슬라이드 파일 연결 완료: ' + file.name);
+    }
+    return;
+  }
+});
+
+document.getElementById('appMain').addEventListener('submit', (e) => {
+  if (e.target && e.target.id === 'todayTodoAddForm') {
+    e.preventDefault();
+    const inp = document.getElementById('todayTodoInput');
+    const txt = (inp && inp.value || '').trim();
+    if (!txt) return;
+    const st = getTodayTodosState();
+    st._custom = st._custom || [];
+    st._custom.push({ id: 'custom-' + Date.now(), tag: '직접', text: txt });
+    saveTodayTodosState(st);
+    render();
+    showToast('✅ 오늘의 할일이 추가되었습니다.');
+  }
+});
+
 document.getElementById('forceUpdateAppBtn')?.addEventListener('click', async () => {
+  const driveUrl = getTodayDriveUrl();
+  if (driveUrl) {
+    showToast('☁️ 드라이브 오늘의 할일 & 최신 자료 동기화 중...');
+    try {
+      await fetchDolgyeokDriveSync(driveUrl);
+      render();
+      showToast('⚡ 드라이브 동기화 완료!');
+      return;
+    } catch(e) {}
+  }
   showToast('⚡ 최신 버전 확인 및 캐시 강제 새로고침 중...');
   try {
     if ('caches' in window) {
@@ -4772,7 +5209,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   }
 });
 
-// 6) 📦 v3.5.4 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
+// 6) 📦 v3.5.5 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
 function mergeQuestionsSafely(baseList, extraList) {
   const byId = new Map();
   (baseList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
@@ -4793,7 +5230,7 @@ Promise.all([
     if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
     QUESTIONS = merged;
     render();
-    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.4)');
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.5)');
   } else {
     fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
       if (Array.isArray(data) && data.length > 0) {
@@ -4802,7 +5239,7 @@ Promise.all([
         if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
         QUESTIONS = merged;
         render();
-        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.4)');
+        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.5)');
       } else if (hasPsat) {
         let merged = psatData.slice();
         if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
