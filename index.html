@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.7 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v3.5.8 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -161,7 +161,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.7 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v3.5.8 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -205,7 +205,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.7 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v3.5.8 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -266,6 +266,7 @@
         <button type="button" data-tab="theory" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📚 단원별 이론서</button>
         <button type="button" data-tab="oracle" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">🔮 오라클 (예상테마)</button>
         <button type="button" data-tab="today" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📅 오늘의 할일</button>
+        <button type="button" data-tab="comm" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">💬 소통창구</button>
         <button type="button" data-tab="callpage" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">📞 노트북LM 콜페이지</button>
         <button type="button" data-tab="radar" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
           <span>📡 오답레이더</span>
@@ -385,7 +386,7 @@
 
   <!-- Footer -->
 
-  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v3.5.7) -->
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v3.5.8) -->
   <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -476,7 +477,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.5.7</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v3.5.8</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -487,7 +488,8 @@
         <div>
           <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-2">추가 메뉴 바로가기</div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-dtab="today" class="drawer-tab-btn col-span-2 p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-left">📅 오늘의 할일<div class="text-[10px] font-normal text-amber-700 mt-0.5">음성 강의 · 슬라이드 · 체크리스트</div></button>
+            <button type="button" data-dtab="today" class="drawer-tab-btn p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-left">📅 오늘의 할일<div class="text-[10px] font-normal text-amber-700 mt-0.5">음성·슬라이드·문제지</div></button>
+            <button type="button" data-dtab="comm" class="drawer-tab-btn p-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-cyan-950 font-extrabold text-left">💬 소통창구<div class="text-[10px] font-normal text-cyan-700 mt-0.5">즉석질문·우체통</div></button>
             <button type="button" data-dtab="oracle" class="drawer-tab-btn p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-extrabold text-left">🔮 오라클<div class="text-[10px] font-normal text-indigo-600 mt-0.5">예상테마 관제</div></button>
             <button type="button" data-dtab="callpage" class="drawer-tab-btn p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-extrabold text-left">📞 콜페이지<div class="text-[10px] font-normal text-emerald-600 mt-0.5">노트북LM 소환</div></button>
           </div>
@@ -544,7 +546,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v3.5.7 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v3.5.8 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -2521,7 +2523,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v3.5.7 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v3.5.8 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2789,7 +2791,7 @@ function renderMajorTab() {
     ${state.majorSub === 'pub_admin' ? `
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.5.7 · 행정학 오라클 v2.1 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v3.5.8 · 행정학 오라클 v2.1 탑재</span>
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (29/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
@@ -2903,11 +2905,11 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v3.5.7 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
+    <!-- v3.5.8 행정학 오라클 v2.1 (29/30 테마 · 870제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.5.7 실전 훈련장 · 29/30 테마 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v3.5.8 실전 훈련장 · 29/30 테마 탑재</span>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (870제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
@@ -3135,7 +3137,172 @@ async function fetchDolgyeokDriveSync(url) {
     EXTRA_PATCH_QUESTIONS = data.extraQuestions;
     QUESTIONS = mergeQuestionsSafely(QUESTIONS, EXTRA_PATCH_QUESTIONS);
   }
+  if (typeof data.hasGeminiKey === 'boolean') DOLGYEOK_SERVER_HAS_GKEY = data.hasGeminiKey;
+  if (Array.isArray(data.outbox)) {
+    const box = getDolgyeokMailBox();
+    box.outbox = data.outbox;
+    saveDolgyeokMailBox(box);
+  }
   return data;
+}
+
+
+const DOLGYEOK_TODAY_Q_KEY = 'dolgyeokpig_today_qplan_v1';
+const DOLGYEOK_CHAT_KEY = 'dolgyeokpig_comm_chat_v1';
+const DOLGYEOK_MAIL_KEY = 'dolgyeokpig_comm_mail_v1';
+const DOLGYEOK_LOCAL_GKEY = 'dolgyeokpig_local_gkey_v1';
+let DOLGYEOK_SERVER_HAS_GKEY = false;
+
+function getDolgyeokTodayQPlan() {
+  try {
+    const raw = localStorage.getItem(DOLGYEOK_TODAY_Q_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { planText: '헌법 10, 행정법 10, 행정학 10', questionIds: [] };
+}
+function saveDolgyeokTodayQPlan(obj) {
+  try { localStorage.setItem(DOLGYEOK_TODAY_Q_KEY, JSON.stringify(obj)); } catch(e) {}
+}
+function getDolgyeokChatHistory() {
+  try { return JSON.parse(localStorage.getItem(DOLGYEOK_CHAT_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveDolgyeokChatHistory(arr) {
+  try { localStorage.setItem(DOLGYEOK_CHAT_KEY, JSON.stringify(arr.slice(-30))); } catch(e) {}
+}
+function getDolgyeokMailBox() {
+  try { return JSON.parse(localStorage.getItem(DOLGYEOK_MAIL_KEY) || '{"sent":[],"outbox":[]}'); } catch(e) { return { sent: [], outbox: [] }; }
+}
+function saveDolgyeokMailBox(box) {
+  try { localStorage.setItem(DOLGYEOK_MAIL_KEY, JSON.stringify(box)); } catch(e) {}
+}
+function getDolgyeokLocalGKey() {
+  try { return (localStorage.getItem(DOLGYEOK_LOCAL_GKEY) || '').trim(); } catch(e) { return ''; }
+}
+
+function buildDolgyeokTodayQuestions(planText) {
+  const txt = String(planText || '').trim();
+  const rules = [
+    { re: /(헌법|const)\s*(\d+)/i, fn: q => q.area === 'const', def: 10 },
+    { re: /(행정법|행법|요플|admin_law)\s*(\d+)/i, fn: q => q.area === 'major' && (q.sub === 'admin_law_gen' || q.sub === 'admin_law_spec'), def: 10 },
+    { re: /(행정학|행학|오라클|pub_admin)\s*(\d+)/i, fn: q => q.area === 'major' && q.sub === 'pub_admin', def: 10 },
+    { re: /(경제학|경제|econ)\s*(\d+)/i, fn: q => q.area === 'major' && q.sub === 'econ', def: 5 },
+    { re: /(지방자치|지자론|지방|local)\s*(\d+)/i, fn: q => q.area === 'major' && q.sub === 'local_gov', def: 5 },
+    { re: /(psat|피셋|자료|상황|언어)\s*(\d+)/i, fn: q => q.area === 'psat', def: 5 },
+    { re: /(오답|복습|레이더|wrong)\s*(\d+)/i, fn: q => state.wrongIds[q.id] && !state.wrongIds[q.id].resolved, def: 10 }
+  ];
+  const picked = [];
+  const used = new Set();
+  let matchedAny = false;
+  rules.forEach(r => {
+    const m = txt.match(r.re);
+    if (!m) return;
+    matchedAny = true;
+    const count = Math.max(1, Math.min(50, Number(m[2]) || r.def));
+    const pool = QUESTIONS.filter(q => r.fn(q) && !used.has(q.id));
+    const unsolved = pool.filter(q => state.answers[q.id] === undefined);
+    const solved = pool.filter(q => state.answers[q.id] !== undefined);
+    unsolved.concat(solved).slice(0, count).forEach(q => { used.add(q.id); picked.push(q.id); });
+  });
+  if (!matchedAny) {
+    QUESTIONS.filter(q => state.answers[q.id] === undefined).slice(0, 15).forEach(q => picked.push(q.id));
+  }
+  return picked;
+}
+
+function renderCommTab() {
+  const chat = getDolgyeokChatHistory();
+  const mail = getDolgyeokMailBox();
+  const localKey = getDolgyeokLocalGKey();
+  const recentWrong = Object.entries(state.wrongIds).filter(([, v]) => !v.resolved).slice(0, 5);
+
+  return `
+  <div class="space-y-4">
+    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-cyan-950 text-white rounded-2xl p-4 sm:p-5 border border-cyan-500/30 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-extrabold">💬 돌격돼지 직접 소통창구</span>
+          <h2 class="text-lg sm:text-xl font-extrabold mt-1">공부 막힘 즉시 해결 &amp; 드라이브 비서 우체통</h2>
+          <p class="text-xs text-cyan-100 mt-0.5">Apps Script 서버에 API 키를 저장해 두면 <b>어떤 기기에서 열어도 키 입력 없이</b> 바로 질문할 수 있습니다.</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg ${DOLGYEOK_SERVER_HAS_GKEY ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-200' : 'bg-amber-500/20 border border-amber-400/40 text-amber-200'} text-[11px] font-bold">
+          ${DOLGYEOK_SERVER_HAS_GKEY ? '🔒 서버 AI 키 연결됨 (전 기기 공용)' : (localKey ? '🔑 기기 임시 키 사용 중' : '⚙️ 서버 AI 키 대기')}
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- ① 즉석 질문 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">⚡ 즉석 질문하기 (2초 실시간 답변)</h3>
+          <button type="button" id="toggleDolgyeokLocalKeyBtn" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600">⚙️ 기기 예비키</button>
+        </div>
+
+        <div id="dolgyeokLocalKeyBox" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="text-[11px] text-amber-900">Apps Script 서버에 키를 넣기 전 임시로 기기에서만 테스트할 때 사용합니다.</div>
+          <div class="flex gap-2">
+            <input type="password" id="dolgyeokLocalKeyInput" value="${escapeHtml(localKey)}" placeholder="AIza..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 text-xs font-mono" />
+            <button type="button" id="saveDolgyeokLocalKeyBtn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">저장</button>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-[240px] max-h-[380px] overflow-y-auto space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 mb-3 text-xs">
+          ${chat.length ? chat.map(m => `
+            <div class="p-2.5 rounded-xl ${m.role === 'user' ? 'bg-slate-900 text-white ml-6' : 'bg-white border border-slate-200 text-slate-800 mr-6'}">
+              <div class="text-[10px] font-extrabold opacity-75 mb-1">${m.role === 'user' ? '🙋 나' : '🐗 제미나이'}</div>
+              <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
+            </div>
+          `).join('') : '<div class="text-slate-400 text-center py-10">헌법·행정법·행정학·경제학·PSAT 궁금한 점을 편하게 물어보세요!</div>'}
+        </div>
+
+        ${recentWrong.length ? `
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <span class="text-[10px] font-bold text-slate-500">오답 바로 묻기:</span>
+            ${recentWrong.map(([qid]) => `<button type="button" data-daskqid="${escapeHtml(qid)}" class="dolgyeok-ask-wrong px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold text-rose-700">${escapeHtml(qid)}</button>`).join('')}
+          </div>
+        ` : ''}
+
+        <form id="dolgyeokCommChatForm" class="flex gap-2">
+          <input type="text" id="dolgyeokCommChatInput" placeholder="질문을 입력하세요..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">전송</button>
+        </form>
+      </div>
+
+      <!-- ② 비서 우체통 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">📮 비서 우체통 (자료 제작 · 수정 요청)</h3>
+          <button type="button" id="dolgyeokMailSyncBtn" class="px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-900 text-[11px] font-bold">🔄 답장함 확인</button>
+        </div>
+        <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">
+          *"이 문제 해설 보강 필요"*, *"내일 오늘의 할일에 경제학 탄력성 넣어줘"* 등을 보내두면 드라이브 우체통(dolgyeok_inbox.json)에 저장됩니다.
+        </p>
+
+        <form id="dolgyeokMailForm" class="space-y-2 mb-3">
+          <textarea id="dolgyeokMailInput" rows="3" placeholder="요청하실 자료나 불편한 점을 자유롭게 적어주세요..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">📤 드라이브 우체통으로 보내기</button>
+          </div>
+        </form>
+
+        <div class="space-y-2 flex-1 max-h-[260px] overflow-y-auto text-xs">
+          ${(mail.outbox || []).map(o => `
+            <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-slate-800">
+              <div class="text-[10px] font-extrabold text-cyan-800 mb-1">📩 도착한 답장 (${escapeHtml(o.at || '')})</div>
+              <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(o.text || '')}</div>
+            </div>
+          `).join('')}
+          ${(mail.sent || []).slice().reverse().slice(0, 5).map(s => `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
+              <div class="text-[10px] font-bold text-slate-400 mb-0.5">📤 보낸 요청 (${escapeHtml(s.at || '')}) · ${escapeHtml(s.status || '전송됨')}</div>
+              <div class="whitespace-pre-wrap">${escapeHtml(s.text || '')}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
 }
 
 function renderTodayTab() {
@@ -3253,6 +3420,38 @@ function renderTodayTab() {
         ` : `<div class="text-xs text-slate-500 p-4">등록된 아키텍처 카드가 없습니다.</div>`}
       </div>
     </div>
+
+    <!-- 🎯 오늘의 통합 문제지 (한 화면 바로 풀기 · 오답레이더 자동저장) -->
+    ${(() => {
+      const qp = getDolgyeokTodayQPlan();
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      const todayQs = (qp.questionIds || []).map(id => qMap.get(id)).filter(Boolean);
+      const solvedToday = todayQs.filter(q => state.answers[q.id] !== undefined).length;
+      return `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">🎯 오늘의 통합 문제지 (${solvedToday} / ${todayQs.length}문항)</h3>
+            <p class="text-[11px] text-slate-500">과목을 섞어 한 화면에서 바로 풀고 틀린 문제는 오답레이더에 자동 저장됩니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-dpreset="헌법 10, 행정법 10, 행정학 10" class="dolgyeok-preset-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-800">🎯 기본 3과목(30제)</button>
+            <button type="button" data-dpreset="PSAT 10, 경제학 10" class="dolgyeok-preset-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-800">📊 PSAT+경제(20제)</button>
+            <button type="button" data-dpreset="오답 15" class="dolgyeok-preset-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700">🔥 오답복습(15제)</button>
+          </div>
+        </div>
+        <form id="dolgyeokTodayQForm" class="flex flex-wrap gap-2 mb-4">
+          <input type="text" id="dolgyeokTodayQInput" value="${escapeHtml(qp.planText || '')}" placeholder="예: 헌법 10, 행정법 10, 행정학 10, 경제학 5, PSAT 5, 오답 5" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">⚡ 오늘 문제지 짜기</button>
+        </form>
+        ${todayQs.length ? `
+          <div class="grid ${state.layoutMode === '2col' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'} gap-4 mb-4">
+            ${todayQs.map(q => renderQuestionCard(q, 'today_set')).join('')}
+          </div>
+          ${renderBatchBar(todayQs, 'today_set', '오늘의 문제지')}
+        ` : `<div class="p-5 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">위 프리셋이나 입력창으로 오늘 분량을 지정하면 바로 이곳에 문제지가 펼쳐집니다.</div>`}
+      </div>`;
+    })()}
 
     <!-- ✅ 오늘의 할일 체크리스트 -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
@@ -3454,6 +3653,7 @@ function render() {
   else if (state.tab === 'theory') main.innerHTML = renderTheoryTab();
   else if (state.tab === 'oracle') main.innerHTML = renderOracleTab();
   else if (state.tab === 'today') main.innerHTML = renderTodayTab();
+  else if (state.tab === 'comm') main.innerHTML = renderCommTab();
   else if (state.tab === 'callpage') main.innerHTML = renderCallPageTab();
   else if (state.tab === 'radar') main.innerHTML = renderRadarTab();
 
@@ -4117,7 +4317,7 @@ async function runPwaDiagnostics() {
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.getRegistration('./');
-      rows.push(reg ? '✅ Service Worker 등록 완료 (v3.5.7)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v3.5.8)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
     } catch (e) {
       rows.push('⚠️ Service Worker 상태 확인 불가');
     }
@@ -5156,19 +5356,166 @@ document.getElementById('appMain').addEventListener('submit', (e) => {
   }
 });
 
+document.getElementById('appMain').addEventListener('click', async (e) => {
+  const pBtn = e.target.closest('.dolgyeok-preset-btn');
+  if (pBtn) {
+    const qp = getDolgyeokTodayQPlan();
+    qp.planText = pBtn.dataset.dpreset;
+    qp.questionIds = buildDolgyeokTodayQuestions(qp.planText);
+    saveDolgyeokTodayQPlan(qp);
+    render();
+    showToast('⚡ 오늘 문제지 ' + qp.questionIds.length + '문항 편성 완료!');
+    return;
+  }
+  if (e.target.closest('#toggleDolgyeokLocalKeyBtn')) {
+    document.getElementById('dolgyeokLocalKeyBox')?.classList.toggle('hidden');
+    return;
+  }
+  if (e.target.closest('#saveDolgyeokLocalKeyBtn')) {
+    const k = (document.getElementById('dolgyeokLocalKeyInput')?.value || '').trim();
+    try { localStorage.setItem(DOLGYEOK_LOCAL_GKEY, k); } catch(err) {}
+    showToast(k ? '🔑 기기 임시 키 저장 완료!' : '🔑 기기 임시 키 제거 완료');
+    render();
+    return;
+  }
+  const askW = e.target.closest('.dolgyeok-ask-wrong');
+  if (askW) {
+    const qid = askW.dataset.daskqid;
+    const q = QUESTIONS.find(x => x.id === qid);
+    const inp = document.getElementById('dolgyeokCommChatInput');
+    if (q && inp) {
+      inp.value = `[${q.id}] "${String(q.stem || '').slice(0, 80)}..." 이 문제 핵심 함정과 정답 이유를 쉽게 설명해줘.`;
+      inp.focus();
+    }
+    return;
+  }
+  if (e.target.closest('#dolgyeokMailSyncBtn')) {
+    const url = getTodayDriveUrl();
+    if (!url) { document.getElementById('openDriveSyncBtn')?.click(); return; }
+    showToast('🔄 드라이브 답장함 확인 중...');
+    try {
+      await fetchDolgyeokDriveSync(url);
+      render();
+      showToast('✅ 답장함 확인 완료!');
+    } catch(err) {
+      showToast('⚠️ 동기화 실패: URL/네트워크를 확인해 주세요.');
+    }
+    return;
+  }
+});
+
+document.getElementById('appMain').addEventListener('submit', async (e) => {
+  if (e.target && e.target.id === 'dolgyeokTodayQForm') {
+    e.preventDefault();
+    const txt = (document.getElementById('dolgyeokTodayQInput')?.value || '').trim();
+    const qp = getDolgyeokTodayQPlan();
+    qp.planText = txt;
+    qp.questionIds = buildDolgyeokTodayQuestions(txt);
+    saveDolgyeokTodayQPlan(qp);
+    render();
+    showToast('⚡ 오늘 문제지 ' + qp.questionIds.length + '문항 편성 완료!');
+    return;
+  }
+  if (e.target && e.target.id === 'dolgyeokCommChatForm') {
+    e.preventDefault();
+    const inp = document.getElementById('dolgyeokCommChatInput');
+    const qText = (inp && inp.value || '').trim();
+    if (!qText) return;
+    const chat = getDolgyeokChatHistory();
+    chat.push({ role: 'user', text: qText });
+    saveDolgyeokChatHistory(chat);
+    inp.value = '';
+    render();
+    showToast('🤖 답변 생성 중...');
+
+    const driveUrl = getTodayDriveUrl();
+    const localKey = getDolgyeokLocalGKey();
+    try {
+      let ans = '';
+      if (driveUrl) {
+        const res = await fetch(driveUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'chat', prompt: qText })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.answer) {
+          ans = data.answer;
+          DOLGYEOK_SERVER_HAS_GKEY = true;
+        } else if (data && data.needKey && localKey) {
+          // fallback to local key
+        } else {
+          throw new Error((data && data.error) || '서버 AI 키 미등록');
+        }
+      }
+      if (!ans) {
+        if (!localKey) throw new Error('Apps Script 스크립트 속성에 GEMINI_API_KEY를 등록하거나 ⚙️ 기기 예비키를 입력해 주세요.');
+        const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(localKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: '너는 5·7급 공무원 시험(PSAT·헌법·행정법·행정학·경제학·지방자치론) 전문 튜터야. 핵심만 명확하고 친절하게 한국어로 답해줘.\\n\\n질문: ' + qText }] }]
+          })
+        });
+        const j = await resp.json();
+        ans = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
+          ? j.candidates[0].content.parts.map(p => p.text || '').join('')
+          : ((j && j.error && j.error.message) || '응답 실패');
+      }
+      const next = getDolgyeokChatHistory();
+      next.push({ role: 'model', text: ans });
+      saveDolgyeokChatHistory(next);
+      render();
+    } catch(err) {
+      const next = getDolgyeokChatHistory();
+      next.push({ role: 'model', text: '⚠️ ' + (err && err.message ? err.message : '연결 오류') });
+      saveDolgyeokChatHistory(next);
+      render();
+    }
+    return;
+  }
+  if (e.target && e.target.id === 'dolgyeokMailForm') {
+    e.preventDefault();
+    const inp = document.getElementById('dolgyeokMailInput');
+    const msg = (inp && inp.value || '').trim();
+    if (!msg) return;
+    const url = getTodayDriveUrl();
+    const nowStr = new Date().toLocaleString('ko-KR', { hour12: false });
+    const box = getDolgyeokMailBox();
+    if (!url) {
+      box.sent.push({ at: nowStr, text: msg, status: '드라이브 미연동' });
+      saveDolgyeokMailBox(box);
+      inp.value = '';
+      render();
+      return;
+    }
+    showToast('📤 드라이브 우체통으로 전송 중...');
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'inbox', app: 'dolgyeok', at: nowStr, text: msg })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      box.sent.push({ at: nowStr, text: msg, status: '드라이브 전송 완료' });
+      saveDolgyeokMailBox(box);
+      inp.value = '';
+      render();
+      showToast('📤 드라이브 우체통 전송 완료!');
+    } catch(err) {
+      box.sent.push({ at: nowStr, text: msg, status: '전송 실패(Apps Script 업데이트 확인)' });
+      saveDolgyeokMailBox(box);
+      render();
+      showToast('⚠️ 우체통 전송 실패: Apps Script 새 버전 배포 여부를 확인해 주세요.');
+    }
+  }
+});
+
 document.getElementById('forceUpdateAppBtn')?.addEventListener('click', async () => {
   const driveUrl = getTodayDriveUrl();
-  if (driveUrl) {
-    showToast('☁️ 드라이브 오늘의 할일 & 최신 자료 동기화 중...');
-    try {
-      await fetchDolgyeokDriveSync(driveUrl);
-      render();
-      showToast('⚡ 드라이브 동기화 완료!');
-      return;
-    } catch(e) {}
-  }
-  showToast('⚡ 최신 버전 확인 및 캐시 강제 새로고침 중...');
+  showToast('⚡ 최신 버전 & 드라이브 자료 확인 중...');
   try {
+    if (driveUrl) await fetchDolgyeokDriveSync(driveUrl).catch(() => {});
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.map(k => caches.delete(k)));
@@ -5178,7 +5525,11 @@ document.getElementById('forceUpdateAppBtn')?.addEventListener('click', async ()
       await Promise.all(regs.map(r => r.update().catch(() => {})));
     }
   } catch (e) {}
-  setTimeout(() => location.reload(true), 250);
+  setTimeout(() => {
+    const u = new URL(location.href);
+    u.searchParams.set('v', String(Date.now()));
+    location.replace(u.toString());
+  }, 250);
 });
 
 document.addEventListener('change', (e) => {
@@ -5230,7 +5581,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   }
 });
 
-// 6) 📦 v3.5.7 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
+// 6) 📦 v3.5.8 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
 function mergeQuestionsSafely(baseList, extraList) {
   const byId = new Map();
   (baseList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
@@ -5251,7 +5602,7 @@ Promise.all([
     if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
     QUESTIONS = merged;
     render();
-    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.7)');
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.8)');
   } else {
     fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
       if (Array.isArray(data) && data.length > 0) {
@@ -5260,7 +5611,7 @@ Promise.all([
         if (EXTRA_PATCH_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, EXTRA_PATCH_QUESTIONS);
         QUESTIONS = merged;
         render();
-        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.7)');
+        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v3.5.8)');
       } else if (hasPsat) {
         let merged = psatData.slice();
         if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
