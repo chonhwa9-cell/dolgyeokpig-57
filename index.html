@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v4.0.0 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v4.0.1 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -152,7 +152,17 @@
     @media print {
       #bottomAppNav, #appDrawer, #ttsFloatingBar, #appSplash { display: none !important; }
     }
-  </style>
+  
+  /* === 기계식 아날로그 스톱워치 (v4.0.1) === */
+  #mechSwWidget { touch-action: none; user-select: none; -webkit-user-select: none; }
+  #mechSwCrown:active .msw-crown-cap { transform: translateY(3px); }
+  #mechSwLapBtn:active .msw-pusher-l { transform: translate(2px, 2px); }
+  #mechSwResetBtn:active .msw-pusher-r { transform: translate(-2px, 2px); }
+  .msw-crown-cap, .msw-pusher-l, .msw-pusher-r { transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1); transform-box: fill-box; }
+  .msw-dial-shadow { filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.45)); }
+  #mechSwWidget.msw-running #mswLiveDot { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); }
+
+</style>
 
 </head>
 <body class="min-h-screen flex flex-col">
@@ -161,7 +171,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v4.0.0 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v4.0.1 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -205,7 +215,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v4.0.0 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v4.0.1 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -213,6 +223,7 @@
 
       <!-- Mobile/Tablet Compact App Bar Controls (< lg) -->
       <div class="flex lg:hidden items-center gap-1.5">
+        <button type="button" id="mobileMechSwBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-extrabold text-rose-200 active:scale-95 transition" title="기계식 스톱워치 열기/닫기">⏱️</button>
         <button type="button" id="mobileDailyBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-xs font-extrabold text-emerald-200 flex items-center gap-1 active:scale-95 transition">
           <span>📅</span><span id="mobileDailyBadge">0제</span>
         </button>
@@ -238,6 +249,7 @@
         </div>
 
         <!-- v2.0 꼬꼬돼지 v7.10 풀형식 헤더 유틸 -->
+        <button type="button" id="openMechSwBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-xs font-bold text-rose-200 flex items-center gap-1 transition" title="기계식 아날로그 스톱워치 열기/닫기"><span>⏱️</span><span class="hidden sm:inline">스톱워치</span></button>
         <button type="button" id="openDailyLogBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 flex items-center gap-1 transition" title="일일 학습 기록 & 연속 스트릭">
           <span>📅</span><span id="headerDailyBadge">오늘 0제</span>
         </button>
@@ -386,7 +398,7 @@
 
   <!-- Footer -->
 
-  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v4.0.0) -->
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v4.0.1) -->
   <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -477,7 +489,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v4.0.0</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v4.0.1</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -546,7 +558,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v4.0.0 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v4.0.1 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -2523,7 +2535,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v4.0.0 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v4.0.1 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2791,7 +2803,7 @@ function renderMajorTab() {
     ${state.majorSub === 'pub_admin' ? `
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v4.0.0 · 행정학 오라클 v2.1 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v4.0.1 · 행정학 오라클 v2.1 탑재</span>
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (30/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
@@ -2905,11 +2917,11 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v4.0.0 행정학 오라클 v2.1 (30/30 테마 · 900제) 실전 훈련장 -->
+    <!-- v4.0.1 행정학 오라클 v2.1 (30/30 테마 · 900제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v4.0.0 실전 훈련장 · 30/30 테마 완전체 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v4.0.1 실전 훈련장 · 30/30 테마 완전체 탑재</span>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (900제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
@@ -4374,7 +4386,7 @@ async function runPwaDiagnostics() {
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.getRegistration('./');
-      rows.push(reg ? '✅ Service Worker 등록 완료 (v4.0.0)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v4.0.1)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
     } catch (e) {
       rows.push('⚠️ Service Worker 상태 확인 불가');
     }
@@ -5641,7 +5653,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   }
 });
 
-// 6) 📦 v4.0.0 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
+// 6) 📦 v4.0.1 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
 function mergeQuestionsSafely(baseList, extraList) {
   const byId = new Map();
   (baseList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
@@ -5663,7 +5675,7 @@ Promise.all([
     if (DRIVE_SYNC_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, DRIVE_SYNC_QUESTIONS);
     QUESTIONS = merged;
     render();
-    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.0.0)');
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.0.1)');
   } else {
     fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
       if (Array.isArray(data) && data.length > 0) {
@@ -5673,7 +5685,7 @@ Promise.all([
     if (DRIVE_SYNC_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, DRIVE_SYNC_QUESTIONS);
         QUESTIONS = merged;
         render();
-        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.0.0)');
+        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.0.1)');
       } else if (hasPsat) {
         let merged = psatData.slice();
         if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
@@ -5927,5 +5939,380 @@ if (appMainEl) {
 loadState();
 render();
 </script>
+
+<!-- === 기계식 아날로그 스톱워치 플로팅 위젯 (v4.0.1) === -->
+<div id="mechSwWidget" class="hidden fixed z-[9990] right-4 bottom-20 w-[238px] rounded-3xl bg-slate-900/95 border border-slate-700/90 shadow-2xl p-3 text-slate-100 backdrop-blur-md">
+  <div id="mechSwDragBar" class="flex items-center justify-between gap-1 mb-1.5 cursor-grab active:cursor-grabbing px-1">
+    <div class="flex items-center gap-1.5">
+      <span id="mswLiveDot" class="w-2 h-2 rounded-full bg-slate-500 transition"></span>
+      <span class="text-[11px] font-extrabold tracking-wide text-amber-200">CHRONO · 기계식</span>
+    </div>
+    <div class="flex items-center gap-1">
+      <button type="button" id="mswModeBtn" class="px-1.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200" title="부드러운 스윕 / 1초 틱택 전환">스윕</button>
+      <button type="button" id="mswSoundBtn" class="px-1.5 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-slate-200" title="기계식 찰칵 소리 켜기/끄기">🔊</button>
+      <button type="button" id="mswCloseBtn" class="px-1.5 py-0.5 rounded-md bg-slate-800 hover:bg-rose-600/80 border border-slate-600 text-[10px] font-bold text-slate-200" title="닫기">✕</button>
+    </div>
+  </div>
+
+  <div class="flex flex-col items-center">
+    <svg id="mechSwSvg" viewBox="0 0 220 242" class="w-[210px] h-[231px] msw-dial-shadow overflow-visible">
+      <defs>
+        <linearGradient id="mswBezelGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#64748b"/>
+          <stop offset="35%" stop-color="#1e293b"/>
+          <stop offset="70%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#475569"/>
+        </linearGradient>
+        <radialGradient id="mswDialGrad" cx="50%" cy="40%" r="65%">
+          <stop offset="0%" stop-color="#fffdf8"/>
+          <stop offset="78%" stop-color="#f5efe2"/>
+          <stop offset="100%" stop-color="#e5dcc8"/>
+        </radialGradient>
+        <linearGradient id="mswSteelGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#94a3b8"/>
+          <stop offset="50%" stop-color="#f1f5f9"/>
+          <stop offset="100%" stop-color="#64748b"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 상단 좌측: LAP 푸셔 -->
+      <g id="mechSwLapBtn" style="cursor:pointer;">
+        <title>LAP 기록</title>
+        <g class="msw-pusher-l" transform="rotate(-38 110 132)">
+          <rect x="103" y="18" width="14" height="16" rx="2" fill="url(#mswSteelGrad)" stroke="#334155" stroke-width="1"/>
+          <rect x="97" y="10" width="26" height="10" rx="3" fill="url(#mswSteelGrad)" stroke="#334155" stroke-width="1.2"/>
+        </g>
+      </g>
+
+      <!-- 상단 우측: RESET 푸셔 -->
+      <g id="mechSwResetBtn" style="cursor:pointer;">
+        <title>리셋 (초기화)</title>
+        <g class="msw-pusher-r" transform="rotate(38 110 132)">
+          <rect x="103" y="18" width="14" height="16" rx="2" fill="url(#mswSteelGrad)" stroke="#334155" stroke-width="1"/>
+          <rect x="97" y="10" width="26" height="10" rx="3" fill="#f87171" stroke="#7f1d1d" stroke-width="1.2"/>
+        </g>
+      </g>
+
+      <!-- 상단 중앙: 크라운 (시작 / 정지) -->
+      <g id="mechSwCrown" style="cursor:pointer;">
+        <title>크라운: 시작 / 정지</title>
+        <rect x="102" y="20" width="16" height="18" rx="2" fill="url(#mswSteelGrad)" stroke="#334155" stroke-width="1"/>
+        <g class="msw-crown-cap">
+          <rect x="91" y="6" width="38" height="16" rx="4" fill="url(#mswSteelGrad)" stroke="#1e293b" stroke-width="1.4"/>
+          <line x1="97" y1="7" x2="97" y2="21" stroke="#475569" stroke-width="1"/>
+          <line x1="103" y1="7" x2="103" y2="21" stroke="#475569" stroke-width="1"/>
+          <line x1="110" y1="7" x2="110" y2="21" stroke="#475569" stroke-width="1"/>
+          <line x1="117" y1="7" x2="117" y2="21" stroke="#475569" stroke-width="1"/>
+          <line x1="123" y1="7" x2="123" y2="21" stroke="#475569" stroke-width="1"/>
+        </g>
+      </g>
+
+      <!-- 베젤 & 다이얼 -->
+      <circle cx="110" cy="132" r="98" fill="url(#mswBezelGrad)" stroke="#0f172a" stroke-width="2"/>
+      <circle cx="110" cy="132" r="89" fill="#0f172a"/>
+      <circle cx="110" cy="132" r="86" fill="url(#mswDialGrad)" stroke="#cbd5e1" stroke-width="1"/>
+
+      <!-- 눈금(JS로 정밀 생성) -->
+      <g id="mswTicks"></g>
+
+      <!-- 30분 서브 다이얼 (12시 방향) -->
+      <g transform="translate(110 92)">
+        <circle cx="0" cy="0" r="24" fill="#efe7d6" stroke="#94a3b8" stroke-width="1.1"/>
+        <g id="mswSubTicks"></g>
+        <text x="0" y="13" text-anchor="middle" font-size="6.5" font-weight="800" fill="#64748b">MIN</text>
+        <g id="mswMinHand" transform="rotate(0)">
+          <line x1="0" y1="5" x2="0" y2="-19" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round"/>
+        </g>
+        <circle cx="0" cy="0" r="2.6" fill="#0f172a"/>
+      </g>
+
+      <!-- 하단 디지털 보조 창 (6시 방향) -->
+      <rect x="70" y="156" width="80" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.1"/>
+      <text id="mswDigital" x="110" y="171.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="900" fill="#fef3c7">00:00.0</text>
+      <text x="110" y="147" text-anchor="middle" font-size="6.5" font-weight="900" letter-spacing="1.2" fill="#475569">DOLGYEOK</text>
+
+      <!-- 메인 빨간 초침 -->
+      <g id="mswSecHand" transform="rotate(0 110 132)">
+        <line x1="110" y1="154" x2="110" y2="54" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="110" cy="146" r="3.4" fill="#dc2626"/>
+      </g>
+
+      <!-- 중앙 축 캡 -->
+      <circle cx="110" cy="132" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.2"/>
+      <circle cx="110" cy="132" r="2" fill="#f87171"/>
+    </svg>
+
+    <!-- 버튼 보조 라벨 (직관적 터치 지원) -->
+    <div class="grid grid-cols-3 gap-1.5 w-full mt-1">
+      <button type="button" id="mswStartPauseBtn" class="py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black active:scale-95 transition">시작</button>
+      <button type="button" id="mswLapQuickBtn" class="py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 text-[11px] font-extrabold active:scale-95 transition">LAP</button>
+      <button type="button" id="mswResetQuickBtn" class="py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 text-[11px] font-extrabold active:scale-95 transition">리셋</button>
+    </div>
+
+    <div id="mswLapList" class="hidden w-full mt-2 max-h-24 overflow-y-auto space-y-1 pr-0.5 text-[10px] font-mono"></div>
+  </div>
+</div>
+
+<script>
+(function initMechStopwatch() {
+  const widget = document.getElementById('mechSwWidget');
+  if (!widget) return;
+
+  const LS_KEY = 'dp_mech_sw_v1';
+  const ticksG = document.getElementById('mswTicks');
+  const subTicksG = document.getElementById('mswSubTicks');
+  const secHand = document.getElementById('mswSecHand');
+  const minHand = document.getElementById('mswMinHand');
+  const digitalEl = document.getElementById('mswDigital');
+  const modeBtn = document.getElementById('mswModeBtn');
+  const soundBtn = document.getElementById('mswSoundBtn');
+  const startPauseBtn = document.getElementById('mswStartPauseBtn');
+  const lapListEl = document.getElementById('mswLapList');
+
+  // 정밀 눈금 생성 (60초 메인 다이얼 + 30분 서브 다이얼)
+  if (ticksG && !ticksG.childNodes.length) {
+    const ns = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 60; i++) {
+      const ang = (i * 6 - 90) * Math.PI / 180;
+      const major = (i % 5 === 0);
+      const rOut = 83, rIn = major ? 73 : 78;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', (110 + Math.cos(ang) * rIn).toFixed(2));
+      line.setAttribute('y1', (132 + Math.sin(ang) * rIn).toFixed(2));
+      line.setAttribute('x2', (110 + Math.cos(ang) * rOut).toFixed(2));
+      line.setAttribute('y2', (132 + Math.sin(ang) * rOut).toFixed(2));
+      line.setAttribute('stroke', major ? '#0f172a' : '#64748b');
+      line.setAttribute('stroke-width', major ? '2.1' : '0.9');
+      ticksG.appendChild(line);
+
+      if (major) {
+        const num = i === 0 ? '60' : String(i);
+        const rTxt = 63.5;
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', (110 + Math.cos(ang) * rTxt).toFixed(2));
+        txt.setAttribute('y', (132 + Math.sin(ang) * rTxt + 3.2).toFixed(2));
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', i === 0 ? '9.5' : '8.5');
+        txt.setAttribute('font-weight', '900');
+        txt.setAttribute('fill', i === 0 ? '#dc2626' : '#1e293b');
+        txt.textContent = num;
+        ticksG.appendChild(txt);
+      }
+    }
+    for (let i = 0; i < 30; i++) {
+      const ang = (i * 12 - 90) * Math.PI / 180;
+      const major = (i % 5 === 0);
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', (Math.cos(ang) * (major ? 17.5 : 19.5)).toFixed(2));
+      line.setAttribute('y1', (Math.sin(ang) * (major ? 17.5 : 19.5)).toFixed(2));
+      line.setAttribute('x2', (Math.cos(ang) * 22).toFixed(2));
+      line.setAttribute('y2', (Math.sin(ang) * 22).toFixed(2));
+      line.setAttribute('stroke', major ? '#0f172a' : '#94a3b8');
+      line.setAttribute('stroke-width', major ? '1.3' : '0.7');
+      subTicksG.appendChild(line);
+      if (i % 10 === 0) {
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', (Math.cos(ang) * 12.2).toFixed(2));
+        lbl.setAttribute('y', (Math.sin(ang) * 12.2 + 2.2).toFixed(2));
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('font-size', '5.8');
+        lbl.setAttribute('font-weight', '800');
+        lbl.setAttribute('fill', '#334155');
+        lbl.textContent = i === 0 ? '30' : String(i);
+        subTicksG.appendChild(lbl);
+      }
+    }
+  }
+
+  let st = {
+    running: false,
+    accumMs: 0,
+    startedAt: 0,
+    sweep: true,
+    sound: true,
+    laps: [],
+    open: false,
+    posX: null,
+    posY: null
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (saved && typeof saved === 'object') st = Object.assign(st, saved);
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  // Web Audio 기계식 찰칵 클릭음
+  let audioCtx = null;
+  function playMechClick(kind) {
+    if (!st.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      const f = kind === 'reset' ? 1400 : (kind === 'lap' ? 1150 : (kind === 'start' ? 1650 : 920));
+      osc.frequency.setValueAtTime(f, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.032);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    } catch (e) {}
+  }
+
+  function getElapsedMs() {
+    return st.accumMs + (st.running ? Math.max(0, Date.now() - st.startedAt) : 0);
+  }
+
+  function fmt(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    const d = Math.floor((ms % 1000) / 100);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${d}`;
+  }
+
+  function renderLaps() {
+    if (!st.laps.length) {
+      lapListEl.classList.add('hidden');
+      lapListEl.innerHTML = '';
+      return;
+    }
+    lapListEl.classList.remove('hidden');
+    lapListEl.innerHTML = st.laps.slice(0, 12).map((ms, idx) => {
+      const no = st.laps.length - idx;
+      return `<div class="flex items-center justify-between px-2 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700/80"><span class="text-slate-400">LAP ${String(no).padStart(2, '0')}</span><span class="text-amber-200 font-bold">${fmt(ms)}</span></div>`;
+    }).join('');
+  }
+
+  function paint() {
+    const ms = getElapsedMs();
+    const rawSec = ms / 1000;
+    const secForDial = st.sweep ? (rawSec % 60) : (Math.floor(rawSec) % 60);
+    const minForDial = (rawSec / 60) % 30;
+    if (secHand) secHand.setAttribute('transform', `rotate(${(secForDial * 6).toFixed(2)} 110 132)`);
+    if (minHand) minHand.setAttribute('transform', `rotate(${(minForDial * 12).toFixed(2)})`);
+    if (digitalEl) digitalEl.textContent = fmt(ms);
+  }
+
+  function syncUi() {
+    widget.classList.toggle('hidden', !st.open);
+    widget.classList.toggle('msw-running', st.running);
+    if (modeBtn) modeBtn.textContent = st.sweep ? '스윕' : '틱택';
+    if (soundBtn) soundBtn.textContent = st.sound ? '🔊' : '🔇';
+    if (startPauseBtn) {
+      startPauseBtn.textContent = st.running ? '정지' : (st.accumMs > 0 ? '재개' : '시작');
+      startPauseBtn.className = st.running
+        ? 'py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black active:scale-95 transition'
+        : 'py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black active:scale-95 transition';
+    }
+    if (st.posX !== null && st.posY !== null) {
+      widget.style.left = Math.max(8, Math.min(window.innerWidth - 246, st.posX)) + 'px';
+      widget.style.top = Math.max(8, Math.min(window.innerHeight - 120, st.posY)) + 'px';
+      widget.style.right = 'auto';
+      widget.style.bottom = 'auto';
+    }
+    renderLaps();
+    paint();
+  }
+
+  let rafId = null;
+  function tick() {
+    paint();
+    if (st.running && st.open) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+    }
+  }
+  function ensureLoop() {
+    if (st.running && st.open && !rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function toggleStartPause() {
+    if (st.running) {
+      st.accumMs = getElapsedMs();
+      st.running = false;
+      playMechClick('stop');
+    } else {
+      st.startedAt = Date.now();
+      st.running = true;
+      playMechClick('start');
+    }
+    save();
+    syncUi();
+    ensureLoop();
+  }
+  function doReset() {
+    st.running = false;
+    st.accumMs = 0;
+    st.startedAt = 0;
+    st.laps = [];
+    playMechClick('reset');
+    save();
+    syncUi();
+  }
+  function doLap() {
+    const ms = getElapsedMs();
+    if (ms <= 0) return;
+    st.laps.unshift(ms);
+    if (st.laps.length > 30) st.laps.pop();
+    playMechClick('lap');
+    save();
+    renderLaps();
+  }
+  function toggleOpen() {
+    st.open = !st.open;
+    save();
+    syncUi();
+    ensureLoop();
+  }
+
+  document.getElementById('openMechSwBtn')?.addEventListener('click', toggleOpen);
+  document.getElementById('mobileMechSwBtn')?.addEventListener('click', toggleOpen);
+  document.getElementById('mswCloseBtn')?.addEventListener('click', () => { st.open = false; save(); syncUi(); });
+  document.getElementById('mechSwCrown')?.addEventListener('click', toggleStartPause);
+  document.getElementById('mswStartPauseBtn')?.addEventListener('click', toggleStartPause);
+  document.getElementById('mechSwResetBtn')?.addEventListener('click', doReset);
+  document.getElementById('mswResetQuickBtn')?.addEventListener('click', doReset);
+  document.getElementById('mechSwLapBtn')?.addEventListener('click', doLap);
+  document.getElementById('mswLapQuickBtn')?.addEventListener('click', doLap);
+  modeBtn?.addEventListener('click', () => { st.sweep = !st.sweep; save(); syncUi(); });
+  soundBtn?.addEventListener('click', () => { st.sound = !st.sound; save(); syncUi(); if (st.sound) playMechClick('lap'); });
+
+  // 드래그 이동 (마우스 + 터치)
+  const dragBar = document.getElementById('mechSwDragBar');
+  let drag = null;
+  dragBar?.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const rect = widget.getBoundingClientRect();
+    drag = { sx: e.clientX, sy: e.clientY, ox: rect.left, oy: rect.top };
+    dragBar.setPointerCapture?.(e.pointerId);
+  });
+  dragBar?.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    st.posX = Math.max(8, Math.min(window.innerWidth - 246, drag.ox + (e.clientX - drag.sx)));
+    st.posY = Math.max(8, Math.min(window.innerHeight - 120, drag.oy + (e.clientY - drag.sy)));
+    widget.style.left = st.posX + 'px';
+    widget.style.top = st.posY + 'px';
+    widget.style.right = 'auto';
+    widget.style.bottom = 'auto';
+  });
+  dragBar?.addEventListener('pointerup', () => { if (drag) { drag = null; save(); } });
+
+  syncUi();
+  ensureLoop();
+})();
+</script>
+
 </body>
 </html>
