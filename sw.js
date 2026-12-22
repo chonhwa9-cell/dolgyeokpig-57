@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dolgyeokpig-57-v4.1.0';
+const CACHE_NAME = 'dolgyeokpig-57-v4.1.1';
 const PRESERVED_CACHES = [CACHE_NAME, 'dolgyeok-drive-cache-v1'];
 const CORE_ASSETS = [
   './',
