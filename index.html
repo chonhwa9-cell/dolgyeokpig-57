@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v4.0.2 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v4.1.0 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -153,7 +153,13 @@
       #bottomAppNav, #appDrawer, #ttsFloatingBar, #appSplash { display: none !important; }
     }
   
-  /* === 기계식 아날로그 스톱워치 (v4.0.2) === */
+  /* === 수험 관제탑 v4.1.0 === */
+  .ct-cal-cell { min-height: 76px; transition: background-color 0.14s ease; }
+  @media (max-width: 640px) { .ct-cal-cell { min-height: 58px; } }
+  .ct-cal-cell.ct-sel { box-shadow: inset 0 0 0 2px #f59e0b; background-color: rgba(245, 158, 11, 0.08); }
+  body.theme-dark .ct-cal-cell { background-color: #1e293b; border-color: #334155; }
+  body.theme-dark .ct-cal-cell.ct-sel { background-color: rgba(245, 158, 11, 0.16); }
+  /* === 기계식 아날로그 스톱워치 (v4.1.0) === */
   #mechSwWidget { touch-action: none; user-select: none; -webkit-user-select: none; }
   #mechSwCrown:active .msw-crown-cap { transform: translateY(3px); }
   #mechSwLapBtn:active .msw-pusher-l { transform: translate(2px, 2px); }
@@ -162,7 +168,21 @@
   .msw-dial-shadow { filter: drop-shadow(0 10px 22px rgba(2, 6, 23, 0.45)); }
   #mechSwWidget.msw-running #mswLiveDot { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); }
 
-</style>
+
+    /* iPad Apple Pencil & Selection Lock */
+    .choice-btn, .grade-btn, .drill-choice-btn {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      touch-action: manipulation !important;
+    }
+    .choice-btn *, .grade-btn *, .drill-choice-btn * {
+      pointer-events: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
+
+  </style>
 
 </head>
 <body class="min-h-screen flex flex-col">
@@ -171,7 +191,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v4.0.2 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v4.1.0 Native App · 아이패드·검정펜 최적화</div>
   </div>
 
   <!-- Toast Notification -->
@@ -215,7 +235,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v4.0.2 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v4.1.0 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -283,6 +303,11 @@
         <button type="button" data-tab="radar" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
           <span>📡 오답레이더</span>
           <span id="radarBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-extrabold">0</span>
+        </button>
+        <button type="button" data-tab="tower" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition">🧭 관제탑</button>
+        <button type="button" data-tab="keung" class="main-tab shrink-0 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>🐽 킁킁이</span>
+          <span id="keungBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500 text-slate-950 font-extrabold">1</span>
         </button>
       </div>
     </nav>
@@ -398,7 +423,7 @@
 
   <!-- Footer -->
 
-  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v4.0.2) -->
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v4.1.0) -->
   <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -489,7 +514,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v4.0.2</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v4.1.0</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -500,6 +525,8 @@
         <div>
           <div class="text-[11px] font-extrabold text-slate-400 uppercase mb-2">추가 메뉴 바로가기</div>
           <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-dtab="tower" class="drawer-tab-btn col-span-2 p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950 font-extrabold text-left">🧭 수험 관제탑 (5·7·9급 · 전투사슴)<div class="text-[10px] font-normal text-rose-700 mt-0.5">원서접수 · D-Day · 캘린더 · 구글연동</div></button>
+            <button type="button" data-dtab="keung" class="drawer-tab-btn col-span-2 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 font-extrabold text-left">🐽 킁킁이 실시간 검색레이더<div class="text-[10px] font-normal text-emerald-700 mt-0.5">개정법령 · 판례 · 추록 · 신유형 · 인사처 이슈</div></button>
             <button type="button" data-dtab="today" class="drawer-tab-btn p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-left">📅 오늘의 할일<div class="text-[10px] font-normal text-amber-700 mt-0.5">음성·슬라이드·문제지</div></button>
             <button type="button" data-dtab="comm" class="drawer-tab-btn p-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-cyan-950 font-extrabold text-left">💬 소통창구<div class="text-[10px] font-normal text-cyan-700 mt-0.5">즉석질문·우체통</div></button>
             <button type="button" data-dtab="oracle" class="drawer-tab-btn p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-extrabold text-left">🔮 오라클<div class="text-[10px] font-normal text-indigo-600 mt-0.5">예상테마 관제</div></button>
@@ -558,7 +585,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v4.0.2 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v4.1.0 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -2535,7 +2562,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v4.0.2 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v4.1.0 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2803,7 +2830,7 @@ function renderMajorTab() {
     ${state.majorSub === 'pub_admin' ? `
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v4.0.2 · 행정학 오라클 v2.1 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v4.1.0 · 행정학 오라클 v2.1 탑재</span>
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (30/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
@@ -2917,11 +2944,11 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v4.0.2 행정학 오라클 v2.1 (30/30 테마 · 900제) 실전 훈련장 -->
+    <!-- v4.1.0 행정학 오라클 v2.1 (30/30 테마 · 900제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v4.0.2 실전 훈련장 · 30/30 테마 완전체 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v4.1.0 실전 훈련장 · 30/30 테마 완전체 탑재</span>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (900제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
@@ -3725,6 +3752,8 @@ function render() {
   else if (state.tab === 'comm') main.innerHTML = renderCommTab();
   else if (state.tab === 'callpage') main.innerHTML = renderCallPageTab();
   else if (state.tab === 'radar') main.innerHTML = renderRadarTab();
+  else if (state.tab === 'tower') { main.innerHTML = renderTowerTab(); bindTowerEvents(); }
+    else if (state.tab === 'keung') { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
 
   // Re-bind oracle add form if on oracle tab
   const orcForm = document.getElementById('oracleAddForm');
@@ -4050,6 +4079,10 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   if (choiceBtn) {
     const qid = choiceBtn.dataset.qid;
     const cidx = Number(choiceBtn.dataset.cidx);
+    if (e.isTrusted && window.__dpLastChoiceTap) {
+      const tk = qid + '::' + cidx;
+      if (window.__dpLastChoiceTap.key === tk && (Date.now() - window.__dpLastChoiceTap.ts) < 500) return;
+    }
     const q = QUESTIONS.find(x => x.id === qid);
     if (!q) return;
     const wasUnanswered = state.answers[qid] === undefined;
@@ -4060,6 +4093,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
       state.wrongIds[qid] = { count: prev.count + 1, resolved: false };
     }
     saveState();
+    try { if (window.__kkPushUnifiedLog) window.__kkPushUnifiedLog('auto_progress', q, null, false); } catch (err) {}
     render();
     return;
   }
@@ -4101,6 +4135,10 @@ document.getElementById('appMain').addEventListener('click', (e) => {
         }
       });
       saveState();
+      try {
+        const scoped = qidSet.size ? QUESTIONS.filter(x => qidSet.has(x.id)) : QUESTIONS;
+        if (window.__kkPushUnifiedLog) window.__kkPushUnifiedLog('grade_submit', scoped[0] || null, scoped, true);
+      } catch (err) {}
       showToast('✅ 이 테마 일괄 채점 완료! 정답과 해설이 공개되었습니다.');
     }
     render();
@@ -4386,7 +4424,7 @@ async function runPwaDiagnostics() {
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.getRegistration('./');
-      rows.push(reg ? '✅ Service Worker 등록 완료 (v4.0.2)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v4.1.0)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
     } catch (e) {
       rows.push('⚠️ Service Worker 상태 확인 불가');
     }
@@ -5016,6 +5054,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
         return null;
       };
       wrap.addEventListener('touchstart', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('button, a, input, select, textarea, label')) return;
         const st = findStylusTouch(ev.touches);
         if (st) {
           ev.preventDefault();
@@ -5653,7 +5692,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   }
 });
 
-// 6) 📦 v4.0.2 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
+// 6) 📦 v4.1.0 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
 function mergeQuestionsSafely(baseList, extraList) {
   const byId = new Map();
   (baseList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
@@ -5675,7 +5714,7 @@ Promise.all([
     if (DRIVE_SYNC_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, DRIVE_SYNC_QUESTIONS);
     QUESTIONS = merged;
     render();
-    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.0.2)');
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.1.0)');
   } else {
     fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
       if (Array.isArray(data) && data.length > 0) {
@@ -5685,7 +5724,7 @@ Promise.all([
     if (DRIVE_SYNC_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, DRIVE_SYNC_QUESTIONS);
         QUESTIONS = merged;
         render();
-        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.0.2)');
+        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.1.0)');
       } else if (hasPsat) {
         let merged = psatData.slice();
         if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
@@ -5935,12 +5974,523 @@ if (appMainEl) {
   }, { passive: true });
 }
 
+
+// ==================== 🧭 수험 관제탑 모듈 (v4.1.0 · 5·7·9급 + 연계시험 + 전투사슴) ====================
+const CT_STORAGE_CUSTOM = 'dolgyeokpig57_tower_custom_v1';
+const CT_STORAGE_CHECKS = 'dolgyeokpig57_tower_checks_v1';
+const CT_STORAGE_OVERRIDES = 'dolgyeokpig57_tower_overrides_v1';
+
+const CT_DEFAULT_EXAMS = [
+  { id:'fire-officer-2027', name:'소방간부후보생 (33기)', shortName:'소방간부 33기', tier:'RELATED', status:'확정', appStart:'', appEnd:'', examDate:'2027-01-16', extraInfo:'영어 검정성적 2027-01-15까지 인정', subjects:['헌법','행정법','영어'], impact:'2027년 첫 실전 필기! 헌법·행정법 최신 개정법령 및 판례 출제 경향 선행 점검용.' },
+  { id:'psat-adv-2027', name:'PSAT 심화 (5급 공채 1차)', shortName:'PSAT 심화(5급)', tier:'CORE', status:'확정', appStart:'2027-01-18', appEnd:'2027-01-22', examDate:'2027-02-27', extraInfo:'성적발표 3.23 · 5급 채용원서(3.4~3.8) 별도 접수 필수', subjects:['PSAT','헌법'], impact:'5급 공채 1차 핵심 관문이자 7급 PSAT 고난도 자료해석·상황판단 기준점.' },
+  { id:'cpa-1-2027', name:'공인회계사(CPA) 1차', shortName:'CPA 1차', tier:'RELATED', status:'확정', appStart:'2027-01-07', appEnd:'2027-01-19', examDate:'2027-02-28', extraInfo:'1차 발표 4.9 · 2차 6.26~27', subjects:['경제학'], impact:'7급·5급 경제학 객관식 최신 계산·그래프 신유형 선행지표.' },
+  { id:'nat-9-2027', name:'국가직 9급 공채', shortName:'국가직 9급', tier:'CORE', status:'확정', appStart:'2027-01-25', appEnd:'2027-01-29', examDate:'2027-03-27', extraInfo:'필기발표 4.30 · 면접 5.27~6.1 · 최종 6.16 (한국사 한능검 3급 대체)', subjects:['국어','영어','행정학','행정법'], impact:'9급 본진! 지방직 9급 및 국가직 7급 행정학·행정법 출제 기조 직결.' },
+  { id:'appraiser-1-2027', name:'감정평가사 (38회) 1차', shortName:'감평사 1차', tier:'RELATED', status:'확정', appStart:'2027-02-01', appEnd:'2027-02-05', examDate:'2027-04-03', extraInfo:'1차 발표 5.6 · 2차 접수 5.17~21 · 2차 시험 7.3', subjects:['경제학'], impact:'7급 경제학 객관식·미시/거시 계산문항 필수 기출 소스.' },
+  { id:'tax-1-2027', name:'세무사 (64회) 1차', shortName:'세무사 1차', tier:'RELATED', status:'확정', appStart:'2027-03-22', appEnd:'2027-03-26', examDate:'2027-04-24', extraInfo:'2차 시험 2027-07-24', subjects:['경제학','행정학','행정법'], impact:'재정학(경제학 공공부문·행정학 재무행정) 및 행정소송법 쟁점 점검.' },
+  { id:'assembly-8-2027', name:'국회직 8급 공채 (예상)', shortName:'국회직 8급(예상)', tier:'ESTIMATED', status:'공고예정', appStart:'', appEnd:'', examDate:'2027-04-24', extraInfo:'공고 전 예상 구간: 4.19 ~ 4.24 (확정 시 날짜 수정 가능)', subjects:['헌법','행정법','행정학','경제학','영어'], impact:'7급 4대 전문과목+영어 고난도 끝판왕! 7급 2차 대비 필수 기출.' },
+  { id:'labor-1-2027', name:'공인노무사 (36회) 1차', shortName:'노무사 1차', tier:'RELATED', status:'확정', appStart:'2027-03-29', appEnd:'2027-04-01', examDate:'2027-05-15', extraInfo:'1차 발표 6.23 · 2차(행정쟁송법 포함) 8.28~29', subjects:['경제학','행정법'], impact:'1차 경제학원론 및 2차 행정쟁송법 쟁점이 7·5급에 직접 연계.' },
+  { id:'admin-agent-1-2027', name:'행정사 (15회) 1차', shortName:'행정사 1차', tier:'RELATED', status:'확정', appStart:'2027-04-12', appEnd:'2027-04-16', examDate:'2027-05-29', extraInfo:'1차 발표 6.30 · 2차 접수 7.26~30 · 2차 시험 10.2', subjects:['행정법','행정학'], impact:'지방직 9급 3주 전 시행! 행정법·행정학 최신 개정법령 기출 선행 점검.' },
+  { id:'local-9-2027', name:'지방직 9급 공채', shortName:'지방직 9급', tier:'CORE', status:'확정', appStart:'2027-03-22', appEnd:'2027-03-26', examDate:'2027-06-19', extraInfo:'1개 지자체만 접수 가능(중복불가) · 한국사 한능검 3급 대체', subjects:['국어','영어','행정학','행정법'], impact:'9급 핵심 본진! 국가직 9급 이후 12주 약점 보완 결승전.' },
+  { id:'psat-basic-2027', name:'PSAT 기본 (국가·지방 7급 1차)', shortName:'PSAT 기본(7급)', tier:'CORE', status:'확정', appStart:'2027-05-17', appEnd:'2027-05-21', examDate:'2027-07-10', extraInfo:'성적발표 8.3 · 2027년부터 지방직 7급 1차도 PSAT 기본 공통 적용!', subjects:['PSAT'], impact:'2027년 최대 개편! 국가직·지방직 7급 1차 동시 통과 결정 관문.' },
+  { id:'military-2027', name:'군무원 7·9급 공채 (예상)', shortName:'군무원(예상)', tier:'ESTIMATED', status:'공고예정', appStart:'2027-04-26', appEnd:'2027-05-03', examDate:'2027-07-10', extraInfo:'공고 전 예상 구간: 접수 4.23~5.8 / 필기 7.4~7.24 토요일', subjects:['국어','행정학','행정법'], impact:'국어·행정법·행정학 최신 법령 쟁점 점검 및 7급 2차 전 워밍업.' },
+  { id:'nat-5-main-2027', name:'국가직 5급 공채 (행정직 2차)', shortName:'국가직 5급 2차', tier:'CORE', status:'확정', appStart:'2027-03-04', appEnd:'2027-03-08', examDate:'2027-07-13', extraInfo:'1차 발표 4.16 · 2차 논술 7.13~17 · 3차 면접 10.21~22 · 최종 11.5', subjects:['경제학','행정법','행정학'], impact:'5급 최종 본진! 행정법·경제학·행정학 최고난도 쟁점 및 최신 판례.' },
+  { id:'battledeer-2027-summer', name:'🦌 전투사슴 · 대전시 본청 전입시험 (2027 여름 타겟)', shortName:'전투사슴(전입)', tier:'DEER', status:'공고예정(수정가능)', appStart:'2027-06-14', appEnd:'2027-06-18', examDate:'2027-07-17', extraInfo:'대전광역시 본청 일반행정 전입시험(2027 여름 타겟) · 2027 충청 U대회(8.1~12) 등 대전시정 핵심 쟁점 반영 · 공고 시 아래 [날짜 수정]으로 즉시 확정 반영', subjects:['대전시정·논술','행정학','행정법','지방자치론'], impact:'사슴 전선(대전시 본청 전입) 2027 여름 본진! 대전시정 3일 브리핑·정책 필사·논술·면접 D-Day 역산 관제.' },
+  { id:'nat-7-2027', name:'국가직 7급 공채 (2차 전문과목)', shortName:'국가직 7급 2차', tier:'CORE', status:'확정', appStart:'2027-07-12', appEnd:'2027-07-16', examDate:'2027-10-02', extraInfo:'면접 11.24~27 · 최종발표 12.9 (PSAT 기본 별도 응시 필수)', subjects:['헌법','행정법','행정학','경제학'], impact:'7급 핵심 본진! 5·7·9급 과목 교집합 최대(헌·행법·행학·경제).' },
+  { id:'local-7-2027', name:'지방직 7급 공채 (2차 전문과목)', shortName:'지방직 7급 2차', tier:'CORE', status:'확정', appStart:'2027-07-12', appEnd:'2027-07-16', examDate:'2027-10-16', extraInfo:'1개 지자체만 접수 가능 · 1차 PSAT 기본 합격자 응시', subjects:['헌법','행정법','행정학','경제학'], impact:'국가직 7급 2주 뒤 최종 스퍼트! 2027 공직 도미노 합격의 대미.' }
+];
+
+const ctState = {
+  subView: 'cal', // 'cal' | 'list'
+  year: 2027,
+  month: 1,
+  selectedDate: '2027-01-25',
+  selectedExamId: 'nat-9-2027',
+  tierFilter: 'ALL',
+  subjectFilter: 'ALL',
+  showAddForm: false,
+  editingExamId: null
+};
+
+function ctLoadJson(key, fb) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch(e) { return fb; } }
+function ctSaveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+
+function ctTodayStr() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+function ctDiffDays(target, base) {
+  if (!target) return null;
+  const t = new Date(target + 'T00:00:00');
+  const b = new Date((base || ctTodayStr()) + 'T00:00:00');
+  return Math.round((t - b) / 86400000);
+}
+function ctFmtDday(d) {
+  if (d === null || Number.isNaN(d)) return '미정';
+  if (d === 0) return 'D-Day';
+  return d > 0 ? `D-${d}` : `D+${Math.abs(d)}`;
+}
+function ctGetExams() {
+  const overrides = ctLoadJson(CT_STORAGE_OVERRIDES, {});
+  const custom = ctLoadJson(CT_STORAGE_CUSTOM, []);
+  const merged = CT_DEFAULT_EXAMS.map(ex => overrides[ex.id] ? { ...ex, ...overrides[ex.id] } : ex);
+  return [...merged, ...custom].sort((a,b) => (a.examDate || '').localeCompare(b.examDate || ''));
+}
+function ctGoogleCalUrl(title, startDate, endDate, details) {
+  const s = startDate.replace(/-/g, '');
+  const eObj = new Date((endDate || startDate) + 'T00:00:00');
+  eObj.setDate(eObj.getDate() + 1);
+  const e = `${eObj.getFullYear()}${String(eObj.getMonth()+1).padStart(2,'0')}${String(eObj.getDate()).padStart(2,'0')}`;
+  const p = new URLSearchParams({ action:'TEMPLATE', text:title, dates:`${s}/${e}`, details });
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+}
+function ctBuildIcs(exams) {
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DolgyeokpigControlTower//KR//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:돌격돼지·전투사슴 2027 수험 관제탑'];
+  const nx = (ds) => { const d = new Date(ds + 'T00:00:00'); d.setDate(d.getDate()+1); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`; };
+  exams.forEach(ex => {
+    if (ex.appStart) {
+      lines.push('BEGIN:VEVENT', `UID:${ex.id}-app@dp`, `DTSTART;VALUE=DATE:${ex.appStart.replace(/-/g,'')}`, `DTEND;VALUE=DATE:${nx(ex.appEnd || ex.appStart)}`, `SUMMARY:[원서접수] ${ex.name}`, `DESCRIPTION:과목: ${(ex.subjects||[]).join(', ')}\\n${ex.impact||''}`, 'END:VEVENT');
+    }
+    if (ex.examDate) {
+      lines.push('BEGIN:VEVENT', `UID:${ex.id}-exam@dp`, `DTSTART;VALUE=DATE:${ex.examDate.replace(/-/g,'')}`, `DTEND;VALUE=DATE:${nx(ex.examDate)}`, `SUMMARY:[시험일] ${ex.name}`, `DESCRIPTION:과목: ${(ex.subjects||[]).join(', ')}\\n${ex.extraInfo||''}\\n${ex.impact||''}`, 'END:VEVENT');
+    }
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+function ctDownload(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function ctEventsOnDate(dateStr, exams) {
+  const res = [];
+  exams.forEach(ex => {
+    if (ex.examDate === dateStr) res.push({ type:'EXAM', exam:ex });
+    if (ex.appStart && dateStr >= ex.appStart && dateStr <= (ex.appEnd || ex.appStart)) res.push({ type:'APP', exam:ex });
+  });
+  return res;
+}
+function ctTierStyle(tier) {
+  if (tier === 'CORE') return { bg:'bg-rose-600 text-white', pill:'bg-rose-100 text-rose-700', label:'🔥 5·7·9급 본진' };
+  if (tier === 'DEER') return { bg:'bg-emerald-600 text-white', pill:'bg-emerald-100 text-emerald-800', label:'🦌 전투사슴 (여름)' };
+  if (tier === 'ESTIMATED') return { bg:'bg-slate-200 text-slate-700 border border-dashed border-slate-400', pill:'bg-slate-200 text-slate-700', label:'⏳ 공고 예정' };
+  return { bg:'bg-indigo-600 text-white', pill:'bg-indigo-100 text-indigo-700', label:'⚡ 연계·영향 시험' };
+}
+
+function renderTowerTab() {
+  const today = ctTodayStr();
+  const allExams = ctGetExams();
+  const checks = ctLoadJson(CT_STORAGE_CHECKS, {});
+  const filtered = allExams.filter(ex => {
+    const okTier = ctState.tierFilter === 'ALL' || ex.tier === ctState.tierFilter;
+    const okSubj = ctState.subjectFilter === 'ALL' || (ex.subjects || []).includes(ctState.subjectFilter);
+    return okTier && okSubj;
+  });
+
+  const upcomingApps = allExams
+    .filter(e => e.appStart && ctDiffDays(e.appEnd || e.appStart, today) >= 0)
+    .sort((a,b) => a.appStart.localeCompare(b.appStart))
+    .slice(0, 4);
+
+  const deerEx = allExams.find(e => e.id === 'battledeer-2027-summer');
+  const nextCore = allExams.find(e => e.tier === 'CORE' && ctDiffDays(e.examDate, today) >= 0) || allExams[0];
+
+  let selEx = allExams.find(x => x.id === ctState.selectedExamId) || filtered[0] || allExams[0];
+  const dayEvs = ctEventsOnDate(ctState.selectedDate, filtered);
+  const dExam = ctDiffDays(selEx.examDate, today);
+  const dApp = selEx.appStart ? ctDiffDays(selEx.appStart, today) : null;
+  const chk = checks[selEx.id] || {};
+  const ts = ctTierStyle(selEx.tier);
+
+  // Calendar grid HTML
+  const firstDay = new Date(ctState.year, ctState.month - 1, 1);
+  const startWd = firstDay.getDay();
+  const daysInM = new Date(ctState.year, ctState.month, 0).getDate();
+  let calCells = '';
+  for (let i = 0; i < startWd; i++) calCells += `<div class="ct-cal-cell bg-slate-50/50 p-1"></div>`;
+  for (let d = 1; d <= daysInM; d++) {
+    const ds = `${ctState.year}-${String(ctState.month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const wd = (startWd + d - 1) % 7;
+    const isSel = ds === ctState.selectedDate;
+    const isTd = ds === today;
+    const evs = ctEventsOnDate(ds, filtered);
+    const numCls = wd === 0 ? 'text-rose-600' : wd === 6 ? 'text-blue-600' : 'text-slate-700';
+    const pills = evs.slice(0, 3).map(ev => {
+      const cls = ev.type === 'APP' ? 'bg-amber-100 text-amber-900 border border-amber-300' : ctTierStyle(ev.exam.tier).bg;
+      const pre = ev.type === 'APP' ? '접수 ' : (ev.exam.tier === 'DEER' ? '🦌 ' : (ev.exam.tier === 'CORE' ? '★ ' : ''));
+      return `<div data-ct-ex="${ev.exam.id}" data-ct-dt="${ds}" class="ct-ev-pill text-[10px] leading-tight px-1 py-0.5 rounded truncate cursor-pointer font-semibold ${cls}">${pre}${ev.exam.shortName}</div>`;
+    }).join('');
+    const more = evs.length > 3 ? `<div class="text-[9px] text-slate-400 font-bold">+${evs.length-3}</div>` : '';
+    calCells += `
+      <div data-ct-date="${ds}" class="ct-cal-cell p-1 sm:p-1.5 cursor-pointer flex flex-col gap-0.5 ${isSel ? 'ct-sel' : 'bg-white'}">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold ${isTd ? 'bg-slate-900 text-white w-5 h-5 rounded-full inline-flex items-center justify-center' : numCls}">${d}</span>
+          ${evs.some(e => e.type === 'EXAM') ? `<span class="text-[9px] font-bold text-rose-500 hidden sm:inline">${ctFmtDday(ctDiffDays(ds, today))}</span>` : ''}
+        </div>
+        <div class="space-y-0.5 overflow-hidden">${pills}${more}</div>
+      </div>`;
+  }
+  const rem = (7 - ((startWd + daysInM) % 7)) % 7;
+  for (let i = 0; i < rem; i++) calCells += `<div class="ct-cal-cell bg-slate-50/50 p-1"></div>`;
+
+  const monthPills = [{y:2026,m:12,l:'26.12'}, ...Array.from({length:12},(_,i)=>({y:2027,m:i+1,l:`${i+1}월`}))].map(mp => {
+    const act = ctState.year === mp.y && ctState.month === mp.m;
+    return `<button type="button" data-ct-ym="${mp.y}-${mp.m}" class="ct-mpill px-2 py-1 rounded-md text-xs font-bold shrink-0 transition ${act ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">${mp.l}</button>`;
+  }).join('');
+
+  const radarHtml = upcomingApps.map(ex => {
+    const dS = ctDiffDays(ex.appStart, today);
+    const dE = ctDiffDays(ex.appEnd || ex.appStart, today);
+    const open = dS <= 0 && dE >= 0;
+    const done = checks[ex.id]?.applied;
+    return `
+      <button type="button" data-ct-jump-ex="${ex.id}" data-ct-jump-dt="${ex.appStart}" class="ct-jump text-left p-2.5 rounded-xl border ${done ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-slate-50/80 hover:border-amber-400'} transition">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-extrabold text-slate-900 truncate">${done ? '✅ ' : ''}${ex.shortName}</span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${open ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-800'} shrink-0">${open ? `마감 ${ctFmtDday(dE)}` : `접수 ${ctFmtDday(dS)}`}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-0.5">${ex.appStart.slice(5)} ~ ${(ex.appEnd || ex.appStart).slice(5)}</div>
+      </button>`;
+  }).join('');
+
+  const addOrEditFormHtml = (ctState.showAddForm || ctState.editingExamId) ? (() => {
+    const ed = ctState.editingExamId ? allExams.find(x => x.id === ctState.editingExamId) : null;
+    return `
+      <div class="bg-white rounded-2xl border-2 border-amber-400 shadow-lg p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">${ed ? `✏️ 일정 수정: ${ed.shortName}` : '➕ 신규 시험 · 원서접수 일정 추가'}</h3>
+          <button type="button" id="ctCloseFormBtn" class="px-2 py-1 rounded bg-slate-100 font-bold text-slate-600">닫기 ✕</button>
+        </div>
+        <form id="ctExamForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-600 mb-1">시험명 *</label>
+            <input id="ctInpName" type="text" required value="${ed ? ed.name.replace(/"/g,'&quot;') : ''}" placeholder="예: 2027 국회직 8급 공채 / 대전시 본청 전입시험" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">전선 구분</label>
+            <select id="ctInpTier" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-900">
+              <option value="CORE" ${ed?.tier==='CORE'?'selected':''}>🔥 5·7·9급 본진</option>
+              <option value="DEER" ${ed?.tier==='DEER'?'selected':''}>🦌 전투사슴 (대전시 본청 전입)</option>
+              <option value="RELATED" ${(!ed || ed?.tier==='RELATED')?'selected':''}>⚡ 연계·영향 시험</option>
+              <option value="ESTIMATED" ${ed?.tier==='ESTIMATED'?'selected':''}>⏳ 공고 예정</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">필기/시험일 *</label>
+            <input id="ctInpExamDate" type="date" required value="${ed ? ed.examDate : '2027-07-17'}" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">원서접수 시작</label>
+            <input id="ctInpAppStart" type="date" value="${ed?.appStart || ''}" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-900">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">원서접수 마감</label>
+            <input id="ctInpAppEnd" type="date" value="${ed?.appEnd || ''}" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white text-slate-900">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-600 mb-1">과목 (쉼표 구분)</label>
+            <input id="ctInpSubj" type="text" value="${ed ? (ed.subjects||[]).join(', ') : ''}" placeholder="행정학, 행정법, 헌법, 경제학, 대전시정·논술" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white text-slate-900">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-600 mb-1">영향·메모</label>
+            <input id="ctInpImpact" type="text" value="${ed ? (ed.impact||'').replace(/"/g,'&quot;') : ''}" placeholder="5·7·9급 및 전투사슴 전략 메모" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white text-slate-900">
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-extrabold hover:bg-slate-800">${ed ? '수정 반영' : '일정 추가'}</button>
+          </div>
+        </form>
+      </div>`;
+  })() : '';
+
+  const listCardsHtml = filtered.map(ex => {
+    const s = ctTierStyle(ex.tier);
+    const dd = ctFmtDday(ctDiffDays(ex.examDate, today));
+    const c = checks[ex.id] || {};
+    return `
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${s.pill} mb-1">${s.label}</span>
+              ${c.applied ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">접수완료</span>' : ''}
+              <h4 class="text-sm font-extrabold text-slate-900">${ex.name}</h4>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-xs font-extrabold shrink-0">${dd}</span>
+          </div>
+          <div class="mt-2 text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+            <span>📝 접수: <strong class="text-amber-700">${ex.appStart ? `${ex.appStart}~${(ex.appEnd||ex.appStart).slice(5)}` : '공고전'}</strong></span>
+            <span>🎯 시험: <strong class="text-slate-900">${ex.examDate}</strong></span>
+          </div>
+          <div class="mt-1.5 flex flex-wrap gap-1">${(ex.subjects||[]).map(sb => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${sb}</span>`).join('')}</div>
+          <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">${ex.impact || ''}</p>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <button type="button" data-ct-jump-ex="${ex.id}" data-ct-jump-dt="${ex.examDate}" class="ct-jump font-bold text-indigo-600 hover:underline">📅 캘린더 보기</button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-ct-edit="${ex.id}" class="ct-edit-btn text-slate-500 hover:text-slate-900 font-semibold">✏️ 날짜수정</button>
+            <a href="${ctGoogleCalUrl('[시험] '+ex.name, ex.examDate, ex.examDate, ex.impact||'')}" target="_blank" rel="noopener noreferrer" class="font-semibold text-rose-600 hover:underline">구글캘린더 ↗</a>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="fade-in space-y-4 pb-8">
+      <!-- Top Command Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[10px] font-extrabold">2027 CONTROL TOWER</span>
+            <span class="text-[11px] text-slate-400">기준일 ${today}</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold mt-1">🧭 공직 통합(5·7·9급) & 🦌 전투사슴 수험 관제탑</h2>
+          <div class="flex flex-wrap gap-2 mt-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700">다음 본진: <strong class="text-white">${nextCore.shortName}</strong> <strong class="text-rose-400 ml-1">${ctFmtDday(ctDiffDays(nextCore.examDate, today))}</strong></span>
+            ${deerEx ? `<button type="button" data-ct-jump-ex="${deerEx.id}" data-ct-jump-dt="${deerEx.examDate}" class="ct-jump px-2.5 py-1 rounded-lg bg-emerald-900/60 border border-emerald-500/40 hover:bg-emerald-800/70 transition">🦌 전투사슴(여름): <strong class="text-emerald-300 ml-1">${ctFmtDday(ctDiffDays(deerEx.examDate, today))}</strong></button>` : ''}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="ctOpenSwBtn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition">⏱️ 기계식 스톱워치</button>
+          <button type="button" id="ctOpenAddBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">+ 일정 추가</button>
+          <button type="button" id="ctExportAllIcsBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-bold transition">📥 전체 .ics</button>
+        </div>
+      </div>
+
+      ${addOrEditFormHtml}
+
+      <!-- Application Deadline Radar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-extrabold text-slate-800">🚨 원서접수 임박 레이더 <span class="font-normal text-slate-500">(클릭 시 해당 일정 이동)</span></h3>
+          <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs">
+            <button type="button" data-ct-sv="cal" class="ct-sv-btn px-2.5 py-1 rounded-md font-bold ${ctState.subView==='cal'?'bg-white text-slate-900 shadow-sm':'text-slate-500'}">📅 캘린더</button>
+            <button type="button" data-ct-sv="list" class="ct-sv-btn px-2.5 py-1 rounded-md font-bold ${ctState.subView==='list'?'bg-white text-slate-900 shadow-sm':'text-slate-500'}">🎯 전체 타임라인</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">${radarHtml}</div>
+      </div>
+
+      <!-- Filter Strip -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          ${[['ALL','전체'],['CORE','🔥 5·7·9급 본진'],['DEER','🦌 전투사슴(여름)'],['RELATED','⚡ 연계·영향'],['ESTIMATED','⏳ 공고예정']].map(([k,lb]) =>
+            `<button type="button" data-ct-tier="${k}" class="ct-tier-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ${ctState.tierFilter===k?'bg-slate-900 text-white':'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${lb}</button>`
+          ).join('')}
+        </div>
+        <select id="ctSubjSelect" class="text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-800 px-2.5 py-1.5">
+          ${['ALL','행정학','행정법','헌법','경제학','국어','영어','PSAT','대전시정·논술','지방자치론'].map(s => `<option value="${s}" ${ctState.subjectFilter===s?'selected':''}>${s==='ALL'?'전체 과목':s}</option>`).join('')}
+        </select>
+      </div>
+
+      ${ctState.subView === 'list' ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${listCardsHtml || '<div class="col-span-full text-center py-8 text-xs text-slate-400">해당 조건의 일정이 없습니다.</div>'}</div>` : `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Calendar Grid -->
+        <div class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-3 border-b border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="ctPrevM" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold text-slate-700">‹</button>
+                <span class="text-sm sm:text-base font-extrabold text-slate-900 min-w-[100px] text-center">${ctState.year}년 ${String(ctState.month).padStart(2,'0')}월</span>
+                <button type="button" id="ctNextM" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold text-slate-700">›</button>
+              </div>
+              <div class="flex flex-wrap gap-2 text-[10px] text-slate-500 font-semibold">
+                <span><i class="inline-block w-2 h-2 rounded-sm bg-rose-600 mr-0.5"></i>본진</span>
+                <span><i class="inline-block w-2 h-2 rounded-sm bg-emerald-600 mr-0.5"></i>전투사슴</span>
+                <span><i class="inline-block w-2 h-2 rounded-sm bg-indigo-600 mr-0.5"></i>연계</span>
+                <span><i class="inline-block w-2 h-2 rounded-sm bg-amber-400 mr-0.5"></i>원서접수</span>
+              </div>
+            </div>
+            <div class="flex gap-1 overflow-x-auto tab-scroll pb-0.5">${monthPills}</div>
+          </div>
+          <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[11px] font-bold">
+            <div class="py-1.5 text-rose-600">일</div><div class="py-1.5">월</div><div class="py-1.5">화</div><div class="py-1.5">수</div><div class="py-1.5">목</div><div class="py-1.5">금</div><div class="py-1.5 text-blue-600">토</div>
+          </div>
+          <div class="grid grid-cols-7 divide-x divide-y divide-slate-200">${calCells}</div>
+        </div>
+
+        <!-- Tactical D-Day Panel -->
+        <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          ${dayEvs.length > 1 ? `
+            <div class="pb-2 border-b border-slate-100">
+              <div class="text-[10px] font-bold text-slate-400 mb-1">${ctState.selectedDate} 겹치는 일정 (${dayEvs.length}건)</div>
+              <div class="flex flex-wrap gap-1">
+                ${dayEvs.map(ev => `<button type="button" data-ct-pick="${ev.exam.id}" class="ct-pick-btn px-2 py-0.5 rounded text-[11px] font-bold ${ev.exam.id===selEx.id?'bg-slate-900 text-white':'bg-slate-100 text-slate-700'}">${ev.type==='APP'?'[접수]':'[시험]'} ${ev.exam.shortName}</button>`).join('')}
+              </div>
+            </div>` : ''}
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${ts.pill} mb-1">${ts.label} · ${selEx.status}</span>
+              <h3 class="text-base font-extrabold text-slate-900 leading-snug">${selEx.name}</h3>
+            </div>
+            <div class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-right shrink-0">
+              <div class="text-[9px] text-slate-400">시험일까지</div>
+              <div class="text-lg font-extrabold text-amber-300">${ctFmtDday(dExam)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="text-[10px] font-bold text-amber-800">원서접수</div>
+              <div class="font-extrabold text-slate-900 mt-0.5">${selEx.appStart ? `${selEx.appStart.slice(5)}~${(selEx.appEnd||selEx.appStart).slice(5)}` : '공고 확인'}</div>
+              ${dApp !== null ? `<div class="text-[10px] text-amber-700">시작 ${ctFmtDday(dApp)}</div>` : ''}
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+              <div class="text-[10px] font-bold text-rose-800">필기 / 시험일</div>
+              <div class="font-extrabold text-slate-900 mt-0.5">${selEx.examDate}</div>
+              <button type="button" data-ct-edit="${selEx.id}" class="ct-edit-btn text-[10px] font-bold text-indigo-600 hover:underline mt-0.5">✏️ 날짜/공고 수정</button>
+            </div>
+          </div>
+
+          ${selEx.extraInfo ? `<div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2">${selEx.extraInfo}</div>` : ''}
+
+          <div class="flex flex-wrap gap-1">${(selEx.subjects||[]).map(sb => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-800 text-[11px] font-bold">${sb}</span>`).join('')}</div>
+
+          <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 leading-relaxed">
+            <div class="text-[10px] font-extrabold text-indigo-900 mb-0.5">🎯 수험 영향 분석</div>
+            ${selEx.impact || ''}
+          </div>
+
+          <div class="flex flex-wrap gap-3 text-xs font-bold text-slate-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="ctChkApplied" type="checkbox" ${chk.applied?'checked':''} class="w-4 h-4 accent-emerald-600"> 원서접수 완료</label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="ctChkAnalyzed" type="checkbox" ${chk.analyzed?'checked':''} class="w-4 h-4 accent-indigo-600"> 기출·법령 분석 완료</label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+            <a href="${ctGoogleCalUrl('[시험] '+selEx.name, selEx.examDate, selEx.examDate, selEx.impact||'')}" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-center">📅 시험 구글캘린더</a>
+            ${selEx.appStart
+              ? `<a href="${ctGoogleCalUrl('[원서접수] '+selEx.name, selEx.appStart, selEx.appEnd||selEx.appStart, '시험일: '+selEx.examDate)}" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-center">📝 원서 구글캘린더</a>`
+              : `<button type="button" id="ctSingleIcsBtn" class="py-2 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">📥 .ics 저장</button>`}
+            ${selEx.appStart ? `<button type="button" id="ctSingleIcsBtn" class="col-span-2 py-2 px-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold">📥 이 시험 .ics 일정 다운로드</button>` : ''}
+          </div>
+        </div>
+      </div>`}
+    </div>`;
+}
+
+function bindTowerEvents() {
+  const main = document.getElementById('appMain');
+  if (!main) return;
+  main.querySelector('#ctOpenSwBtn')?.addEventListener('click', () => {
+    const swBtn = document.getElementById('openMechSwBtn') || document.getElementById('mobileMechSwBtn');
+    if (swBtn) swBtn.click();
+    else document.getElementById('mechSwWidget')?.classList.toggle('hidden');
+  });
+  main.querySelector('#ctOpenAddBtn')?.addEventListener('click', () => {
+    ctState.editingExamId = null;
+    ctState.showAddForm = !ctState.showAddForm;
+    render();
+  });
+  main.querySelector('#ctCloseFormBtn')?.addEventListener('click', () => {
+    ctState.showAddForm = false;
+    ctState.editingExamId = null;
+    render();
+  });
+  main.querySelector('#ctExportAllIcsBtn')?.addEventListener('click', () => {
+    ctDownload('dolgyeokpig_2027_control_tower.ics', ctBuildIcs(ctGetExams()), 'text/calendar;charset=utf-8');
+    if (typeof showToast === 'function') showToast('📅 전체 일정 .ics 저장 완료! 구글 캘린더에서 가져오세요.');
+  });
+  main.querySelectorAll('.ct-sv-btn').forEach(b => b.addEventListener('click', () => { ctState.subView = b.dataset.ctSv; render(); }));
+  main.querySelectorAll('.ct-tier-btn').forEach(b => b.addEventListener('click', () => { ctState.tierFilter = b.dataset.ctTier; render(); }));
+  main.querySelector('#ctSubjSelect')?.addEventListener('change', (e) => { ctState.subjectFilter = e.target.value; render(); });
+  main.querySelector('#ctPrevM')?.addEventListener('click', () => { ctState.month--; if (ctState.month < 1) { ctState.month = 12; ctState.year--; } render(); });
+  main.querySelector('#ctNextM')?.addEventListener('click', () => { ctState.month++; if (ctState.month > 12) { ctState.month = 1; ctState.year++; } render(); });
+  main.querySelectorAll('.ct-mpill').forEach(b => b.addEventListener('click', () => {
+    const [y,m] = b.dataset.ctYm.split('-').map(Number);
+    ctState.year = y; ctState.month = m; render();
+  }));
+  main.querySelectorAll('.ct-jump').forEach(b => b.addEventListener('click', () => {
+    const dt = b.dataset.ctJumpDt;
+    const [y,m] = dt.split('-').map(Number);
+    ctState.year = y; ctState.month = m; ctState.selectedDate = dt; ctState.selectedExamId = b.dataset.ctJumpEx; ctState.subView = 'cal';
+    render();
+  }));
+  main.querySelectorAll('.ct-cal-cell[data-ct-date]').forEach(cell => cell.addEventListener('click', (e) => {
+    const pill = e.target.closest('.ct-ev-pill');
+    const dt = cell.dataset.ctDate;
+    ctState.selectedDate = dt;
+    if (pill) ctState.selectedExamId = pill.dataset.ctEx;
+    else {
+      const evs = ctEventsOnDate(dt, ctGetExams());
+      if (evs.length) ctState.selectedExamId = evs[0].exam.id;
+    }
+    render();
+  }));
+  main.querySelectorAll('.ct-pick-btn').forEach(b => b.addEventListener('click', () => { ctState.selectedExamId = b.dataset.ctPick; render(); }));
+  main.querySelectorAll('.ct-edit-btn').forEach(b => b.addEventListener('click', () => {
+    ctState.editingExamId = b.dataset.ctEdit;
+    ctState.showAddForm = false;
+    render();
+  }));
+  main.querySelector('#ctChkApplied')?.addEventListener('change', (e) => {
+    const c = ctLoadJson(CT_STORAGE_CHECKS, {});
+    c[ctState.selectedExamId] = { ...(c[ctState.selectedExamId]||{}), applied: e.target.checked };
+    ctSaveJson(CT_STORAGE_CHECKS, c);
+    render();
+  });
+  main.querySelector('#ctChkAnalyzed')?.addEventListener('change', (e) => {
+    const c = ctLoadJson(CT_STORAGE_CHECKS, {});
+    c[ctState.selectedExamId] = { ...(c[ctState.selectedExamId]||{}), analyzed: e.target.checked };
+    ctSaveJson(CT_STORAGE_CHECKS, c);
+    render();
+  });
+  main.querySelector('#ctSingleIcsBtn')?.addEventListener('click', () => {
+    const ex = ctGetExams().find(x => x.id === ctState.selectedExamId);
+    if (ex) {
+      ctDownload(`${ex.id}.ics`, ctBuildIcs([ex]), 'text/calendar;charset=utf-8');
+      if (typeof showToast === 'function') showToast(`📥 ${ex.shortName} .ics 저장 완료!`);
+    }
+  });
+  main.querySelector('#ctExamForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = main.querySelector('#ctInpName').value.trim();
+    const examDate = main.querySelector('#ctInpExamDate').value;
+    if (!name || !examDate) return;
+    const payload = {
+      name,
+      shortName: name.replace(/^🦌\s*/,'').slice(0, 11),
+      tier: main.querySelector('#ctInpTier').value,
+      appStart: main.querySelector('#ctInpAppStart').value,
+      appEnd: main.querySelector('#ctInpAppEnd').value,
+      examDate,
+      subjects: main.querySelector('#ctInpSubj').value.split(',').map(s=>s.trim()).filter(Boolean),
+      impact: main.querySelector('#ctInpImpact').value.trim(),
+      status: '사용자확정'
+    };
+    if (ctState.editingExamId) {
+      const custom = ctLoadJson(CT_STORAGE_CUSTOM, []);
+      const idx = custom.findIndex(x => x.id === ctState.editingExamId);
+      if (idx >= 0) {
+        custom[idx] = { ...custom[idx], ...payload };
+        ctSaveJson(CT_STORAGE_CUSTOM, custom);
+      } else {
+        const ov = ctLoadJson(CT_STORAGE_OVERRIDES, {});
+        ov[ctState.editingExamId] = payload;
+        ctSaveJson(CT_STORAGE_OVERRIDES, ov);
+      }
+      ctState.selectedExamId = ctState.editingExamId;
+    } else {
+      const id = 'custom-' + Date.now();
+      const custom = ctLoadJson(CT_STORAGE_CUSTOM, []);
+      custom.push({ id, extraInfo:'사용자 등록 일정', ...payload });
+      ctSaveJson(CT_STORAGE_CUSTOM, custom);
+      ctState.selectedExamId = id;
+    }
+    const [y,m] = examDate.split('-').map(Number);
+    ctState.year = y; ctState.month = m; ctState.selectedDate = examDate;
+    ctState.showAddForm = false; ctState.editingExamId = null;
+    if (typeof showToast === 'function') showToast(`✅ "${name}" 일정이 관제탑에 반영되었습니다.`);
+    render();
+  });
+}
+
 // Init
 loadState();
 render();
 </script>
 
-<!-- === 기계식 아날로그 스톱워치 플로팅 위젯 (v4.0.2) === -->
+<!-- === 기계식 아날로그 스톱워치 플로팅 위젯 (v4.1.0) === -->
 <div id="mechSwWidget" class="hidden fixed z-[9990] right-4 bottom-20 w-[238px] rounded-3xl bg-slate-900/95 border border-slate-700/90 shadow-2xl p-3 text-slate-100 backdrop-blur-md">
   <div id="mechSwDragBar" class="flex items-center justify-between gap-1 mb-1.5 cursor-grab active:cursor-grabbing px-1">
     <div class="flex items-center gap-1.5">
@@ -6171,6 +6721,9 @@ render();
   function getElapsedMs() {
     return st.accumMs + (st.running ? Math.max(0, Date.now() - st.startedAt) : 0);
   }
+  window.__dpMechGetElapsedSec = function() {
+    try { return Math.floor(getElapsedMs() / 1000); } catch (e) { return 0; }
+  };
 
   function fmt(ms) {
     const totalSec = Math.floor(ms / 1000);
@@ -6311,6 +6864,559 @@ render();
   syncUi();
   ensureLoop();
 })();
+</script>
+
+
+<script>
+// ===================== 통합 학습로그 DB(v3.gs) 자동 동기화 + 소요시간 자동계측 + 펜슬 탭 보강 =====================
+(function initKkUnifiedSyncAndPencil() {
+  const LOG_URL = "https://script.google.com/macros/s/AKfycbxMDwE-vdHIyNIB3Ij-eteWJlcvXzWM83cdYo1Cx-Y1jcQdk_bf9oNgIyyNwWHhR0SG/exec";
+  const APP_NAME = "돌격돼지";
+  const USER_NAME = "돼지";
+  const CLOCK_KEY = "dolgyeok_auto_elapsed_v1";
+  const MAX_IDLE_MS = 15 * 60 * 1000;
+  const MAX_TOTAL_SEC = 180 * 60;
+  const SUB_LABELS = { data: 'PSAT 자료해석', sit: 'PSAT 상황판단', lang: 'PSAT 언어논리', econ: '경제학', admin: '행정학', law: '행정법', const: '헌법' };
+
+  // 1) 자동 소요시간 계측 엔진
+  window.__kkSessionClock = (function() {
+    function loadAll() {
+      try { return JSON.parse(localStorage.getItem(CLOCK_KEY) || "{}") || {}; }
+      catch (e) { return {}; }
+    }
+    function saveAll(obj) {
+      try {
+        const keys = Object.keys(obj);
+        if (keys.length > 100) {
+          keys.sort((a, b) => (obj[a].lastActiveAt || 0) - (obj[b].lastActiveAt || 0));
+          keys.slice(0, keys.length - 80).forEach(k => delete obj[k]);
+        }
+        localStorage.setItem(CLOCK_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+    function touch(scopeKey) {
+      try {
+        const k = String(scopeKey || "default");
+        const now = Date.now();
+        const all = loadAll();
+        let rec = all[k];
+        if (!rec) {
+          rec = { startedAt: now, lastActiveAt: now, accumMs: 0 };
+        } else {
+          const delta = now - (rec.lastActiveAt || now);
+          if (delta > 0 && delta <= MAX_IDLE_MS) rec.accumMs = (rec.accumMs || 0) + delta;
+          rec.lastActiveAt = now;
+        }
+        all[k] = rec;
+        saveAll(all);
+      } catch (e) {}
+    }
+    function getElapsedSec(scopeKey) {
+      try {
+        const k = String(scopeKey || "default");
+        const now = Date.now();
+        const all = loadAll();
+        const rec = all[k];
+        if (!rec) return 0;
+        let ms = rec.accumMs || 0;
+        const tail = now - (rec.lastActiveAt || now);
+        if (tail > 0 && tail <= MAX_IDLE_MS) ms += tail;
+        const wallSec = Math.max(0, Math.floor((now - (rec.startedAt || now)) / 1000));
+        const activeSec = Math.max(0, Math.floor(ms / 1000));
+        return Math.min(MAX_TOTAL_SEC, Math.max(activeSec, Math.min(wallSec, Math.floor(MAX_IDLE_MS / 1000))));
+      } catch (e) { return 0; }
+    }
+    return { touch, getElapsedSec };
+  })();
+
+  function resolveSubject(q) {
+    if (!q) return (typeof state !== "undefined" && state.tab) ? String(state.tab) : APP_NAME;
+    if (q.sub && SUB_LABELS[q.sub]) return SUB_LABELS[q.sub];
+    if (q.subject) return String(q.subject);
+    if (q.area === "daejeon") return "대전시정";
+    if (q.area === "ncs") return "NCS";
+    if (q.area === "psat") return "PSAT";
+    return String(q.lvLabel || q.area || (typeof state !== "undefined" ? state.tab : APP_NAME));
+  }
+
+  function resolveTheme(q) {
+    if (!q) return "전체";
+    return String(q.theme || q.pattern || q.lvLabel || q.sub || "전체").slice(0, 80);
+  }
+
+  function buildPayload(eventType, refQ, scopeQList) {
+    try {
+      const allQs = (typeof QUESTIONS !== "undefined" && Array.isArray(QUESTIONS)) ? QUESTIONS : [];
+      const ansMap = (typeof state !== "undefined" && state.answers) ? state.answers : {};
+      let pool = Array.isArray(scopeQList) && scopeQList.length ? scopeQList : null;
+      if (!pool && refQ) {
+        pool = allQs.filter(x => x && ((refQ.sub && x.sub === refQ.sub) || (!refQ.sub && x.area === refQ.area)));
+      }
+      if (!pool || !pool.length) pool = allQs;
+
+      let total = 0, correct = 0;
+      const wrongIds = [];
+      pool.forEach(q => {
+        if (!q || ansMap[q.id] === undefined) return;
+        total += 1;
+        if (ansMap[q.id] === q.answer) correct += 1;
+        else wrongIds.push(q.id);
+      });
+      if (total === 0) return null;
+
+      const sampleQ = refQ || pool.find(q => ansMap[q.id] !== undefined) || pool[0];
+      const subject = resolveSubject(sampleQ);
+      const theme = resolveTheme(sampleQ);
+      const scopeKey = subject + "::" + theme;
+
+      const mechSec = (typeof window.__dpMechGetElapsedSec === 'function' ? window.__dpMechGetElapsedSec() : 0);
+      const clockSec = window.__kkSessionClock ? window.__kkSessionClock.getElapsedSec(scopeKey) : 0;
+      const fallbackSec = window.__kkSessionClock ? window.__kkSessionClock.getElapsedSec(subject) : 0;
+      const rawSec = Math.max(mechSec || 0, clockSec || 0, fallbackSec || 0);
+      const elapsedMin = rawSec > 0 ? Math.max(0.1, Math.round((rawSec / 60) * 10) / 10) : 0;
+
+      return {
+        app: APP_NAME,
+        user: USER_NAME,
+        eventType: eventType || "auto_progress",
+        subject: subject,
+        theme: theme,
+        mode: (typeof state !== "undefined" && state.answerMode) ? state.answerMode : "instant",
+        total: total,
+        correct: correct,
+        score: Math.round((correct / total) * 100),
+        elapsedMin: elapsedMin,
+        wrongIds: wrongIds.slice(0, 60),
+        weakCount: wrongIds.length,
+        weakWords: []
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let syncTimer = null;
+  let pendingArgs = null;
+  let lastDigest = "";
+
+  function sendPayload(payload, useBeacon) {
+    if (!payload) return;
+    try {
+      const digest = JSON.stringify([payload.eventType, payload.subject, payload.theme, payload.total, payload.correct, payload.wrongIds.join(",")]);
+      if (payload.eventType === "auto_progress" && digest === lastDigest) return;
+      lastDigest = digest;
+      const bodyStr = JSON.stringify(payload);
+      if (useBeacon && navigator.sendBeacon) {
+        const blob = new Blob([bodyStr], { type: "text/plain;charset=utf-8" });
+        navigator.sendBeacon(LOG_URL, blob);
+        return;
+      }
+      fetch(LOG_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: bodyStr
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  window.__kkPushUnifiedLog = function(eventType, refQ, scopeQList, immediate) {
+    try {
+      if (refQ && window.__kkSessionClock) {
+        const sub = resolveSubject(refQ);
+        const th = resolveTheme(refQ);
+        window.__kkSessionClock.touch(sub);
+        window.__kkSessionClock.touch(sub + "::" + th);
+      }
+      pendingArgs = { eventType, refQ, scopeQList };
+      clearTimeout(syncTimer);
+      if (immediate) {
+        const p = buildPayload(eventType, refQ, scopeQList);
+        pendingArgs = null;
+        sendPayload(p, false);
+      } else {
+        syncTimer = setTimeout(() => {
+          if (!pendingArgs) return;
+          const args = pendingArgs;
+          pendingArgs = null;
+          sendPayload(buildPayload(args.eventType, args.refQ, args.scopeQList), false);
+        }, 6000);
+      }
+    } catch (e) {}
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && pendingArgs) {
+      clearTimeout(syncTimer);
+      const args = pendingArgs;
+      pendingArgs = null;
+      sendPayload(buildPayload(args.eventType, args.refQ, args.scopeQList), true);
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    if (pendingArgs) {
+      clearTimeout(syncTimer);
+      const args = pendingArgs;
+      pendingArgs = null;
+      sendPayload(buildPayload(args.eventType, args.refQ, args.scopeQList), true);
+    }
+  });
+
+  // 2) iPad Apple Pencil pointerup 즉시 채점 + 500ms 중복 방지 락
+  const appMain = document.getElementById("appMain");
+  if (appMain && !appMain.__kkPencilTapBound) {
+    appMain.__kkPencilTapBound = true;
+    let downX = 0, downY = 0;
+    window.__dpLastChoiceTap = { key: "", ts: 0 };
+
+    appMain.addEventListener("pointerdown", (e) => {
+      downX = e.clientX || 0;
+      downY = e.clientY || 0;
+      try {
+        if (window.__kkSessionClock && typeof state !== "undefined") {
+          window.__kkSessionClock.touch(String(state.tab || APP_NAME));
+        }
+      } catch (err) {}
+    }, { passive: true });
+
+    appMain.addEventListener("pointerup", (e) => {
+      const cb = e.target && e.target.closest ? e.target.closest(".choice-btn") : null;
+      if (!cb) return;
+      const dx = Math.abs((e.clientX || 0) - downX);
+      const dy = Math.abs((e.clientY || 0) - downY);
+      if (dx > 18 || dy > 18) return;
+      const qid = cb.dataset.qid;
+      const cidx = cb.dataset.cidx;
+      const tapKey = qid + "::" + cidx;
+      const now = Date.now();
+      if (window.__dpLastChoiceTap.key === tapKey && (now - window.__dpLastChoiceTap.ts) < 500) return;
+      window.__dpLastChoiceTap = { key: tapKey, ts: now };
+      cb.click();
+    });
+  }
+})();
+</script>
+
+
+<script>
+// ==================== 🐽 킁킁이 실시간 검색레이더 모듈 (v4.1.0) ====================
+const KEUNG_STORAGE_URL = 'dolgyeokpig57_keung_url_v1';
+const KEUNG_STORAGE_CACHE = 'dolgyeokpig57_keung_cache_v1';
+const KEUNG_STORAGE_READ = 'dolgyeokpig57_keung_read_v1';
+const KEUNG_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ba8eKotk6_jQXWm-Dn5rzOclF1S-yTB0fpBBBtO0Zzs/edit';
+
+const KEUNG_DEFAULT_ITEMS = [
+  {
+    detectedAt: '2026-12-22 07:17',
+    id: 'KK-20261222-000',
+    urgency: '🟢 참고',
+    category: '시스템',
+    exam: '5·7·9급 통합',
+    subject: '전과목',
+    title: '킁킁이 실시간 검색레이더 개통 완료',
+    summary: '매주 월~금 오전 9시경 에이전트가 법령·판례·추록·신유형·인사처 공고를 자동 순찰해 [킁킁이_레이더_DB]에 적재합니다. 아래에 Apps Script 웹 앱 URL을 저장하면 실시간으로 피드를 수신합니다.',
+    diff: '수동 검색 → 에이전트 자동 순찰 + 돌격돼지 실시간 연동',
+    impact: '돌격돼지 v4.1.0 신규 장착 완료',
+    url: KEUNG_SHEET_URL,
+    syncStatus: '대기',
+    readStatus: '미확인'
+  }
+];
+
+const keungState = {
+  urgency: '전체',
+  category: '전체',
+  subject: '전체',
+  keyword: '',
+  onlyUnread: false,
+  loading: false,
+  lastSynced: '',
+  errorMsg: ''
+};
+
+function keungEsc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function keungGetUrl() {
+  return (localStorage.getItem(KEUNG_STORAGE_URL) || '').trim();
+}
+
+function keungGetReadMap() {
+  try { return JSON.parse(localStorage.getItem(KEUNG_STORAGE_READ) || '{}'); } catch (e) { return {}; }
+}
+
+function keungSaveReadMap(map) {
+  try { localStorage.setItem(KEUNG_STORAGE_READ, JSON.stringify(map)); } catch (e) {}
+}
+
+function keungGetItems() {
+  try {
+    const raw = localStorage.getItem(KEUNG_STORAGE_CACHE);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {}
+  return KEUNG_DEFAULT_ITEMS;
+}
+
+function keungIsRead(item, readMap) {
+  if (readMap && Object.prototype.hasOwnProperty.call(readMap, item.id)) {
+    return !!readMap[item.id];
+  }
+  return item.readStatus === '확인완료';
+}
+
+function keungUpdateBadge() {
+  const badge = document.getElementById('keungBadge');
+  if (!badge) return;
+  const items = keungGetItems();
+  const readMap = keungGetReadMap();
+  const unread = items.filter(it => !keungIsRead(it, readMap)).length;
+  badge.textContent = String(unread);
+  badge.className = unread > 0
+    ? 'px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-400 text-slate-950 font-extrabold'
+    : 'px-1.5 py-0.5 text-[10px] rounded-full bg-slate-600 text-slate-200 font-extrabold';
+}
+
+async function keungFetchFeed(silent) {
+  const url = keungGetUrl();
+  if (!url) {
+    if (!silent && typeof showToast === 'function') showToast('⚙️ 먼저 Apps Script 웹 앱 URL을 입력해 주세요.');
+    return;
+  }
+  keungState.loading = true;
+  keungState.errorMsg = '';
+  if (!silent && typeof state !== 'undefined' && state.tab === 'keung') {
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+  }
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(url + sep + 't=' + Date.now(), { method: 'GET', cache: 'no-store' });
+    const data = await res.json();
+    if (!data || !data.ok || !Array.isArray(data.items)) {
+      throw new Error((data && data.error) ? data.error : '올바른 JSON 피드 형식이 아닙니다.');
+    }
+    localStorage.setItem(KEUNG_STORAGE_CACHE, JSON.stringify(data.items));
+    keungState.lastSynced = data.updatedAt || new Date().toLocaleTimeString('ko-KR');
+    keungUpdateBadge();
+    if (!silent && typeof showToast === 'function') showToast('🐽 킁킁이 레이더 ' + data.items.length + '건 동기화 완료!');
+  } catch (err) {
+    keungState.errorMsg = '피드 수신 오류: ' + String(err.message || err);
+    if (!silent && typeof showToast === 'function') showToast('⚠️ 킁킁이 피드 수신 실패 — URL과 배포 권한을 확인해 주세요.');
+  } finally {
+    keungState.loading = false;
+    if (typeof state !== 'undefined' && state.tab === 'keung') {
+      const main = document.getElementById('appMain');
+      if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+    }
+  }
+}
+
+async function keungToggleRead(itemId) {
+  const readMap = keungGetReadMap();
+  const items = keungGetItems();
+  const target = items.find(it => it.id === itemId);
+  const currentlyRead = target ? keungIsRead(target, readMap) : false;
+  const nextRead = !currentlyRead;
+  readMap[itemId] = nextRead;
+  keungSaveReadMap(readMap);
+  if (target) target.readStatus = nextRead ? '확인완료' : '미확인';
+  try { localStorage.setItem(KEUNG_STORAGE_CACHE, JSON.stringify(items)); } catch (e) {}
+  keungUpdateBadge();
+  const main = document.getElementById('appMain');
+  if (main && typeof state !== 'undefined' && state.tab === 'keung') {
+    main.innerHTML = renderKeungTab();
+    bindKeungEvents();
+  }
+  const url = keungGetUrl();
+  if (url) {
+    try {
+      await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'markRead', id: itemId, readStatus: nextRead ? '확인완료' : '미확인' })
+      });
+    } catch (e) {}
+  }
+}
+
+function renderKeungTab() {
+  const items = keungGetItems();
+  const readMap = keungGetReadMap();
+  const savedUrl = keungGetUrl();
+
+  const totalCount = items.length;
+  const unreadCount = items.filter(it => !keungIsRead(it, readMap)).length;
+  const urgentCount = items.filter(it => (it.urgency || '').includes('긴급')).length;
+  const churokCount = items.filter(it => (it.urgency || '').includes('추록')).length;
+
+  const filtered = items.filter(it => {
+    if (keungState.urgency !== '전체' && !(it.urgency || '').includes(keungState.urgency)) return false;
+    if (keungState.category !== '전체' && (it.category || '') !== keungState.category) return false;
+    if (keungState.subject !== '전체' && !(it.subject || '').includes(keungState.subject)) return false;
+    if (keungState.onlyUnread && keungIsRead(it, readMap)) return false;
+    if (keungState.keyword) {
+      const kw = keungState.keyword.toLowerCase();
+      const hay = [it.title, it.summary, it.diff, it.impact, it.subject, it.category, it.exam].join(' ').toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  const urgencies = ['전체', '긴급', '추록', '참고'];
+  const categories = ['전체', '법령·판례', '인사처·공고', '신유형', '정책·제도', '유튜브해체', '시스템'];
+  const subjects = ['전체', '헌법', '행정법', '행정학', '경제학', 'PSAT', '전과목'];
+
+  const cardsHtml = filtered.length === 0
+    ? '<div class="p-8 text-center rounded-2xl bg-white border border-slate-200 text-slate-500 text-sm">조건에 맞는 탐지 이슈가 없습니다. 필터를 초기화하거나 실시간 스캔을 눌러 보세요.</div>'
+    : filtered.map(it => {
+        const isRead = keungIsRead(it, readMap);
+        const isUrgent = (it.urgency || '').includes('긴급');
+        const isChurok = (it.urgency || '').includes('추록');
+        const borderCls = isUrgent ? 'border-rose-300 bg-rose-50/30' : (isChurok ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-white');
+        const badgeCls = isUrgent ? 'bg-rose-600 text-white' : (isChurok ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white');
+        return `
+          <article class="rounded-2xl border ${borderCls} p-4 shadow-sm transition ${isRead ? 'opacity-70' : ''}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${badgeCls}">${keungEsc(it.urgency)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-white">${keungEsc(it.category)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">${keungEsc(it.subject)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${keungEsc(it.exam)}</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-500">${keungEsc(it.detectedAt)} · ${keungEsc(it.id)}</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">${keungEsc(it.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">${keungEsc(it.summary)}</p>
+            ${it.diff ? `<div class="rounded-xl bg-slate-900 text-slate-100 px-3 py-2 text-xs mb-2.5"><span class="text-amber-300 font-extrabold mr-1.5">🔄 변화 대비</span>${keungEsc(it.diff)}</div>` : ''}
+            ${it.impact ? `<div class="text-xs text-slate-600 mb-3"><span class="font-extrabold text-slate-800">🎯 영향 단원/문항:</span> ${keungEsc(it.impact)}</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+              <div class="flex items-center gap-2">
+                ${it.url ? `<a href="${keungEsc(it.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">🔗 원문·출처 보기</a>` : ''}
+              </div>
+              <button type="button" data-keung-read="${keungEsc(it.id)}" class="keung-read-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${isRead ? 'bg-slate-200 text-slate-600 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                ${isRead ? '✅ 확인완료 (되돌리기)' : '☑️ 확인 완료 표시'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+  return `
+    <section class="space-y-4">
+      <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-5 shadow-md border border-emerald-500/30">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 mb-1.5">LIVE RADAR · 월~금 09:00 자동 순찰</span>
+            <h2 class="text-lg sm:text-xl font-extrabold">🐽 킁킁이 실시간 검색레이더</h2>
+            <p class="text-xs text-emerald-100/85 mt-1">개정 법령·판례·추록·신유형·인사처 공고를 에이전트가 자동 탐지하여 한곳에 모아 보여줍니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="${KEUNG_SHEET_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">📊 레이더 DB 열기</a>
+            <button type="button" id="keungRefreshBtn" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold transition">${keungState.loading ? '⏳ 수신 중...' : '🔄 실시간 스캔 수신'}</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-emerald-200">전체 탐지</div><div class="text-xl font-extrabold">${totalCount}건</div></div>
+          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-emerald-200">미확인</div><div class="text-xl font-extrabold text-emerald-300">${unreadCount}건</div></div>
+          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-rose-200">🔴 긴급 치환</div><div class="text-xl font-extrabold text-rose-300">${urgentCount}건</div></div>
+          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-amber-200">🟡 추록 보완</div><div class="text-xl font-extrabold text-amber-300">${churokCount}건</div></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="url" id="keungUrlInput" value="${keungEsc(savedUrl)}" placeholder="Apps Script 웹 앱 URL (https://script.google.com/macros/s/.../exec)" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="keungSaveUrlBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">💾 피드 URL 저장 및 연결</button>
+        </div>
+        ${keungState.lastSynced ? `<div class="text-[11px] text-emerald-700 font-semibold">✅ 최근 동기화: ${keungEsc(keungState.lastSynced)}</div>` : ''}
+        ${keungState.errorMsg ? `<div class="text-[11px] text-rose-600 font-semibold">⚠️ ${keungEsc(keungState.errorMsg)}</div>` : ''}
+      </div>
+
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="keungSearchInput" value="${keungEsc(keungState.keyword)}" placeholder="키워드 검색 (예: 행정기본법, 선발인원, PSAT, 판례...)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none px-2.5 py-1.5 rounded-xl bg-slate-100">
+            <input type="checkbox" id="keungOnlyUnreadChk" ${keungState.onlyUnread ? 'checked' : ''} class="rounded text-emerald-600" />
+            미확인만 보기
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-extrabold text-slate-500 mr-1">긴급도</span>
+          ${urgencies.map(u => `<button type="button" data-kurg="${u}" class="keung-urg-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${keungState.urgency === u ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${u}</button>`).join('')}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-extrabold text-slate-500 mr-1">카테고리</span>
+          ${categories.map(c => `<button type="button" data-kcat="${c}" class="keung-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${keungState.category === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${c}</button>`).join('')}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-extrabold text-slate-500 mr-1">과목</span>
+          ${subjects.map(s => `<button type="button" data-ksub="${s}" class="keung-sub-btn px-2.5 py-1 rounded-lg text-xs font-bold border transition ${keungState.subject === s ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${s}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="space-y-3">${cardsHtml}</div>
+    </section>
+  `;
+}
+
+function bindKeungEvents() {
+  const refreshBtn = document.getElementById('keungRefreshBtn');
+  if (refreshBtn) refreshBtn.addEventListener('click', () => keungFetchFeed(false));
+
+  const saveBtn = document.getElementById('keungSaveUrlBtn');
+  if (saveBtn) saveBtn.addEventListener('click', () => {
+    const inp = document.getElementById('keungUrlInput');
+    const val = inp ? inp.value.trim() : '';
+    localStorage.setItem(KEUNG_STORAGE_URL, val);
+    if (typeof showToast === 'function') showToast('💾 킁킁이 피드 URL 저장 완료! 동기화를 시도합니다.');
+    if (val) keungFetchFeed(false);
+  });
+
+  const searchInp = document.getElementById('keungSearchInput');
+  if (searchInp) searchInp.addEventListener('input', (e) => {
+    keungState.keyword = e.target.value;
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); const ni = document.getElementById('keungSearchInput'); if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } }
+  });
+
+  const unreadChk = document.getElementById('keungOnlyUnreadChk');
+  if (unreadChk) unreadChk.addEventListener('change', (e) => {
+    keungState.onlyUnread = !!e.target.checked;
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+  });
+
+  document.querySelectorAll('.keung-urg-btn').forEach(btn => btn.addEventListener('click', () => {
+    keungState.urgency = btn.dataset.kurg;
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+  }));
+
+  document.querySelectorAll('.keung-cat-btn').forEach(btn => btn.addEventListener('click', () => {
+    keungState.category = btn.dataset.kcat;
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+  }));
+
+  document.querySelectorAll('.keung-sub-btn').forEach(btn => btn.addEventListener('click', () => {
+    keungState.subject = btn.dataset.ksub;
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+  }));
+
+  document.querySelectorAll('.keung-read-btn').forEach(btn => btn.addEventListener('click', () => {
+    keungToggleRead(btn.dataset.keungRead);
+  }));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  keungUpdateBadge();
+  if (keungGetUrl()) keungFetchFeed(true);
+});
 </script>
 
 </body>
