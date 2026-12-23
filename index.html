@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v4.1.1 (아이패드 최적화 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
+  <title>🐗 돌격돼지 5·7급 — 패드 ✏️ 직접 필기 · 꼬꼬돼지 v7.10 풀형식 네이티브 앱 v4.1.3 (펜잠금해제·설정저장 · 검정 기본펜 · 팜리젝션 ON · 상단정렬)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -153,13 +153,13 @@
       #bottomAppNav, #appDrawer, #ttsFloatingBar, #appSplash { display: none !important; }
     }
   
-  /* === 수험 관제탑 v4.1.1 === */
+  /* === 수험 관제탑 v4.1.2 === */
   .ct-cal-cell { min-height: 76px; transition: background-color 0.14s ease; }
   @media (max-width: 640px) { .ct-cal-cell { min-height: 58px; } }
   .ct-cal-cell.ct-sel { box-shadow: inset 0 0 0 2px #f59e0b; background-color: rgba(245, 158, 11, 0.08); }
   body.theme-dark .ct-cal-cell { background-color: #1e293b; border-color: #334155; }
   body.theme-dark .ct-cal-cell.ct-sel { background-color: rgba(245, 158, 11, 0.16); }
-  /* === 기계식 아날로그 스톱워치 (v4.1.1) === */
+  /* === 기계식 아날로그 스톱워치 (v4.1.2) === */
   #mechSwWidget { touch-action: none; user-select: none; -webkit-user-select: none; }
   #mechSwCrown:active .msw-crown-cap { transform: translateY(3px); }
   #mechSwLapBtn:active .msw-pusher-l { transform: translate(2px, 2px); }
@@ -191,7 +191,7 @@
   <div id="appSplash" class="fixed inset-0 z-[10000] bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
     <div class="text-6xl animate-bounce">🐗</div>
     <div class="text-xl font-extrabold tracking-tight">돌격돼지 5·7급</div>
-    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v4.1.1 Native App · 아이패드·검정펜 최적화</div>
+    <div class="text-xs font-bold text-amber-300 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30">v4.1.3 Native App · 펜잠금해제·설정저장</div>
   </div>
 
   <!-- Toast Notification -->
@@ -235,7 +235,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight">돌격돼지 5·7급</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v4.1.1 필기앱</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">v4.1.3 필기앱</span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">PSAT 초기초→심화 · 헌법 2단계 · 전공 5전선 · 단원별 이론서 · 노트북LM 콜페이지</p>
         </div>
@@ -423,7 +423,7 @@
 
   <!-- Footer -->
 
-  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v4.1.1) -->
+  <!-- PWA 전기기 원클릭 설치 & 실시간 자가진단 모달 (v4.1.2) -->
   <div id="pwaInstallModal" class="fixed inset-0 z-[95] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -514,7 +514,7 @@
     <div class="bg-white text-slate-900 w-full max-w-xs sm:max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v4.1.1</div>
+          <div class="text-sm font-extrabold">🐗 돌격돼지 5·7급 v4.1.2</div>
           <div class="text-[11px] text-slate-400">네이티브 앱 제어센터</div>
         </div>
         <button type="button" id="closeAppDrawerBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-extrabold">✕</button>
@@ -585,7 +585,7 @@
   </div>
 
   <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
-    🐗 돌격돼지 5·7급 v4.1.1 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
+    🐗 돌격돼지 5·7급 v4.1.2 네이티브 앱 (경제학 일차별 이론·SVG 도식 · 자동 PIN락 · 꼬꼬돼지 v7.10 풀형식 통합 · 패드 필기 · 3모드 인쇄 · 누적오답 영구보존) · 최신 법령·판례 치환 원칙 적용
   </footer>
 
 <script>
@@ -2562,7 +2562,7 @@ function printEconTheoryDay() {
         <div class="dpp-title">📈 [경제학 ${curDay.day}일차 · ${curDay.area}] ${curDay.title}</div>
         <div class="dpp-meta">${curDay.week} · ${curDay.modeBadge} · 기준일 ${curDay.date}</div>
       </div>
-      <div class="dpp-meta">돌격돼지 5·7급 v4.1.1 네이티브 앱 (A4 인쇄용)</div>
+      <div class="dpp-meta">돌격돼지 5·7급 v4.1.2 네이티브 앱 (A4 인쇄용)</div>
     </div>
 
     <div style="font-size:9.5pt;font-weight:900;margin-bottom:5px;">⚡ 시험장 1초 컷 핵심 공식 &amp; 2027 현행화</div>
@@ -2830,7 +2830,7 @@ function renderMajorTab() {
     ${state.majorSub === 'pub_admin' ? `
       <div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-purple-950 text-white rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-sm border border-indigo-400/25">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v4.1.1 · 행정학 오라클 v2.1 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1">NEW v4.1.2 · 행정학 오라클 v2.1 탑재</span>
           <div class="text-sm font-extrabold">🔮 행정학 오라클 v2.1 (30/30 테마 · ${PA_ORACLE_QUESTIONS.length.toLocaleString()}제) 바로 풀기</div>
           <p class="text-[11px] text-slate-300 mt-0.5">S급 1~10일차(300제) + A급 11~26일차(480제) · 전 화면 필기·오답레이더·일괄채점 완벽 연동</p>
         </div>
@@ -2944,11 +2944,11 @@ function renderOracleTab() {
       </div>
     </section>
 
-    <!-- v4.1.1 행정학 오라클 v2.1 (30/30 테마 · 900제) 실전 훈련장 -->
+    <!-- v4.1.2 행정학 오라클 v2.1 (30/30 테마 · 900제) 실전 훈련장 -->
     <section class="bg-white rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 mb-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v4.1.1 실전 훈련장 · 30/30 테마 완전체 탑재</span>
+          <span class="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white mb-1">v4.1.2 실전 훈련장 · 30/30 테마 완전체 탑재</span>
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">🔮 행정학 오라클 v2.1 (900제) 바로 풀기</h3>
           <p class="text-xs text-slate-500 mt-0.5">1~10일차 S급(300제) · 11~26일차 A급(480제) · 테마를 선택하면 필기·TTS·오답레이더가 연동된 실전 풀이창이 열립니다.</p>
         </div>
@@ -4423,7 +4423,7 @@ async function runPwaDiagnostics() {
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.getRegistration('./');
-      rows.push(reg ? '✅ Service Worker 등록 완료 (v4.1.1)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
+      rows.push(reg ? '✅ Service Worker 등록 완료 (v4.1.2)' : '⚠️ Service Worker 대기 중 (새로고침 1회 권장)');
     } catch (e) {
       rows.push('⚠️ Service Worker 상태 확인 불가');
     }
@@ -4691,7 +4691,8 @@ const INK_PEN_PRESETS = {
     }
 
 let activeInkPen = 'black';
-let inkPenOnly = true;
+const DG_INK_PEN_ONLY_KEY = 'dolgyeokpig57_ink_pen_only';
+let inkPenOnly = (function(){ try { const v = localStorage.getItem(DG_INK_PEN_ONLY_KEY); return v === null ? true : v === '1'; } catch(e){ return true; } })();
 const activeInkKeys = new Set();
 
 function renderInkToolbarHtml(inkKey) {
@@ -4717,8 +4718,18 @@ function renderInkToolbarHtml(inkKey) {
 function loadInkMap() {
   try { return JSON.parse(localStorage.getItem('dolgyeokpig57_v2_ink') || '{}'); } catch (e) { return {}; }
 }
+let _dgInkMem = null, _dgInkTimer = 0;
+function _flushDgInk() {
+  if (_dgInkTimer) { clearTimeout(_dgInkTimer); _dgInkTimer = 0; }
+  if (!_dgInkMem) return;
+  try { localStorage.setItem('dolgyeokpig57_v2_ink', JSON.stringify(_dgInkMem)); } catch (e) {}
+}
+window.addEventListener('pagehide', _flushDgInk);
+document.addEventListener('visibilitychange', () => { if (document.hidden) _flushDgInk(); });
 function saveInkMap(map) {
-  try { localStorage.setItem('dolgyeokpig57_v2_ink', JSON.stringify(map)); } catch (e) {}
+  _dgInkMem = map;
+  if (_dgInkTimer) clearTimeout(_dgInkTimer);
+  _dgInkTimer = setTimeout(_flushDgInk, 450);
 }
 function redrawInkCanvas(canvas, strokes) {
   const { w, h, dpr } = ensureInkCanvasSize(canvas);
@@ -4833,6 +4844,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     bar.querySelectorAll('.ink-palm-btn').forEach(pb => {
       pb.onclick = () => {
         inkPenOnly = !inkPenOnly;
+        try { localStorage.setItem(DG_INK_PEN_ONLY_KEY, inkPenOnly ? '1' : '0'); } catch(e){}
         syncPalmBtns();
         showToast(inkPenOnly ? '🖐️ 펜 전용 모드 ON (손바닥 터치 무시 · 스타일러스/마우스 전용)' : '🖐️ 펜 전용 모드 OFF (손가락·펜 모두 필기 가능)');
       };
@@ -5009,6 +5021,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
     });
     canvas.addEventListener('pointerup', endPointerDraw);
     canvas.addEventListener('pointercancel', endPointerDraw);
+    canvas.addEventListener('lostpointercapture', endPointerDraw);
 
     if (!wrap.dataset.inkBound) {
       wrap.dataset.inkBound = '1';
@@ -5032,6 +5045,10 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
         endPointerDraw(ev);
       });
       wrap.addEventListener('pointercancel', (ev) => {
+        if (ev.target === canvas) return;
+        endPointerDraw(ev);
+      });
+      wrap.addEventListener('lostpointercapture', (ev) => {
         if (ev.target === canvas) return;
         endPointerDraw(ev);
       });
@@ -5691,7 +5708,7 @@ document.getElementById('appMain').addEventListener('click', (e) => {
   }
 });
 
-// 6) 📦 v4.1.1 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
+// 6) 📦 v4.1.2 무결점 통합 DB 로더 (2분할 병렬 + 폴백 안전 병합 · 오라클 덮어쓰기 원천 차단)
 function mergeQuestionsSafely(baseList, extraList) {
   const byId = new Map();
   (baseList || []).forEach(q => { if (q && q.id) byId.set(q.id, q); });
@@ -5713,7 +5730,7 @@ Promise.all([
     if (DRIVE_SYNC_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, DRIVE_SYNC_QUESTIONS);
     QUESTIONS = merged;
     render();
-    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.1.1)');
+    showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.1.2)');
   } else {
     fetch('./db/questions_all.json').then(r => r.ok ? r.json() : null).then(data => {
       if (Array.isArray(data) && data.length > 0) {
@@ -5723,7 +5740,7 @@ Promise.all([
     if (DRIVE_SYNC_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, DRIVE_SYNC_QUESTIONS);
         QUESTIONS = merged;
         render();
-        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.1.1)');
+        showToast('📦 전체 DB ' + merged.length.toLocaleString() + '문항 로드 완료! (v4.1.2)');
       } else if (hasPsat) {
         let merged = psatData.slice();
         if (PA_ORACLE_QUESTIONS.length > 0) merged = mergeQuestionsSafely(merged, PA_ORACLE_QUESTIONS);
@@ -5974,7 +5991,7 @@ if (appMainEl) {
 }
 
 
-// ==================== 🧭 수험 관제탑 모듈 (v4.1.1 · 5·7·9급 + 연계시험 + 전투사슴) ====================
+// ==================== 🧭 수험 관제탑 모듈 (v4.1.2 · 5·7·9급 + 연계시험 + 전투사슴) ====================
 const CT_STORAGE_CUSTOM = 'dolgyeokpig57_tower_custom_v1';
 const CT_STORAGE_CHECKS = 'dolgyeokpig57_tower_checks_v1';
 const CT_STORAGE_OVERRIDES = 'dolgyeokpig57_tower_overrides_v1';
@@ -6489,7 +6506,7 @@ loadState();
 render();
 </script>
 
-<!-- === 기계식 아날로그 스톱워치 플로팅 위젯 (v4.1.1) === -->
+<!-- === 기계식 아날로그 스톱워치 플로팅 위젯 (v4.1.2) === -->
 <div id="mechSwWidget" class="hidden fixed z-[9990] right-4 bottom-20 w-[238px] rounded-3xl bg-slate-900/95 border border-slate-700/90 shadow-2xl p-3 text-slate-100 backdrop-blur-md">
   <div id="mechSwDragBar" class="flex items-center justify-between gap-1 mb-1.5 cursor-grab active:cursor-grabbing px-1">
     <div class="flex items-center gap-1.5">
@@ -7098,7 +7115,7 @@ render();
 
 
 <script>
-// ==================== 🐽 킁킁이 실시간 검색레이더 모듈 (v4.1.1) ====================
+// ==================== 🐽 킁킁이 실시간 검색레이더 모듈 (v4.1.2) ====================
 const KEUNG_STORAGE_URL = 'dolgyeokpig57_keung_url_v1';
 const KEUNG_STORAGE_CACHE = 'dolgyeokpig57_keung_cache_v1';
 const KEUNG_STORAGE_READ = 'dolgyeokpig57_keung_read_v1';
@@ -7115,7 +7132,7 @@ const KEUNG_DEFAULT_ITEMS = [
     title: '킁킁이 실시간 검색레이더 개통 완료',
     summary: '매주 월~금 오전 9시경 에이전트가 법령·판례·추록·신유형·인사처 공고를 자동 순찰해 [킁킁이_레이더_DB]에 적재합니다. 아래에 Apps Script 웹 앱 URL을 저장하면 실시간으로 피드를 수신합니다.',
     diff: '수동 검색 → 에이전트 자동 순찰 + 돌격돼지 실시간 연동',
-    impact: '돌격돼지 v4.1.1 신규 장착 완료',
+    impact: '돌격돼지 v4.1.2 신규 장착 완료',
     url: KEUNG_SHEET_URL,
     syncStatus: '대기',
     readStatus: '미확인'
@@ -7320,10 +7337,10 @@ function renderKeungTab() {
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-emerald-200">전체 탐지</div><div class="text-xl font-extrabold">${totalCount}건</div></div>
-          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-emerald-200">미확인</div><div class="text-xl font-extrabold text-emerald-300">${unreadCount}건</div></div>
-          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-rose-200">🔴 긴급 치환</div><div class="text-xl font-extrabold text-rose-300">${urgentCount}건</div></div>
-          <div class="rounded-xl bg-white/10 p-3 border border-white/10"><div class="text-[11px] text-amber-200">🟡 추록 보완</div><div class="text-xl font-extrabold text-amber-300">${churokCount}건</div></div>
+          <button type="button" data-kpi="all" class="keung-kpi-btn text-left cursor-pointer select-none rounded-xl p-3 border transition active:scale-95 ${keungState.urgency === '전체' && !keungState.onlyUnread && keungState.category === '전체' && keungState.subject === '전체' ? 'bg-white/20 border-white/50 ring-2 ring-white/40' : 'bg-white/10 border-white/10 hover:bg-white/15'}"><div class="text-[11px] text-emerald-200">전체 탐지</div><div class="text-xl font-extrabold">${totalCount}건</div></button>
+          <button type="button" data-kpi="unread" class="keung-kpi-btn text-left cursor-pointer select-none rounded-xl p-3 border transition active:scale-95 ${keungState.onlyUnread ? 'bg-emerald-500/25 border-emerald-300 ring-2 ring-emerald-400/60' : 'bg-white/10 border-white/10 hover:bg-white/15'}"><div class="text-[11px] text-emerald-200">미확인 (눌러서 필터)</div><div class="text-xl font-extrabold text-emerald-300">${unreadCount}건</div></button>
+          <button type="button" data-kpi="긴급" class="keung-kpi-btn text-left cursor-pointer select-none rounded-xl p-3 border transition active:scale-95 ${keungState.urgency === '긴급' ? 'bg-rose-500/25 border-rose-300 ring-2 ring-rose-400/60' : 'bg-white/10 border-white/10 hover:bg-white/15'}"><div class="text-[11px] text-rose-200">🔴 긴급 치환</div><div class="text-xl font-extrabold text-rose-300">${urgentCount}건</div></button>
+          <button type="button" data-kpi="추록" class="keung-kpi-btn text-left cursor-pointer select-none rounded-xl p-3 border transition active:scale-95 ${keungState.urgency === '추록' ? 'bg-amber-500/25 border-amber-300 ring-2 ring-amber-400/60' : 'bg-white/10 border-white/10 hover:bg-white/15'}"><div class="text-[11px] text-amber-200">🟡 추록 보완</div><div class="text-xl font-extrabold text-amber-300">${churokCount}건</div></button>
         </div>
       </div>
 
@@ -7364,6 +7381,23 @@ function renderKeungTab() {
 }
 
 function bindKeungEvents() {
+  document.querySelectorAll('.keung-kpi-btn').forEach(btn => btn.addEventListener('click', () => {
+    const kpi = btn.dataset.kpi;
+    if (kpi === 'all') {
+      keungState.urgency = '전체';
+      keungState.category = '전체';
+      keungState.subject = '전체';
+      keungState.onlyUnread = false;
+      keungState.keyword = '';
+    } else if (kpi === 'unread') {
+      keungState.onlyUnread = !keungState.onlyUnread;
+    } else if (kpi === '긴급' || kpi === '추록') {
+      keungState.urgency = (keungState.urgency === kpi) ? '전체' : kpi;
+    }
+    const main = document.getElementById('appMain');
+    if (main) { main.innerHTML = renderKeungTab(); bindKeungEvents(); }
+  }));
+
   const refreshBtn = document.getElementById('keungRefreshBtn');
   if (refreshBtn) refreshBtn.addEventListener('click', () => keungFetchFeed(false));
 
