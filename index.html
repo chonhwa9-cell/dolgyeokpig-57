@@ -4530,11 +4530,90 @@ if ('serviceWorker' in navigator) {
 // ===================== v2.0 꼬꼬돼지 v7.10 풀형식 엔진 모듈 =====================
 // 1) ✏️ 패드·애플펜슬 직접 필기 엔진 (정규화 벡터 저장)
 const INK_PEN_PRESETS = {
-  red:   { color: '#e11d48', width: 1.9, alpha: 0.95 },
-  blue:  { color: '#2563eb', width: 1.9, alpha: 0.95 },
-  black: { color: '#0f172a', width: 1.75, alpha: 0.95 },
-  hl:    { color: '#facc15', width: 15,  alpha: 0.38 }
+  red:   { color: '#e11d48', width: 2.0, alpha: 0.96 },
+  blue:  { color: '#2563eb', width: 2.0, alpha: 0.96 },
+  black: { color: '#0f172a', width: 1.85, alpha: 0.96 },
+  hl:    { color: '#facc15', width: 15,  alpha: 0.36 }
 };
+// ===================== GoodNotes-Grade 애플펜슬 엔진 설정 (v4.2.1) =====================
+const INK_SENS_KEY = 'dolgyeokpig57_ink_sens_v2';
+const INK_NIB_KEY  = 'dolgyeokpig57_ink_nib_v2';
+const INK_SENS_PROFILES = {
+  high:   { label: '⚡ 고감도',   gamma: 0.50, minCutoff: 2.2, beta: 0.06, minDist: 0.00009 },
+  normal: { label: '✨ 표준',     gamma: 0.62, minCutoff: 1.5, beta: 0.04, minDist: 0.00013 },
+  smooth: { label: '🪶 부드럽게', gamma: 0.72, minCutoff: 1.0, beta: 0.025, minDist: 0.00018 }
+};
+const INK_NIB_STYLES = {
+  fountain:  { label: '✒️ 만년필', pressMin: 0.38, pressGain: 1.08, speedMin: 0.70, speedMax: 1.15, tiltGain: 0.22 },
+  ballpoint: { label: '🖊️ 볼펜',   pressMin: 0.84, pressGain: 0.26, speedMin: 0.92, speedMax: 1.05, tiltGain: 0.05 }
+};
+let activeInkSens = (function() {
+  try { const v = localStorage.getItem(INK_SENS_KEY); return INK_SENS_PROFILES[v] ? v : 'high'; } catch (e) { return 'high'; }
+})();
+
+let activeInkStraight = false;
+function snapStraightEndPt(firstPt, rawX, rawY, rect) {
+  const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+  const x0 = firstPt[0] * w, y0 = firstPt[1] * h;
+  const x1 = rawX * w, y1 = rawY * h;
+  const dx = x1 - x0, dy = y1 - y0;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 4) return [rawX, rawY];
+  const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+  const snapAngles = [0, 45, 90, 135, 180, -180, -135, -90, -45];
+  let best = deg;
+  for (let i = 0; i < snapAngles.length; i++) {
+    if (Math.abs(deg - snapAngles[i]) <= 6.5) { best = snapAngles[i]; break; }
+  }
+  const rad = best * Math.PI / 180;
+  const nx = Math.max(0, Math.min(1, (x0 + Math.cos(rad) * dist) / w));
+  const ny = Math.max(0, Math.min(1, (y0 + Math.sin(rad) * dist) / h));
+  return [Math.round(nx * 100000) / 100000, Math.round(ny * 100000) / 100000];
+}
+
+let activeInkNib = (function() {
+  try { const v = localStorage.getItem(INK_NIB_KEY); return INK_NIB_STYLES[v] ? v : 'fountain'; } catch (e) { return 'fountain'; }
+})();
+function getInkSensProfile() { return INK_SENS_PROFILES[activeInkSens] || INK_SENS_PROFILES.high; }
+function getInkNibStyle(st) { return INK_NIB_STYLES[(st && st.nib) || activeInkNib] || INK_NIB_STYLES.fountain; }
+
+// One-Euro Filter (저속 정밀 필기 시 손떨림 제거 + 고속 획 이동 시 제로 지연)
+class OneEuro1D {
+  constructor(minCutoff, beta, dCutoff) {
+    this.minCutoff = minCutoff || 1.5;
+    this.beta = beta || 0.04;
+    this.dCutoff = dCutoff || 1.0;
+    this.xPrev = null; this.dxPrev = 0; this.tPrev = null;
+  }
+  alpha(cutoff, dt) {
+    const r = 2 * Math.PI * cutoff * dt;
+    return r / (r + 1);
+  }
+  filter(x, tMs) {
+    if (this.xPrev === null) { this.xPrev = x; this.tPrev = tMs; return x; }
+    const dt = Math.max(0.001, (tMs - this.tPrev) / 1000);
+    this.tPrev = tMs;
+    const dx = (x - this.xPrev) / dt;
+    const ad = this.alpha(this.dCutoff, dt);
+    const dxHat = ad * dx + (1 - ad) * this.dxPrev;
+    this.dxPrev = dxHat;
+    const cutoff = this.minCutoff + this.beta * Math.abs(dxHat);
+    const a = this.alpha(cutoff, dt);
+    const xHat = a * x + (1 - a) * this.xPrev;
+    this.xPrev = xHat;
+    return xHat;
+  }
+}
+function applyInkPressureCurve(rawP, tiltMag) {
+  const prof = getInkSensProfile();
+  const clamped = Math.max(0.02, Math.min(1, rawP));
+  let p = Math.pow(clamped, prof.gamma);
+  if (typeof tiltMag === 'number' && tiltMag > 0.15) {
+    const nib = getInkNibStyle();
+    p = Math.min(1.25, p * (1 + tiltMag * nib.tiltGain));
+  }
+  return Math.round(p * 1000) / 1000;
+}
 
     function drawInkStrokeOnCtx(ctx, st, w, h) {
       const pts = st && st.pts;
@@ -4542,17 +4621,18 @@ const INK_PEN_PRESETS = {
       ctx.save();
       ctx.strokeStyle = st.color || "#0f172a";
       ctx.fillStyle = st.color || "#0f172a";
-      ctx.globalAlpha = st.alpha != null ? st.alpha : 0.95;
+      ctx.globalAlpha = st.alpha != null ? st.alpha : 0.96;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       const baseW = st.width || 1.85;
-      const isHighlighter = (st.alpha != null ? st.alpha : 0.95) < 0.75;
+      const isHighlighter = (st.alpha != null ? st.alpha : 0.96) < 0.75;
+      const nib = getInkNibStyle(st);
 
       if (pts.length === 1) {
         const x = pts[0][0] * w;
         const y = pts[0][1] * h;
         const p = (pts[0].length >= 3 && typeof pts[0][2] === "number" && pts[0][2] > 0) ? pts[0][2] : 0.5;
-        const r = isHighlighter ? baseW * 0.5 : Math.max(0.55, baseW * (0.65 + p * 0.65) * 0.5);
+        const r = isHighlighter ? baseW * 0.5 : Math.max(0.55, baseW * (nib.pressMin + p * nib.pressGain) * 0.5);
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -4560,8 +4640,9 @@ const INK_PEN_PRESETS = {
         return;
       }
 
+      // 형광펜 또는 직선 스냅(2점)은 깔끔한 단일 패스
       if (isHighlighter || pts.length === 2) {
-        ctx.lineWidth = baseW;
+        ctx.lineWidth = isHighlighter ? baseW : Math.max(0.9, baseW * (nib.pressMin + ((pts[0][2] || 0.5) * nib.pressGain)));
         ctx.beginPath();
         ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
         for (let i = 1; i < pts.length - 1; i++) {
@@ -4576,10 +4657,13 @@ const INK_PEN_PRESETS = {
         return;
       }
 
+      // GoodNotes-Grade 가변 폭 리본(Filled Polygon Ribbon) + 시작·끝 테이퍼링
+      const samples = [];
       let prevMidX = pts[0][0] * w;
       let prevMidY = pts[0][1] * h;
       const p0 = (pts[0].length >= 3 && typeof pts[0][2] === "number" && pts[0][2] > 0) ? pts[0][2] : 0.5;
-      let smoothW = baseW * (0.62 + p0 * 0.72);
+      let smoothR = Math.max(0.45, baseW * (nib.pressMin + p0 * nib.pressGain) * 0.5);
+      samples.push({ x: prevMidX, y: prevMidY, r: smoothR * 0.85 });
 
       for (let i = 1; i < pts.length; i++) {
         const x1 = pts[i][0] * w;
@@ -4589,21 +4673,59 @@ const INK_PEN_PRESETS = {
         const midX = nextPt ? (x1 + nextPt[0] * w) * 0.5 : x1;
         const midY = nextPt ? (y1 + nextPt[1] * h) * 0.5 : y1;
 
-        const dist = Math.hypot(midX - prevMidX, midY - prevMidY);
-        const speedFactor = Math.max(0.74, Math.min(1.10, 1.08 - dist * 0.014));
-        const pressFactor = 0.50 + p * 0.85;
-        const targetW = Math.max(0.7, baseW * pressFactor * speedFactor);
-        smoothW = smoothW * 0.55 + targetW * 0.45;
-
-        ctx.lineWidth = smoothW;
-        ctx.beginPath();
-        ctx.moveTo(prevMidX, prevMidY);
-        ctx.quadraticCurveTo(x1, y1, midX, midY);
-        ctx.stroke();
-
+        const segDist = Math.hypot(midX - prevMidX, midY - prevMidY);
+        const speedFactor = Math.max(nib.speedMin, Math.min(nib.speedMax, nib.speedMax - segDist * 0.012));
+        const targetR = Math.max(0.4, baseW * (nib.pressMin + p * nib.pressGain) * speedFactor * 0.5);
+        const steps = Math.max(1, Math.min(8, Math.ceil(segDist / 3.2)));
+        const rStart = smoothR;
+        const rEnd = smoothR * 0.45 + targetR * 0.55;
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          const omt = 1 - t;
+          const sx = omt * omt * prevMidX + 2 * omt * t * x1 + t * t * midX;
+          const sy = omt * omt * prevMidY + 2 * omt * t * y1 + t * t * midY;
+          const sr = rStart + (rEnd - rStart) * t;
+          samples.push({ x: sx, y: sy, r: sr });
+        }
+        smoothR = rEnd;
         prevMidX = midX;
         prevMidY = midY;
       }
+
+      // 끝부분 미세 테이퍼링
+      if (samples.length >= 3) {
+        samples[samples.length - 1].r *= 0.72;
+        samples[samples.length - 2].r *= 0.88;
+      }
+
+      const leftPts = [], rightPts = [];
+      for (let i = 0; i < samples.length; i++) {
+        const cur = samples[i];
+        const prev = samples[Math.max(0, i - 1)];
+        const next = samples[Math.min(samples.length - 1, i + 1)];
+        let dx = next.x - prev.x;
+        let dy = next.y - prev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len; dy /= len;
+        const nx = -dy * cur.r;
+        const ny = dx * cur.r;
+        leftPts.push([cur.x + nx, cur.y + ny]);
+        rightPts.push([cur.x - nx, cur.y - ny]);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(leftPts[0][0], leftPts[0][1]);
+      for (let i = 1; i < leftPts.length; i++) ctx.lineTo(leftPts[i][0], leftPts[i][1]);
+      for (let i = rightPts.length - 1; i >= 0; i--) ctx.lineTo(rightPts[i][0], rightPts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+
+      // 시작/끝 라운드 캡 보강
+      const first = samples[0], lastS = samples[samples.length - 1];
+      ctx.beginPath();
+      ctx.arc(first.x, first.y, first.r, 0, Math.PI * 2);
+      ctx.arc(lastS.x, lastS.y, lastS.r, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -4611,7 +4733,7 @@ const INK_PEN_PRESETS = {
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(1, Math.round(rect.width));
       const h = Math.max(1, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const pw = Math.round(w * dpr);
       const ph = Math.round(h * dpr);
       if (canvas.width !== pw || canvas.height !== ph) {
@@ -4708,10 +4830,24 @@ function renderInkToolbarHtml(inkKey) {
           <button type="button" class="ink-palm-btn px-2 py-1 rounded-lg font-extrabold border bg-emerald-600 text-white border-emerald-700 shadow-sm" title="ON이면 애플펜슬·스타일러스만 필기되고 손바닥·손가락은 스크롤됩니다">🖐️ 펜전용 ON</button>
         </div>
         <div class="flex items-center gap-1.5">
+          <button type="button" class="ink-straight-btn px-2 py-1 rounded-lg font-extrabold border bg-white text-slate-700 border-slate-300 hover:bg-slate-100" title="켜면 펜·형광펜 모두 완전 직선 고정 모드(수평·수직·45° 자석 스냅)">📏 직선 OFF</button>
+          <button type="button" class="ink-nib-btn px-2 py-1 rounded-lg font-extrabold bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100" title="만년필(필압·기울기 강약) / 볼펜(일정 굵기 수식용) 전환">${getInkNibStyle().label}</button>
+          <button type="button" class="ink-sens-btn px-2 py-1 rounded-lg font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100" title="애플펜슬 One-Euro 필터 감도·부드러움 단계 전환">${getInkSensProfile().label}</button>
+          <button type="button" data-ink-ocr="${inkKey}" class="px-2 py-1 rounded-lg font-extrabold bg-cyan-600 text-white hover:bg-cyan-700 shadow-sm" title="필기한 숫자·한글·영어·수식을 AI로 즉시 인식">🔎 인식</button>
           <button type="button" data-ink-undo="${inkKey}" class="px-2 py-1 rounded-lg font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">↩ 되돌리기</button>
           <button type="button" data-ink-clear="${inkKey}" class="px-2 py-1 rounded-lg font-bold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50">🗑️ 지우기</button>
           <button type="button" data-ink-done="${inkKey}" class="px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-white hover:bg-slate-800">완료</button>
         </div>
+      </div>
+      <div data-ink-ocr-box="${inkKey}" class="hidden mt-2 p-3 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-cyan-900">🔎 손글씨 인식 결과 (숫자·한글·영어·수식)</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-ink-ocr-copy="${inkKey}" class="px-2 py-0.5 rounded-md bg-white border border-cyan-300 text-cyan-800 font-bold hover:bg-cyan-100">📋 복사</button>
+            <button type="button" data-ink-ocr-close="${inkKey}" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-600 font-bold hover:bg-slate-100">✕</button>
+          </div>
+        </div>
+        <div data-ink-ocr-text="${inkKey}" class="whitespace-pre-wrap font-mono text-[13px] leading-relaxed bg-white p-2.5 rounded-lg border border-cyan-100 select-text"></div>
       </div>`;
 }
 
@@ -4850,15 +4986,217 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       };
     });
 
+    // GoodNotes-Grade UI 바인딩 (펜촉·감도·손글씨 OCR) + 예측 궤적 오버레이 캔버스
+    let predCanvas = wrap.querySelector('canvas[data-ink-predict="' + qid + '"]');
+    if (!predCanvas) {
+      predCanvas = document.createElement('canvas');
+      predCanvas.setAttribute('data-ink-predict', qid);
+      predCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:26;';
+      wrap.appendChild(predCanvas);
+    }
+    function clearPredictOverlay() {
+      if (!predCanvas) return;
+      const pctx = predCanvas.getContext('2d');
+      if (pctx) pctx.clearRect(0, 0, predCanvas.width, predCanvas.height);
+    }
+    function drawPredictedTail(ev) {
+      if (!predCanvas || !curStroke || !activeRect) return;
+      if (typeof ev.getPredictedEvents !== 'function') return;
+      const preds = ev.getPredictedEvents();
+      if (!preds || preds.length === 0) { clearPredictOverlay(); return; }
+      const { w, h, dpr } = ensureInkCanvasSize(predCanvas);
+      const pctx = getLowLatencyCtx(predCanvas);
+      pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pctx.clearRect(0, 0, w, h);
+      const pts = curStroke.pts;
+      if (!pts || pts.length === 0) return;
+      const last = pts[pts.length - 1];
+      pctx.save();
+      pctx.strokeStyle = curStroke.color || '#0f172a';
+      pctx.globalAlpha = (curStroke.alpha != null ? curStroke.alpha : 0.96) * 0.85;
+      pctx.lineCap = 'round';
+      pctx.lineJoin = 'round';
+      pctx.lineWidth = backInfo ? backInfo.smoothW : (curStroke.width || 1.85);
+      pctx.beginPath();
+      pctx.moveTo(last[0] * w, last[1] * h);
+      for (let i = 0; i < Math.min(preds.length, 3); i++) {
+        const px = Math.max(0, Math.min(1, (preds[i].clientX - activeRect.left) / Math.max(1, activeRect.width))) * w;
+        const py = Math.max(0, Math.min(1, (preds[i].clientY - activeRect.top) / Math.max(1, activeRect.height))) * h;
+        pctx.lineTo(px, py);
+      }
+      pctx.stroke();
+      pctx.restore();
+    }
+
+    function syncStraightBtns() {
+      document.querySelectorAll('.ink-straight-btn').forEach(b => {
+        b.textContent = activeInkStraight ? '📏 직선 ON' : '📏 직선 OFF';
+        b.className = 'ink-straight-btn px-2 py-1 rounded-lg font-extrabold border ' + (activeInkStraight ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100');
+      });
+    }
+    if (bar) {
+      const stBtn = bar.querySelector('.ink-straight-btn');
+      if (stBtn) stBtn.onclick = () => {
+        activeInkStraight = !activeInkStraight;
+        syncStraightBtns();
+        showToast(activeInkStraight ? '📏 완전 직선 고정 모드 ON (수평·수직·45° 자석 스냅)' : '📏 직선 고정 모드 OFF (자유 필기)');
+      };
+      syncStraightBtns();
+    }
+    function syncNibBtns() {
+      const lbl = getInkNibStyle().label;
+      document.querySelectorAll('.ink-nib-btn').forEach(b => { b.textContent = lbl; });
+    }
+    function syncSensBtns() {
+      const lbl = getInkSensProfile().label;
+      document.querySelectorAll('.ink-sens-btn').forEach(b => { b.textContent = lbl; });
+    }
+    if (bar) {
+      const nibBtn = bar.querySelector('.ink-nib-btn');
+      if (nibBtn) {
+        nibBtn.onclick = () => {
+          activeInkNib = (activeInkNib === 'fountain') ? 'ballpoint' : 'fountain';
+          try { localStorage.setItem(INK_NIB_KEY, activeInkNib); } catch (e) {}
+          syncNibBtns();
+          showToast('✏️ 펜촉 모드: ' + getInkNibStyle().label);
+        };
+      }
+      const sensBtn = bar.querySelector('.ink-sens-btn');
+      if (sensBtn) {
+        sensBtn.onclick = () => {
+          const order = ['high', 'normal', 'smooth'];
+          activeInkSens = order[(order.indexOf(activeInkSens) + 1) % order.length];
+          try { localStorage.setItem(INK_SENS_KEY, activeInkSens); } catch (e) {}
+          syncSensBtns();
+          showToast('✏️ 애플펜슬 감도: ' + getInkSensProfile().label);
+        };
+      }
+      const ocrBtn = bar.querySelector('[data-ink-ocr]');
+      const cardRoot = bar.parentElement || document;
+      const ocrBox = cardRoot.querySelector('[data-ink-ocr-box="' + qid + '"]');
+      const ocrTextEl = cardRoot.querySelector('[data-ink-ocr-text="' + qid + '"]');
+      const ocrCopyBtn = cardRoot.querySelector('[data-ink-ocr-copy="' + qid + '"]');
+      const ocrCloseBtn = cardRoot.querySelector('[data-ink-ocr-close="' + qid + '"]');
+      if (ocrCloseBtn && ocrBox) ocrCloseBtn.onclick = () => ocrBox.classList.add('hidden');
+      if (ocrCopyBtn && ocrTextEl) {
+        ocrCopyBtn.onclick = () => {
+          const txt = ocrTextEl.textContent || '';
+          if (!txt) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast('📋 인식 결과 복사 완료')).catch(() => {});
+          }
+        };
+      }
+      if (ocrBtn) {
+        ocrBtn.onclick = async () => {
+          if (!strokes || strokes.length === 0) {
+            showToast('먼저 캔버스에 숫자·한글·영어·수식을 필기해 주세요.');
+            return;
+          }
+          const origLabel = ocrBtn.textContent;
+          ocrBtn.disabled = true;
+          ocrBtn.textContent = '⏳ 판독중...';
+          try {
+            const rect = canvas.getBoundingClientRect();
+            const cw = Math.max(300, Math.round(rect.width));
+            const ch = Math.max(200, Math.round(rect.height));
+            let minX = cw, minY = ch, maxX = 0, maxY = 0;
+            strokes.forEach(st => (st.pts || []).forEach(pt => {
+              const px = pt[0] * cw, py = pt[1] * ch;
+              if (px < minX) minX = px; if (py < minY) minY = py;
+              if (px > maxX) maxX = px; if (py > maxY) maxY = py;
+            }));
+            const pad = 28;
+            const sx = Math.max(0, Math.floor(minX - pad));
+            const sy = Math.max(0, Math.floor(minY - pad));
+            const sw = Math.min(cw - sx, Math.max(80, Math.ceil(maxX - minX + pad * 2)));
+            const sh = Math.min(ch - sy, Math.max(60, Math.ceil(maxY - minY + pad * 2)));
+            const scale = Math.min(2, 1200 / Math.max(sw, sh));
+            const tmp = document.createElement('canvas');
+            tmp.width = Math.max(1, Math.round(sw * scale));
+            tmp.height = Math.max(1, Math.round(sh * scale));
+            const tctx = tmp.getContext('2d');
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(0, 0, tmp.width, tmp.height);
+            tctx.setTransform(scale, 0, 0, scale, -sx * scale, -sy * scale);
+            strokes.forEach(st => drawInkStrokeOnCtx(tctx, st, cw, ch));
+            const b64 = tmp.toDataURL('image/png');
+
+            const url = (typeof getTodayDriveUrl === 'function' ? getTodayDriveUrl() : '') || DEFAULT_TODAY_DRIVE_URL;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'ocr', imageBase64: b64 })
+            });
+            const data = await res.json();
+            if (!data || !data.ok) throw new Error((data && data.error) || '인식 실패');
+            if (ocrTextEl && ocrBox) {
+              ocrTextEl.textContent = data.text || '(인식된 내용 없음)';
+              ocrBox.classList.remove('hidden');
+            }
+            showToast('✅ 손글씨 인식 완료');
+          } catch (err) {
+            showToast('⚠️ 손글씨 인식 오류: ' + (err && err.message ? err.message : String(err)));
+          } finally {
+            ocrBtn.disabled = false;
+            ocrBtn.textContent = origLabel;
+          }
+        };
+      }
+    }
+
     let drawing = false, curStroke = null, backInfo = null, activePointerId = null, activeTouchId = null, activeInputMode = null;
+    let activeRect = null, filterX = null, filterY = null, filterP = null, rafPaintId = 0;
+    let holdSnapTimer = 0, holdSnapped = false;
     let lastPenUpTs = 0, fingerScrollId = null, fingerScrollLastY = 0, fingerTapStartX = 0, fingerTapStartY = 0, fingerTapStartTs = 0, fingerMoved = false;
 
-    function getNormPtXY(clientX, clientY, pressure) {
-      const rect = canvas.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-      const y = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
-      const p = (typeof pressure === 'number' && pressure > 0) ? Math.round(Math.max(0.05, Math.min(1, pressure)) * 1000) / 1000 : 0.5;
-      return [Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000, p];
+    function cancelHoldSnap() {
+      if (holdSnapTimer) { clearTimeout(holdSnapTimer); holdSnapTimer = 0; }
+    }
+    function scheduleHoldSnap() {
+      cancelHoldSnap();
+      if (!curStroke || activeInkPen === 'eraser' || holdSnapped) return;
+      holdSnapTimer = setTimeout(() => {
+        if (!drawing || !curStroke || !curStroke.pts || curStroke.pts.length < 8) return;
+        const pts = curStroke.pts;
+        const first = pts[0], last = pts[pts.length - 1];
+        const rect = activeRect || canvas.getBoundingClientRect();
+        const distPx = Math.hypot((last[0] - first[0]) * rect.width, (last[1] - first[1]) * rect.height);
+        if (distPx < 36) return; // 작은 글씨·수식은 직선 스냅 방지
+        // 최대 편차가 전체 길이의 22% 이하일 때만 직선으로 스냅 (곡선·원 오인 방지)
+        let maxDev = 0;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const d = ptToSegDistPx(pts[i][0] * rect.width, pts[i][1] * rect.height, first[0] * rect.width, first[1] * rect.height, last[0] * rect.width, last[1] * rect.height);
+          if (d > maxDev) maxDev = d;
+        }
+        if (maxDev <= Math.max(16, distPx * 0.22)) {
+          const [hsx, hsy] = snapStraightEndPt(first, last[0], last[1], rect); curStroke.pts = [first, [hsx, hsy, last[2] || 0.5]];
+          holdSnapped = true;
+          clearPredictOverlay();
+          redrawInkCanvas(canvas, strokes);
+          showToast('📏 직선 자동 보정됨');
+        }
+      }, 420);
+    }
+
+    function scheduleLivePaint() {
+      if (rafPaintId) return;
+      rafPaintId = requestAnimationFrame(() => {
+        rafPaintId = 0;
+        if (backInfo && !holdSnapped) stepLivePainter(backInfo);
+      });
+    }
+    function getNormPtXY(clientX, clientY, pressure, tMs, tiltMag) {
+      const rect = activeRect || canvas.getBoundingClientRect();
+      let x = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      let y = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
+      let p = (typeof pressure === 'number' && pressure > 0) ? applyInkPressureCurve(pressure, tiltMag) : 0.5;
+      if (filterX && filterY && filterP && typeof tMs === 'number') {
+        x = filterX.filter(x, tMs);
+        y = filterY.filter(y, tMs);
+        p = filterP.filter(p, tMs);
+      }
+      return [Math.round(x * 100000) / 100000, Math.round(y * 100000) / 100000, Math.round(p * 1000) / 1000];
     }
     function ptToSegDistPx(px, py, x1, y1, x2, y2) {
       const dx = x2 - x1, dy = y2 - y1;
@@ -4893,9 +5231,17 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
         redrawInkCanvas(canvas, strokes);
       }
     }
-    function beginStrokeAt(clientX, clientY, pressure) {
+    function beginStrokeAt(clientX, clientY, pressure, tiltMag) {
       drawing = true;
-      const pt = getNormPtXY(clientX, clientY, pressure);
+      holdSnapped = false;
+      cancelHoldSnap();
+      clearPredictOverlay();
+      activeRect = canvas.getBoundingClientRect();
+      const prof = getInkSensProfile();
+      filterX = new OneEuro1D(prof.minCutoff, prof.beta, 1.0);
+      filterY = new OneEuro1D(prof.minCutoff, prof.beta, 1.0);
+      filterP = new OneEuro1D(1.8, 0.02, 1.0);
+      const pt = getNormPtXY(clientX, clientY, pressure, performance.now(), tiltMag || 0);
       if (activeInkPen === 'eraser') {
         curStroke = null;
         backInfo = null;
@@ -4903,7 +5249,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
         return;
       }
       const preset = INK_PEN_PRESETS[activeInkPen] || INK_PEN_PRESETS.black;
-      curStroke = { color: preset.color, width: preset.width, alpha: preset.alpha, pts: [pt] };
+      curStroke = { color: preset.color, width: preset.width, alpha: preset.alpha, nib: activeInkNib, pts: activeInkStraight ? [pt, pt] : [pt] }; if (activeInkStraight) holdSnapped = true;
       strokes.push(curStroke);
       backInfo = createLivePainter(canvas, curStroke);
     }
@@ -4927,21 +5273,44 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       }
       if (!curStroke) return;
       const evs = (typeof ev.getCoalescedEvents === 'function') ? ev.getCoalescedEvents() : null;
+      if (holdSnapped) {
+        const rect = activeRect || canvas.getBoundingClientRect();
+        const rx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+        const ry = Math.max(0, Math.min(1, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+        const [sx, sy] = snapStraightEndPt(curStroke.pts[0], rx, ry, rect);
+        curStroke.pts[curStroke.pts.length - 1] = [sx, sy, curStroke.pts[0][2] || 0.5];
+        redrawInkCanvas(canvas, strokes);
+        return;
+      }
+      const prof = getInkSensProfile();
       const list = (evs && evs.length > 0) ? evs : [ev];
+      let movedEnough = false;
       for (let i = 0; i < list.length; i++) {
         const item = list[i];
-        const p = (item.pointerType === 'pen' && typeof item.pressure === 'number' && item.pressure > 0) ? item.pressure : 0.5;
-        const pt = getNormPtXY(item.clientX, item.clientY, p);
+        const isPen = item.pointerType === 'pen';
+        const p = (isPen && typeof item.pressure === 'number' && item.pressure > 0) ? item.pressure : 0.5;
+        const tiltMag = isPen ? Math.min(1, Math.hypot(item.tiltX || 0, item.tiltY || 0) / 60) : 0;
+        const tMs = (typeof item.timeStamp === 'number' && item.timeStamp > 0) ? item.timeStamp : performance.now();
+        const pt = getNormPtXY(item.clientX, item.clientY, p, tMs, tiltMag);
         const prev = curStroke.pts[curStroke.pts.length - 1];
-        if (!prev || Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) >= 0.00025) {
+        const dist = prev ? Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) : 1;
+        if (!prev || dist >= prof.minDist) {
           curStroke.pts.push(pt);
+          if (dist >= 0.004) movedEnough = true;
         }
       }
-      stepLivePainter(backInfo);
+      if (movedEnough) scheduleHoldSnap();
+      scheduleLivePaint();
+      drawPredictedTail(ev);
     }
     function commitStroke(wasPen) {
+      cancelHoldSnap();
+      clearPredictOverlay();
+      if (rafPaintId) { cancelAnimationFrame(rafPaintId); rafPaintId = 0; }
       if (wasPen) lastPenUpTs = Date.now();
       drawing = false;
+      holdSnapped = false;
+      activeRect = null; filterX = null; filterY = null; filterP = null;
       curStroke = null;
       backInfo = null;
       activePointerId = null;
@@ -4960,7 +5329,7 @@ function bindSingleInkCanvas(canvas, sharedInkMap) {
       activeInputMode = 'pointer';
       activePointerId = ev.pointerId;
       try { (captureTarget || canvas).setPointerCapture(ev.pointerId); } catch (e) {}
-      beginStrokeAt(ev.clientX, ev.clientY, ev.pointerType === 'pen' ? ev.pressure : 0.5);
+      beginStrokeAt(ev.clientX, ev.clientY, ev.pointerType === 'pen' ? ev.pressure : 0.5, ev.pointerType === 'pen' ? Math.min(1, Math.hypot(ev.tiltX || 0, ev.tiltY || 0) / 60) : 0);
     }
     let allowPassthroughClick = false;
     function endPointerDraw(ev) {
